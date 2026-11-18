@@ -1,0 +1,5 @@
+package com.alexu.cse223.labyrinth.domain.strategy;
+
+public class ShortestPathChaseStrategy {
+    // TODO: hard strategy; compute shortest path each turn.
+}

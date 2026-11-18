@@ -1,0 +1,20 @@
+# Server
+server/target/
+*.class
+*.log
+# Client
+client/node_modules/
+client/dist/
+client/.angular/
+client/coverage/
+# Tooling
+.idea/
+.vscode/
+.DS_Store
+*.iml
+.env
+# Generated submissions (regenerate when finished)
+docs/javadoc/**
+!docs/javadoc/.gitkeep
+docs/coverage/**
+!docs/coverage/.gitkeep
