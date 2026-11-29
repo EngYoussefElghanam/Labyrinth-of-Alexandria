@@ -11,14 +11,16 @@ public class GreedyChaseStrategy implements EnemyMovementStrategy {
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
 
-        Position enemyPosition = e.getPosition();
-        Position heroPosition = s.getHero().getPosition();
-        Maze maze = s.getMaze();
+        EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);
+
+        Position enemyPosition = context.enemyPosition();
+        Maze maze = context.maze();
+        Position heroPosition = context.heroPosition();
         int minDistance = Integer.MAX_VALUE;
         Position bestPosition = enemyPosition;
 
         List<Position> neighbors =
-            EnemyMovementUtils.getLegalNeighbors(enemyPosition, maze);
+            EnemyMovementUtils.getNeighbors(enemyPosition, maze);
 
 
         if (neighbors.isEmpty()) {

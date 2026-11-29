@@ -1,28 +1,90 @@
 package com.alexu.cse223.labyrinth.domain.strategy;
 
-import com.alexu.cse223.labyrinth.domain.model.Maze;
-import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.*;
+import com.alexu.cse223.labyrinth.domain.random.RandomSource;
 
-import java.util.List;
+import java.util.*;
 
-public class ShortestPathChaseStrategy extends  EnemyMovementStrategy{
+public class ShortestPathChaseStrategy implements EnemyMovementStrategy {
+
+    private record Node(Position position, int distance) {}
 
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
-        Position enemyPosition = e.getPosition();
-        Position heroPosition = s.getHero().getPosition();
-        Maze maze = s.getMaze();
-        int minDistance = Integer.MAX_VALUE;
-        Position bestPosition = enemyPosition;
 
-        List<Position> neighbors =
-            EnemyMovementUtils.getLegalNeighbors(enemyPosition, maze);
+        EnemyMovementUtils.MovementContext context =
+            EnemyMovementUtils.getContext(e, s);
+
+        Position enemyPosition = context.enemyPosition();
+        Maze maze = context.maze();
+        Position heroPosition = context.heroPosition();
 
 
-        if (neighbors.isEmpty()) {
-            return enemyPosition;
+        return ucs(enemyPosition, heroPosition, maze);
+    }
+
+    private Position ucs(Position start, Position goal, Maze maze) {
+
+        PriorityQueue<Node> pq = new PriorityQueue<>(
+            Comparator.comparingInt(Node::distance)
+        );
+
+        pq.offer(new Node(start, 0));
+
+        int[][] distance = new int[maze.getHeight()][maze.getWidth()];
+        Position[][] parent = new Position[maze.getHeight()][maze.getWidth()];
+
+        for (int[] row : distance) {
+            Arrays.fill(row, -1);
         }
 
-        //dijkstra neededddddd
+        distance[start.y][start.x] = 0;
+
+        while (!pq.isEmpty()) {
+
+            Node current = pq.poll();
+
+            Position currentPosition = current.position();
+            int currentDistance = current.distance();
+
+
+            if (currentDistance != distance[currentPosition.y][currentPosition.x]) {
+                continue;
+            }
+
+            if (currentPosition.equals(goal)) {
+
+                if (start.equals(goal)) {
+                    return start;
+                }
+
+                Position step = goal;
+
+                while (!parent[step.y][step.x].equals(start)) {
+                    step = parent[step.y][step.x];
+                }
+
+                return step;
+            }
+
+            List<Position> neighbors =
+                EnemyMovementUtils.getNeighbors(currentPosition, maze);
+
+            for (Position neighbor : neighbors) {
+
+                int newDistance = currentDistance + 1;
+
+                if (distance[neighbor.y][neighbor.x] == -1 ||
+                    newDistance < distance[neighbor.y][neighbor.x]) {
+
+                    distance[neighbor.y][neighbor.x] = newDistance;
+                    parent[neighbor.y][neighbor.x] = currentPosition;
+
+                    pq.offer(new Node(neighbor, newDistance));
+                }
+            }
+        }
+
+        return start;
     }
 }

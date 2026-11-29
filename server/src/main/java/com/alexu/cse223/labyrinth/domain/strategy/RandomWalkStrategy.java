@@ -13,15 +13,17 @@ public class RandomWalkStrategy implements EnemyMovementStrategy {
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
 
+        EnemyMovementUtils.MovementContext context =
+            EnemyMovementUtils.getContext(e, s);
 
-        Position currentPosition = e.getPosition();
-        Maze maze = s.getMaze();
+        Position enemyPosition = context.enemyPosition();
+        Maze maze = context.maze();
 
         List<Position> neighbors =
-            EnemyMovementUtils.getLegalNeighbors(currentPosition, maze);
+            EnemyMovementUtils.getNeighbors(enemyPosition, maze);
 
         if (neighbors.isEmpty()) {
-            return currentPosition;
+            return enemyPosition;
         }
 
         int index = rng.nextInt(neighbors.size());
