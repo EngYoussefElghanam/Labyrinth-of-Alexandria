@@ -2,7 +2,7 @@ package com.alexu.cse223.labyrinth.domain.strategy;
 
 import java.util.List;
 
-import com.alexu.cse223.labyrinth.domain.Position;
+import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.GameSession;
 import com.alexu.cse223.labyrinth.domain.model.Maze;

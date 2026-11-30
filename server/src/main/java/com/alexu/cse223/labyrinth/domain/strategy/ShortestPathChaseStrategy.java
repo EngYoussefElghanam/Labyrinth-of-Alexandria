@@ -38,7 +38,7 @@ public class ShortestPathChaseStrategy implements EnemyMovementStrategy {
             Arrays.fill(row, -1);
         }
 
-        distance[start.y][start.x] = 0;
+        distance[start.getY()][start.getX()] = 0;
 
         while (!pq.isEmpty()) {
 
@@ -48,7 +48,7 @@ public class ShortestPathChaseStrategy implements EnemyMovementStrategy {
             int currentDistance = current.distance();
 
 
-            if (currentDistance != distance[currentPosition.y][currentPosition.x]) {
+            if (currentDistance != distance[currentPosition.getY()][currentPosition.getX()]) {
                 continue;
             }
 
@@ -60,8 +60,8 @@ public class ShortestPathChaseStrategy implements EnemyMovementStrategy {
 
                 Position step = goal;
 
-                while (!parent[step.y][step.x].equals(start)) {
-                    step = parent[step.y][step.x];
+                while (!parent[step.getY()][step.getX()].equals(start)) {
+                    step = parent[step.getY()][step.getX()];
                 }
 
                 return step;
@@ -74,11 +74,11 @@ public class ShortestPathChaseStrategy implements EnemyMovementStrategy {
 
                 int newDistance = currentDistance + 1;
 
-                if (distance[neighbor.y][neighbor.x] == -1 ||
-                    newDistance < distance[neighbor.y][neighbor.x]) {
+                if (distance[neighbor.getY()][neighbor.getX()] == -1 ||
+                    newDistance < distance[neighbor.getY()][neighbor.getX()]) {
 
-                    distance[neighbor.y][neighbor.x] = newDistance;
-                    parent[neighbor.y][neighbor.x] = currentPosition;
+                    distance[neighbor.getY()][neighbor.getX()] = newDistance;
+                    parent[neighbor.getY()][neighbor.getX()] = currentPosition;
 
                     pq.offer(new Node(neighbor, newDistance));
                 }

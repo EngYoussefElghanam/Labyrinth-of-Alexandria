@@ -15,7 +15,7 @@ public class Enemy {
         this.id = id;
         this.position = position;
     }
-    
+
     public void moveTo(Position newPosition) {
         if (position == null)
             throw new IllegalArgumentException("Position must not be null");

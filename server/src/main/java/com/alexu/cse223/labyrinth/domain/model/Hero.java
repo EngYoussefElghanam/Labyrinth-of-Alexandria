@@ -2,13 +2,13 @@ package com.alexu.cse223.labyrinth.domain.model;
 
 import lombok.Getter;
 
-@Getter 
+@Getter
 public class Hero {
     private Position position;
     private int lives;
     private int gemsCollected;
     private int maxNumOfLives;
-    
+
     public Hero(Position position, int maxNumOfLives) {
         if (position == null || maxNumOfLives <= 0 || maxNumOfLives > 5) {
             throw new IllegalArgumentException("Invalid Data of Hero");
@@ -26,7 +26,7 @@ public class Hero {
 
         this.position = newPosition;
     }
-    
+
     public void gainLives() {
         if (this.lives < maxNumOfLives)
             this.lives++;

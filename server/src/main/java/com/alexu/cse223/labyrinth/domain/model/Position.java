@@ -1,6 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
-import  java.util.Objects;
+import java.util.Objects;
 import lombok.*;
 
 @Getter
@@ -16,7 +16,7 @@ public class Position {
         this.y = y;
     }
 
-    @Override 
+    @Override
     public boolean equals(Object otherPosition) {
         if (this == otherPosition)
             return true;
@@ -25,7 +25,7 @@ public class Position {
         return (other.x == x) && (other.y == this.y);
     }
 
-    @Override 
+    @Override
     public int hashCode() {
         return Objects.hash(this.x, this.y);
     }
@@ -36,7 +36,7 @@ public class Position {
         return switch (directionMove) {
             case UP -> new Position(x - 1, y);
             case DOWN -> new Position(x + 1, y);
-            case LEFT -> new Position(x , y - 1);
+            case LEFT -> new Position(x, y - 1);
             case RIGHT -> new Position(x, y + 1);
         };
     }

@@ -10,7 +10,7 @@ public class Cell {
     public Cell(Position position, CellType cellType) {
         if (position == null || cellType == null)
             throw new IllegalArgumentException("Position and CellType must not be null");
-        
+
         this.position = position;
         this.cellType = cellType;
     }
