@@ -1,5 +1,8 @@
 package com.alexu.cse223.labyrinth.domain.strategy;
 
+import com.alexu.cse223.labyrinth.domain.model.*;
+import com.alexu.cse223.labyrinth.domain.random.RandomSource;
+
 public interface EnemyMovementStrategy {
-    // TODO: declare a strategy contract independent of difficulty levels.
+    public Position nextPosition(Enemy e, GameSession s, RandomSource rng);
 }
