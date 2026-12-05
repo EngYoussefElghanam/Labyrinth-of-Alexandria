@@ -24,10 +24,6 @@ public class EnemyMovementUtils {
     ) {}
 
     public static MovementContext getContext(Enemy e, GameSession s) {
-        return new MovementContext(
-            e.getPosition(),
-            s.getHero().getPosition(),
-            s.getMaze()
-        );
+        return new MovementContext(e.getPosition(), s.getHero().getPosition(), s.getMaze());
     }
 }

@@ -26,7 +26,7 @@ public class RandomWalkStrategy implements EnemyMovementStrategy {
             return enemyPosition;
         }
 
-        int index = rng.nextInt(neighbors.size());
+        int index = rng.chooseIndex(neighbors.size());
 
         return neighbors.get(index);
     }
