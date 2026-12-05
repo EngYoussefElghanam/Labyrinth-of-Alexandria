@@ -1,5 +1,22 @@
 package com.alexu.cse223.labyrinth.facade;
 
+import com.alexu.cse223.labyrinth.domain.model.Direction;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.engine.TurnOutcome;
+
+import com.alexu.cse223.labyrinth.adapter.hud.HudSnapshot;
+import com.alexu.cse223.labyrinth.adapter.maze.MazeSummary;
+
+import java.util.List;
+import java.util.UUID;
+
+
 public interface GameFacade {
-    // TODO: design the facade operations (start, get, move, hud, restart, delete, list mazes).
+    GameState startGame(StartGameCommand cmd);
+    TurnOutcome move(UUID id, Direction dir);
+    GameState getGame(UUID id);
+    HudSnapshot getHud(UUID id);
+    GameState restart(UUID id);
+    void delete(UUID id);
+    List<MazeSummary> listMazes();
 }
