@@ -1,90 +1,64 @@
+
 package com.alexu.cse223.labyrinth.domain.strategy;
 
-import com.alexu.cse223.labyrinth.domain.model.*;
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.GameSession;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.random.RandomSource;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
-public class ShortestPathChaseStrategy implements EnemyMovementStrategy {
-
-    private record Node(Position position, int distance) {}
+/**
+ * Hard level: the enemy follows the shortest path to the hero using BFS.
+ */
+public final class ShortestPathChaseStrategy implements EnemyMovementStrategy {
 
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
-
-        EnemyMovementUtils.MovementContext context =
-            EnemyMovementUtils.getContext(e, s);
-
-        Position enemyPosition = context.enemyPosition();
-        Maze maze = context.maze();
-        Position heroPosition = context.heroPosition();
-
-
-        return ucs(enemyPosition, heroPosition, maze);
+        EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);
+        return firstStepTowards(context.enemyPosition(), context.heroPosition(), context.maze());
     }
 
-    private Position ucs(Position start, Position goal, Maze maze) {
-
-        PriorityQueue<Node> pq = new PriorityQueue<>(
-            Comparator.comparingInt(Node::distance)
-        );
-
-        pq.offer(new Node(start, 0));
-
-        int[][] distance = new int[maze.getHeight()][maze.getWidth()];
-        Position[][] parent = new Position[maze.getHeight()][maze.getWidth()];
-
-        for (int[] row : distance) {
-            Arrays.fill(row, -1);
+    private static Position firstStepTowards(Position start, Position goal, Maze maze) {
+        if (start.equals(goal)) {
+            return start;
         }
 
-        distance[start.getY()][start.getX()] = 0;
+        boolean[][] visited = new boolean[maze.getHeight()][maze.getWidth()];
+        Position[][] parent = new Position[maze.getHeight()][maze.getWidth()];
+        Deque<Position> queue = new ArrayDeque<>();
 
-        while (!pq.isEmpty()) {
+        visited[start.getY()][start.getX()] = true;
+        queue.add(start);
 
-            Node current = pq.poll();
+        while (!queue.isEmpty()) {
+            Position current = queue.poll();
 
-            Position currentPosition = current.position();
-            int currentDistance = current.distance();
-
-
-            if (currentDistance != distance[currentPosition.getY()][currentPosition.getX()]) {
-                continue;
+            if (current.equals(goal)) {
+                return backtrackFirstStep(parent, start, goal);
             }
 
-            if (currentPosition.equals(goal)) {
-
-                if (start.equals(goal)) {
-                    return start;
-                }
-
-                Position step = goal;
-
-                while (!parent[step.getY()][step.getX()].equals(start)) {
-                    step = parent[step.getY()][step.getX()];
-                }
-
-                return step;
-            }
-
-            List<Position> neighbors =
-                EnemyMovementUtils.getNeighbors(currentPosition, maze);
-
-            for (Position neighbor : neighbors) {
-
-                int newDistance = currentDistance + 1;
-
-                if (distance[neighbor.getY()][neighbor.getX()] == -1 ||
-                    newDistance < distance[neighbor.getY()][neighbor.getX()]) {
-
-                    distance[neighbor.getY()][neighbor.getX()] = newDistance;
-                    parent[neighbor.getY()][neighbor.getX()] = currentPosition;
-
-                    pq.offer(new Node(neighbor, newDistance));
+            for (Position neighbor : EnemyMovementUtils.getNeighbors(current, maze)) {
+                if (!visited[neighbor.getY()][neighbor.getX()]) {
+                    visited[neighbor.getY()][neighbor.getX()] = true;
+                    parent[neighbor.getY()][neighbor.getX()] = current;
+                    queue.add(neighbor);
                 }
             }
         }
 
         return start;
+    }
+
+    private static Position backtrackFirstStep(Position[][] parent, Position start, Position goal) {
+        Position step = goal;
+
+        while (!parent[step.getY()][step.getX()].equals(start)) {
+            step = parent[step.getY()][step.getX()];
+        }
+
+        return step;
     }
 }

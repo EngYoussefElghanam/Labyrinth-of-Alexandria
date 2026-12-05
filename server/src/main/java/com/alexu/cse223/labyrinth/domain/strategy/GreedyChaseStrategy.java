@@ -1,44 +1,78 @@
-package com.alexu.cse223.labyrinth.domain.strategy;
 
+package com.alexu.cse223.labyrinth.domain.strategy;
 
 import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.domain.random.RandomSource;
+import lombok.Getter;
 
 import java.util.List;
 
+/**
+ * Medium enemy strategy.
+ * Chases the hero within the sensing radius; otherwise, moves randomly.
+ */
 public class GreedyChaseStrategy implements EnemyMovementStrategy {
+
+    public static final int DEFAULT_SENSING_RADIUS = 5;
+
+    @Getter
+    private final int sensingRadius;
+
+    private final EnemyMovementStrategy fallback;
+
+    public GreedyChaseStrategy() {
+        this(DEFAULT_SENSING_RADIUS);
+    }
+
+    /**
+     * @param sensingRadius maximum detection distance; must be non-negative
+     */
+    public GreedyChaseStrategy(int sensingRadius) {
+        this(sensingRadius, new RandomWalkStrategy());
+    }
+
+    /**
+     * Custom fallback constructor, mainly for testing.
+     */
+    GreedyChaseStrategy(int sensingRadius, EnemyMovementStrategy fallback) {
+        if (sensingRadius < 0) {
+            throw new IllegalArgumentException("Sensing radius must be >= 0");
+        }
+        this.sensingRadius = sensingRadius;
+        this.fallback = fallback;
+    }
 
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
-
         EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);
-
         Position enemyPosition = context.enemyPosition();
-        Maze maze = context.maze();
         Position heroPosition = context.heroPosition();
-        int minDistance = Integer.MAX_VALUE;
-        Position bestPosition = enemyPosition;
+        Maze maze = context.maze();
 
-        List<Position> neighbors =
-            EnemyMovementUtils.getNeighbors(enemyPosition, maze);
+        if (manhattan(enemyPosition, heroPosition) > sensingRadius) {
+            return fallback.nextPosition(e, s, rng);
+        }
 
-
+        List<Position> neighbors = EnemyMovementUtils.getNeighbors(enemyPosition, maze);
         if (neighbors.isEmpty()) {
             return enemyPosition;
         }
 
-        for(Position neighbor: neighbors){
-            int distance = Math.abs(neighbor.x - heroPosition.x)
-                + Math.abs(neighbor.y - heroPosition.y);
-            if(minDistance > distance){
-                minDistance = distance;
+        Position bestPosition = enemyPosition;
+        int minDistance = Integer.MAX_VALUE;
 
+        for (Position neighbor : neighbors) {
+            int distance = manhattan(neighbor, heroPosition);
+            if (distance < minDistance) {
+                minDistance = distance;
                 bestPosition = neighbor;
             }
         }
 
         return bestPosition;
+    }
 
-
+    private static int manhattan(Position a, Position b) {
+        return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY());
     }
 }
