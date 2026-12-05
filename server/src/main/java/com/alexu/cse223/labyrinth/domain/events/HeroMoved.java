@@ -1,5 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.events;
 
-public class HeroMoved {
-    // TODO: design HeroMoved according to the assignment before implementing it.
+import com.alexu.cse223.labyrinth.domain.model.Position;
+
+public record HeroMoved(Position from, Position to) implements GameEvent {
 }
