@@ -1,5 +1,5 @@
 package com.alexu.cse223.labyrinth.domain.events;
 
-public class GemCollected {
-    // TODO: design GemCollected according to the assignment before implementing it.
+public record GemCollected(int remainingLives, int totalGemsCollected)
+        implements GameEvent {
 }
