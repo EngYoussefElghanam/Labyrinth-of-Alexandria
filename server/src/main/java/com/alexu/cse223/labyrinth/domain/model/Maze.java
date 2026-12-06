@@ -25,21 +25,21 @@ public class Maze {
 
     public Maze(String id, int width, int height, Cell[][] cells, Position entrance, List<Position> exits,
             Map<Position, Position> portals) {
-        if (id == null || id.isBlank()) {
+        if (id == null || id.isBlank()) 
             throw new IllegalArgumentException("Maze id must not be null or blank");
-        }
-        if (width < 8 || width > 40 || height < 8 || height > 40) {
+        
+        if (width < 8 || width > 40 || height < 8 || height > 40) 
             throw new IllegalArgumentException("Maze width and height are not valid");
-        }
-        if (cells == null) {
+        
+        if (cells == null) 
             throw new IllegalArgumentException("Maze cells must not be null");
-        }
-        if (entrance == null) {
+        
+        if (entrance == null) 
             throw new IllegalArgumentException("Maze entrance must not be null");
-        }
-        if (exits == null || exits.isEmpty()) {
+        
+        if (exits == null || exits.isEmpty()) 
             throw new IllegalArgumentException("Maze exits must not be null or empty");
-        }
+        
 
         this.id = id;
         this.width = width;
@@ -103,7 +103,7 @@ public class Maze {
         }
 
     }
-
+    
     public Position pairedPortal(Position p) {
         if (p == null) {
             return null;
