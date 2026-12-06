@@ -6,8 +6,8 @@ import lombok.*;
 @Getter
 
 public class Position {
-    private final int x;
     private final int y;
+    private final int x;
 
     public Position(int x, int y) {
         if (x < 0 || y < 0)
@@ -22,7 +22,7 @@ public class Position {
             return true;
         if (!(otherPosition instanceof Position other))
             return false;
-        return (other.x == x) && (other.y == this.y);
+        return (other.x == this.x) && (other.y == this.y);
     }
 
     @Override

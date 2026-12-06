@@ -31,6 +31,7 @@ public class GameState {
             List<Position> enemies,
             List<Position> gems,
             Duration elapsed) {
+
         this.gameId = Objects.requireNonNull(gameId, "gameId must not be null");
         if (mazeId == null || mazeId.isBlank())
             throw new IllegalArgumentException("mazeId must not be null or blank");
