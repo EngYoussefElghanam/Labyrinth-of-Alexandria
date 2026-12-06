@@ -9,7 +9,7 @@ public class Position {
     private final int y;
     private final int x;
 
-    public Position(int x, int y) {
+    public Position(int y, int x) {
         if (x < 0 || y < 0)
             throw new IllegalArgumentException("Position coordinates must not be negative");
         this.x = x;
@@ -34,10 +34,10 @@ public class Position {
         if (directionMove == null)
             throw new IllegalArgumentException("direction move must not be null");
         return switch (directionMove) {
-            case UP -> new Position(x - 1, y);
-            case DOWN -> new Position(x + 1, y);
-            case LEFT -> new Position(x, y - 1);
-            case RIGHT -> new Position(x, y + 1);
+            case UP -> new Position(y - 1, x);
+            case DOWN -> new Position(y + 1, x);
+            case LEFT -> new Position(y, x - 1);
+            case RIGHT -> new Position(y, x + 1);
         };
     }
 
