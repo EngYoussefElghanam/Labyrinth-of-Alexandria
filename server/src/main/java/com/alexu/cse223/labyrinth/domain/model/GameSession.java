@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-
 import lombok.Getter;
 
 @Getter
@@ -28,13 +27,7 @@ public class GameSession {
     private Instant endedAt;
 
     public GameSession(
-            String playerName,
-            Maze maze,
-            Hero hero,
-            List<Enemy> enemies,
-            Set<Gem> gems,
-            String levelId,
-            long seed) {
+            String playerName, Maze maze, Hero hero, List<Enemy> enemies, Set<Gem> gems, String levelId, long seed) {
         if (playerName == null || playerName.isBlank())
             throw new IllegalArgumentException("playerName must not be null or blank");
 
@@ -58,24 +51,20 @@ public class GameSession {
     }
 
     public void increaseTurn() {
-        if (this.getStatus() == GameStatus.IN_PROGRESS)
-            this.turnCount++;
+        if (this.getStatus() == GameStatus.IN_PROGRESS) this.turnCount++;
     }
 
     /** Marks a running game terminal and freezes its elapsed time. */
     public void finish(GameStatus result) {
         if (result != GameStatus.WON && result != GameStatus.LOST)
             throw new IllegalArgumentException("Expected terminal status");
-        if (status != GameStatus.IN_PROGRESS)
-            throw new IllegalStateException("Game already finished");
+        if (status != GameStatus.IN_PROGRESS) throw new IllegalStateException("Game already finished");
         status = result;
         endedAt = Instant.now();
     }
 
     public GameState snapshot() {
-        List<Position> enemyPositions = enemies.stream()
-                .map(Enemy::getPosition)
-                .toList();
+        List<Position> enemyPositions = enemies.stream().map(Enemy::getPosition).toList();
 
         List<Position> gemPositions = gems.stream()
                 .map(Gem::getPosition)
@@ -96,5 +85,4 @@ public class GameSession {
                 gemPositions,
                 elapsed);
     }
-
 }

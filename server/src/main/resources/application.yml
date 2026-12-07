@@ -1,5 +1,8 @@
 spring:
   application:
     name: labyrinth-server
-
-# TODO: configure server settings as needed.
+  jackson:
+    serialization:
+      write-durations-as-timestamps: false
+server:
+  port: 8080

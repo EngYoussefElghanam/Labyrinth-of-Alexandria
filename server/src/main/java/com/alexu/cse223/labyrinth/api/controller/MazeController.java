@@ -1,12 +1,12 @@
-package com.labyrinth.api;
+package com.alexu.cse223.labyrinth.api.controller;
 
-import com.labyrinth.api.dto.ApiDtos.MazeSummaryDto;
-import com.labyrinth.application.GameFacade;
+import com.alexu.cse223.labyrinth.adapter.dto.GameDtoAdapter;
+import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
+import com.alexu.cse223.labyrinth.facade.GameFacade;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/mazes")
@@ -20,9 +20,8 @@ public class MazeController {
         this.adapter = adapter;
     }
 
-    /** GET /api/mazes -> 200 List<MazeSummaryDto> */
     @GetMapping
-    public List<MazeSummaryDto> listMazes() {
+    public List<MazeSummaryDto> listMazes() { // stream
         return facade.listMazes().stream().map(adapter::toMazeDto).toList();
     }
 }

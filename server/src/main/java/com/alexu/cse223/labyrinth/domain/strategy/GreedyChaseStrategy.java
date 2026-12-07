@@ -1,16 +1,11 @@
-
 package com.alexu.cse223.labyrinth.domain.strategy;
 
 import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.domain.random.RandomSource;
+import java.util.List;
 import lombok.Getter;
 
-import java.util.List;
-
-/**
- * Medium enemy strategy.
- * Chases the hero within the sensing radius; otherwise, moves randomly.
- */
+/** Medium enemy strategy. Chases the hero within the sensing radius; otherwise, moves randomly. */
 public class GreedyChaseStrategy implements EnemyMovementStrategy {
 
     public static final int DEFAULT_SENSING_RADIUS = 5;
@@ -31,9 +26,7 @@ public class GreedyChaseStrategy implements EnemyMovementStrategy {
         this(sensingRadius, new RandomWalkStrategy());
     }
 
-    /**
-     * Custom fallback constructor, mainly for testing.
-     */
+    /** Custom fallback constructor, mainly for testing. */
     GreedyChaseStrategy(int sensingRadius, EnemyMovementStrategy fallback) {
         if (sensingRadius < 0) {
             throw new IllegalArgumentException("Sensing radius must be >= 0");
@@ -42,6 +35,7 @@ public class GreedyChaseStrategy implements EnemyMovementStrategy {
         this.fallback = fallback;
     }
 
+    /** Chases by Manhattan distance inside the radius and otherwise uses the random fallback. */
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
         EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);
@@ -53,7 +47,7 @@ public class GreedyChaseStrategy implements EnemyMovementStrategy {
             return fallback.nextPosition(e, s, rng);
         }
 
-        List<Position> neighbors = EnemyMovementUtils.getNeighbors(enemyPosition, maze);
+        List<Position> neighbors = EnemyMovementUtils.getLegalNeighbors(e, s);
         if (neighbors.isEmpty()) {
             return enemyPosition;
         }

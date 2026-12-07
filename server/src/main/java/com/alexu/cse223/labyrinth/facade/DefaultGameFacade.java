@@ -1,63 +1,70 @@
-package com.labyrinth.application;
+package com.alexu.cse223.labyrinth.facade;
 
-import com.labyrinth.application.ApplicationErrors.*;
-import com.labyrinth.domain.*;
-import org.springframework.stereotype.Service;
-
+import com.alexu.cse223.labyrinth.adapter.hud.HudProjector;
+import com.alexu.cse223.labyrinth.adapter.hud.HudSnapshot;
+import com.alexu.cse223.labyrinth.adapter.maze.MazeSource;
+import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
+import com.alexu.cse223.labyrinth.api.error.GameAlreadyFinishedException;
+import com.alexu.cse223.labyrinth.api.error.GameNotFoundException;
+import com.alexu.cse223.labyrinth.api.error.IllegalMoveException;
+import com.alexu.cse223.labyrinth.api.error.InvalidMazeException;
+import com.alexu.cse223.labyrinth.api.error.MazeNotFoundException;
+import com.alexu.cse223.labyrinth.domain.creation.GameSessionBuilder;
+import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
+import com.alexu.cse223.labyrinth.domain.engine.TurnOutcome;
+import com.alexu.cse223.labyrinth.domain.events.InProcessGameEventPublisher;
+import com.alexu.cse223.labyrinth.domain.model.*;
+import com.alexu.cse223.labyrinth.domain.random.SeededRandomSource;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyStrategyRegistry;
+import com.alexu.cse223.labyrinth.repository.GameRepository;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Service;
 
-/**
- * Single application entry point (Facade). Orchestrates Student 1's repository / maze source /
- * builder and Student 2's engine / events / HUD. Contains no game rules itself.
- *
- * ASSUMED signatures on other students' types are marked ASSUMED; align them with Students 1 and 2.
- */
+/** Application facade that coordinates session creation, the engine, storage, and HUD. */
 @Service
 public class DefaultGameFacade implements GameFacade {
+    private final GameRepository repository;
+    private final MazeSource mazeSource;
+    private final ObjectProvider<GameSessionBuilder> builders;
+    private final EnemyStrategyRegistry strategies;
+    private final ConcurrentHashMap<UUID, Runtime> runtimes = new ConcurrentHashMap<>();
 
-    private final GameRepository repo;          // Student 1
-    private final MazeSource mazeSource;        // Student 1
-    private final GameSessionBuilder builder;   // Student 1 (uses EnemyFactory + your strategy registry)
-    private final GameEngine engine;            // Student 2
-    private final GameEventPublisher events;    // Student 2
-    private final HudProjector hud;             // Student 2
-
-    public DefaultGameFacade(GameRepository repo, MazeSource mazeSource, GameSessionBuilder builder,
-                             GameEngine engine, GameEventPublisher events, HudProjector hud) {
-        this.repo = repo;
+    public DefaultGameFacade(
+            GameRepository repository,
+            MazeSource mazeSource,
+            ObjectProvider<GameSessionBuilder> builders,
+            EnemyStrategyRegistry strategies) {
+        this.repository = repository;
         this.mazeSource = mazeSource;
-        this.builder = builder;
-        this.engine = engine;
-        this.events = events;
-        this.hud = hud;
+        this.builders = builders;
+        this.strategies = strategies;
     }
 
     @Override
-    public GameState startGame(StartGameCommand cmd) {
-        long seed = cmd.seed() != null ? cmd.seed() : ThreadLocalRandom.current().nextLong();
-        GameSession session = createSession(cmd.mazeId(), cmd.playerName(), cmd.levelId(), seed);
-        repo.save(session);
-        events.publish(new GameStarted(session.id()));          // ASSUMED event type
-        return session.snapshot();                              // ASSUMED: read-only GameState
+    public GameState startGame(StartGameCommand command) {
+        if (command == null) throw new IllegalArgumentException("Request is required");
+        long seed = command.seed() == null ? ThreadLocalRandom.current().nextLong() : command.seed();
+        GameSession session = createSession(command.mazeId(), command.playerName(), command.levelId(), seed);
+        install(session);
+        return session.snapshot();
     }
 
     @Override
-    public TurnOutcome move(UUID id, Direction dir) {
+    public TurnOutcome move(UUID id, Direction direction) {
         GameSession session = find(id);
-        if (session.status() != GameStatus.IN_PROGRESS) {       // WON / LOST -> 409, nothing changes
-            throw new GameFinishedException(id);
-        }
-        TurnOutcome outcome;
-        try {
-            outcome = engine.playTurn(session, dir);            // publishes events internally (Observer)
-        } catch (IllegalMoveException e) {                      // ASSUMED: wall / off-grid, no turn consumed
-            throw new InvalidMoveException(e.getMessage());
-        }
-        repo.save(session);
-        return outcome;
+        if (direction == null) throw new IllegalArgumentException("Direction is required");
+        if (session.getStatus() != GameStatus.IN_PROGRESS) throw new GameAlreadyFinishedException();
+        TurnOutcome result = runtime(id).engine.playTurn(direction);
+        if (result.rejection() != TurnOutcome.Rejection.NONE)
+            throw new IllegalMoveException(
+                    "Move rejected: " + result.rejection().name());
+        repository.save(session);
+        return result;
     }
 
     @Override
@@ -67,51 +74,90 @@ public class DefaultGameFacade implements GameFacade {
 
     @Override
     public HudSnapshot getHud(UUID id) {
-        return hud.snapshot(find(id));                          // ASSUMED: projector exposes current read model
+        find(id);
+        return runtime(id).hud.snapshot();
     }
 
-    /** Fresh playable session, same maze / level / player / seed (decision D02). */
     @Override
     public GameState restart(UUID id) {
         GameSession old = find(id);
-        GameSession fresh = createSession(old.mazeId(), old.playerName(), old.levelId(), old.seed());
-        repo.deleteById(id);
-        repo.save(fresh);
-        events.publish(new GameStarted(fresh.id()));
-        return fresh.snapshot();                                // NOTE: new session id
+        GameSession fresh = createSession(old.getMaze().getId(), old.getPlayerName(), old.getLevelId(), old.getSeed());
+        repository.deleteById(id);
+        runtimes.remove(id);
+        install(fresh);
+        return fresh.snapshot();
     }
 
     @Override
     public void delete(UUID id) {
-        find(id);                                               // 404 if unknown
-        repo.deleteById(id);
+        find(id);
+        repository.deleteById(id);
+        runtimes.remove(id);
     }
 
     @Override
-    public List<MazeSummary> listMazes() {
+    public List<MazeSummaryDto> listMazes() {
         return mazeSource.listAvailable();
     }
 
-    // ---------- helpers ----------
-
     private GameSession find(UUID id) {
-        return repo.findById(id).orElseThrow(() -> new GameNotFoundException(id));
+        if (id == null) throw new IllegalArgumentException("Game id is required");
+        return repository.findById(id).orElseThrow(() -> new GameNotFoundException(id));
     }
 
-    private GameSession createSession(String mazeId, String player, String levelId, long seed) {
+    private Runtime runtime(UUID id) {
+        Runtime found = runtimes.get(id);
+        if (found == null) throw new IllegalStateException("Runtime unavailable for game " + id);
+        return found;
+    }
+
+    private void install(GameSession session) {
+        InProcessGameEventPublisher publisher = new InProcessGameEventPublisher();
+        HudProjector hud = new HudProjector(session);
+        publisher.subscribe(hud);
+        GameEngine engine = new GameEngine(session, strategies.resolve(session.getLevelId()), publisher, 0.15, 3);
+        repository.save(session);
+        runtimes.put(session.getId(), new Runtime(engine, hud));
+    }
+
+    private GameSession createSession(String mazeId, String playerName, String levelId, long seed) {
+        if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException("mazeId is required");
+        if (levelId == null || levelId.isBlank()) throw new IllegalArgumentException("levelId is required");
         Maze maze;
         try {
             maze = mazeSource.load(mazeId);
-        } catch (NoSuchElementException e) {                    // ASSUMED: unknown maze id
-            throw new MazeNotFoundException(mazeId);
-        } catch (IllegalArgumentException e) {                  // ASSUMED: failed validation (size, entrance, exit...)
-            throw new InvalidRequestException(e.getMessage());
+        } catch (NoSuchElementException e) {
+            throw new InvalidMazeException("Unknown maze: " + mazeId);
+        } catch (IllegalArgumentException e) {
+            if (e.getMessage() != null && e.getMessage().startsWith("Maze file not found:"))
+                throw new MazeNotFoundException(mazeId);
+            throw new InvalidMazeException(e.getMessage());
         }
         try {
-            return builder.withMaze(maze).withPlayer(player)    // withPlayer ASSUMED (diagram shows player in build())
-                .withLevel(levelId).withSeed(seed).build();
-        } catch (IllegalArgumentException e) {                  // ASSUMED: unknown levelId in strategy registry
-            throw new InvalidRequestException(e.getMessage());
+            List<Position> spawnCells = new java.util.ArrayList<>();
+            for (int y = 0; y < maze.getHeight(); y++)
+                for (int x = 0; x < maze.getWidth(); x++) {
+                    Position p = new Position(y, x);
+                    if (maze.cellAt(p).getCellType() == CellType.FLOOR
+                            && !p.equals(maze.getEntrance())
+                            && !maze.getExits().contains(p)) spawnCells.add(p);
+                }
+            SeededRandomSource placementRandom = new SeededRandomSource(seed);
+            List<Position> enemyPositions = new java.util.ArrayList<>();
+            int enemyCount = Math.min(2, spawnCells.size());
+            for (int i = 0; i < enemyCount; i++)
+                enemyPositions.add(spawnCells.remove(placementRandom.chooseIndex(spawnCells.size())));
+            return builders.getObject()
+                    .withMaze(maze)
+                    .withPlayerName(playerName == null || playerName.isBlank() ? "Player" : playerName)
+                    .withLevel(levelId)
+                    .withSeed(seed)
+                    .withEnemyPositions(enemyPositions)
+                    .build();
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(e.getMessage(), e);
         }
     }
+
+    private record Runtime(GameEngine engine, HudProjector hud) {} //youssef
 }

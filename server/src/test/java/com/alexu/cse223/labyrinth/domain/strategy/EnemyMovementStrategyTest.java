@@ -1,5 +1,86 @@
 package com.alexu.cse223.labyrinth.domain.strategy;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.alexu.cse223.labyrinth.domain.model.*;
+import com.alexu.cse223.labyrinth.domain.random.RandomSource;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
 class EnemyMovementStrategyTest {
-    // TODO: Write tests using JUnit 5 / Mockito. No tests are implemented.
+    private static final RandomSource FIRST = new RandomSource() {
+        public double getRandom() {
+            return 0;
+        }
+
+        public int chooseIndex(int size) {
+            return 0;
+        }
+    };
+    private final Maze maze = openMaze();
+
+    @Test
+    void easyChoosesUniformIndexFromLegalNeighborsAndNeverOccupiedCell() {
+        GameSession session = session(new Position(3, 3), List.of(new Position(3, 2)));
+        Enemy enemy = session.getEnemies().get(0);
+        Position destination = new RandomWalkStrategy().nextPosition(enemy, session, FIRST);
+        assertEquals(1, Math.abs(destination.getX() - 3) + Math.abs(destination.getY() - 3));
+        assertNotEquals(new Position(3, 2), destination);
+    }
+
+    @Test
+    void mediumChasesInsideRadiusAndWalksRandomlyOutside() {
+        GameSession near = session(new Position(3, 4), List.of());
+        Enemy enemy = near.getEnemies().get(0);
+        assertEquals(new Position(3, 4), new GreedyChaseStrategy(5).nextPosition(enemy, near, FIRST));
+        GameSession far = session(new Position(3, 7), List.of());
+        assertEquals(
+                new Position(2, 3),
+                new GreedyChaseStrategy(0).nextPosition(far.getEnemies().get(0), far, FIRST));
+    }
+
+    @Test
+    void hardFindsShortestTraversablePath() {
+        GameSession session = session(new Position(5, 3), List.of());
+        assertEquals(
+                new Position(4, 3),
+                new ShortestPathChaseStrategy()
+                        .nextPosition(session.getEnemies().get(0), session, FIRST));
+    }
+
+    @Test
+    void allStrategiesStayInPlaceWhenTrapped() {
+        Cell[][] cells = floorCells();
+        Position origin = new Position(3, 3);
+        for (Direction d : Direction.values()) {
+            Position p = origin.translate(d);
+            cells[p.getY()][p.getX()] = new Cell(p, CellType.WALL);
+        }
+        Maze boxed = new Maze("boxed", 8, 8, cells, new Position(0, 0), List.of(new Position(7, 7)), Map.of());
+        GameSession session = new GameSession(
+                "test", boxed, new Hero(origin, 3), List.of(new Enemy("e", origin)), Set.of(), "HARD", 1);
+        for (EnemyMovementStrategy strategy :
+                List.of(new RandomWalkStrategy(), new GreedyChaseStrategy(), new ShortestPathChaseStrategy()))
+            assertEquals(origin, strategy.nextPosition(session.getEnemies().get(0), session, FIRST));
+    }
+
+    private static GameSession session(Position hero, List<Position> extraEnemies) {
+        List<Enemy> enemies = new ArrayList<>();
+        enemies.add(new Enemy("e", new Position(3, 3)));
+        for (int i = 0; i < extraEnemies.size(); i++) enemies.add(new Enemy("e" + i, extraEnemies.get(i)));
+        return new GameSession("test", openMaze(), new Hero(hero, 3), enemies, Set.of(), "HARD", 4);
+    }
+
+    private static Maze openMaze() {
+        return new Maze("open", 8, 8, floorCells(), new Position(0, 0), List.of(new Position(7, 7)), Map.of());
+    }
+
+    private static Cell[][] floorCells() {
+        Cell[][] cells = new Cell[8][8];
+        for (int y = 0; y < 8; y++)
+            for (int x = 0; x < 8; x++) cells[y][x] = new Cell(new Position(y, x), CellType.FLOOR);
+        cells[0][0] = new Cell(new Position(0, 0), CellType.ENTRANCE);
+        cells[7][7] = new Cell(new Position(7, 7), CellType.EXIT);
+        return cells;
+    }
 }

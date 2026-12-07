@@ -22,27 +22,22 @@ public class Hero {
     }
 
     public void moveTo(Position newPosition) {
-        if (newPosition == null)
-            throw new IllegalArgumentException("Position must not  equal null");
+        if (newPosition == null) throw new IllegalArgumentException("Position must not  equal null");
 
         this.position = newPosition;
     }
 
     public void gainLives() {
-        if (this.lives < maxNumOfLives)
-            this.lives++;
+        if (this.lives < maxNumOfLives) this.lives++;
     }
 
     public void loseLives() {
-        if (this.lives > 0)
-            this.lives--;
+        if (this.lives > 0) this.lives--;
     }
 
     public void gainGems(int numOfGems) {
-        if (numOfGems <= 0)
-            throw new IllegalArgumentException();
+        if (numOfGems <= 0) throw new IllegalArgumentException();
 
         this.gemsCollected += numOfGems;
     }
-
 }

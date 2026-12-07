@@ -20,14 +20,23 @@ public final class GameEngine {
     private final int gemLimit;
 
     /** Creates an engine with a persistent RNG initialized from the session seed. */
-    public GameEngine(GameSession session, EnemyMovementStrategy strategy,
-                      GameEventPublisher publisher, double probability, int gemLimit) {
+    public GameEngine(
+            GameSession session,
+            EnemyMovementStrategy strategy,
+            GameEventPublisher publisher,
+            double probability,
+            int gemLimit) {
         this(session, strategy, new SeededRandomSource(session.getSeed()), publisher, probability, gemLimit);
     }
 
     /** Injection constructor, useful for deterministic tests and custom random sources. */
-    public GameEngine(GameSession session, EnemyMovementStrategy strategy, RandomSource random,
-                      GameEventPublisher publisher, double probability, int gemLimit) {
+    public GameEngine(
+            GameSession session,
+            EnemyMovementStrategy strategy,
+            RandomSource random,
+            GameEventPublisher publisher,
+            double probability,
+            int gemLimit) {
         this.session = Objects.requireNonNull(session);
         this.strategy = Objects.requireNonNull(strategy);
         this.random = Objects.requireNonNull(random);
@@ -42,14 +51,16 @@ public final class GameEngine {
     /** Executes one legal move, then publishes the completed turn's events in order. */
     public synchronized TurnOutcome playTurn(Direction direction) {
         Objects.requireNonNull(direction, "direction");
-        if (session.getStatus() != GameStatus.IN_PROGRESS)
-            return reject(TurnOutcome.Rejection.GAME_FINISHED);
+        if (session.getStatus() != GameStatus.IN_PROGRESS) return reject(TurnOutcome.Rejection.GAME_FINISHED);
         Hero hero = session.getHero();
         Maze maze = session.getMaze();
         Position from = hero.getPosition();
         Position target;
-        try { target = from.translate(direction); }
-        catch (IllegalArgumentException outside) { return reject(TurnOutcome.Rejection.OUT_OF_BOUNDS); }
+        try {
+            target = from.translate(direction);
+        } catch (IllegalArgumentException outside) {
+            return reject(TurnOutcome.Rejection.OUT_OF_BOUNDS);
+        }
         if (!inBounds(target)) return reject(TurnOutcome.Rejection.OUT_OF_BOUNDS);
         if (!maze.cellAt(target).isWalkable()) return reject(TurnOutcome.Rejection.WALL);
 
@@ -75,11 +86,16 @@ public final class GameEngine {
         return new TurnOutcome(reason, session.snapshot(), List.of());
     }
 
-    private boolean running() { return session.getStatus() == GameStatus.IN_PROGRESS; }
+    private boolean running() {
+        return session.getStatus() == GameStatus.IN_PROGRESS;
+    }
 
     private boolean inBounds(Position p) {
-        return p != null && p.getX() >= 0 && p.getY() >= 0
-                && p.getX() < session.getMaze().getWidth() && p.getY() < session.getMaze().getHeight();
+        return p != null
+                && p.getX() >= 0
+                && p.getY() >= 0
+                && p.getX() < session.getMaze().getWidth()
+                && p.getY() < session.getMaze().getHeight();
     }
 
     private boolean enemyAt(Position p) {
@@ -148,7 +164,9 @@ public final class GameEngine {
         for (int y = 0; y < maze.getHeight(); y++) {
             for (int x = 0; x < maze.getWidth(); x++) {
                 Position p = new Position(y, x);
-                if (maze.cellAt(p).getCellType() != CellType.FLOOR || p.equals(session.getHero().getPosition()) || enemyAt(p)) continue;
+                if (maze.cellAt(p).getCellType() != CellType.FLOOR
+                        || p.equals(session.getHero().getPosition())
+                        || enemyAt(p)) continue;
                 if (session.getGems().stream().noneMatch(g -> g.getPosition().equals(p))) eligible.add(p);
             }
         }

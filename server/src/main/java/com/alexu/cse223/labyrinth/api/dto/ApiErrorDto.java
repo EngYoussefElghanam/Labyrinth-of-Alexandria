@@ -1,5 +1,4 @@
 package com.alexu.cse223.labyrinth.api.dto;
 
-public class ApiErrorDto {
-    // TODO: design ApiErrorDto according to the assignment before implementing it.
-}
+/** Stable, machine-readable API error response. */
+public record ApiErrorDto(String code, String message) {}

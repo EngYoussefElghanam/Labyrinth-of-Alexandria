@@ -1,10 +1,9 @@
 package com.alexu.cse223.labyrinth.domain.creation;
 
-import java.util.Objects;
-import java.util.UUID;
-
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.Position;
+import java.util.Objects;
+import java.util.UUID;
 
 public class EnemyFactory {
     public Enemy create(Position position) {

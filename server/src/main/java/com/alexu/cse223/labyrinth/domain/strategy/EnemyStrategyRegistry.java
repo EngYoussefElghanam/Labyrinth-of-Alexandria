@@ -7,15 +7,16 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class EnemyStrategyRegistry {
-    //The concurrentHashMap allows multiple thread
-    private final Map<String, EnemyMovementStrategy> byLevel =
-        new ConcurrentHashMap<>();
+    // The concurrentHashMap allows multiple thread
+    private final Map<String, EnemyMovementStrategy> byLevel = new ConcurrentHashMap<>();
 
+    /** Registers or replaces a strategy for a normalized level identifier. */
     public void register(String levelId, EnemyMovementStrategy strategy) {
         Objects.requireNonNull(strategy, "strategy");
         byLevel.put(normalize(levelId), strategy);
     }
 
+    /** Returns the strategy registered for a level, or throws if it is unknown. */
     public EnemyMovementStrategy resolve(String levelId) {
         EnemyMovementStrategy strategy = byLevel.get(normalize(levelId));
 
@@ -26,8 +27,9 @@ public final class EnemyStrategyRegistry {
         return strategy;
     }
 
+    /** Returns an immutable snapshot of registered level identifiers. */
     public Set<String> levels() {
-        //Set copy of makes a copy of key that copy is immutable
+        // Set copy of makes a copy of key that copy is immutable
         return Set.copyOf(byLevel.keySet());
     }
 

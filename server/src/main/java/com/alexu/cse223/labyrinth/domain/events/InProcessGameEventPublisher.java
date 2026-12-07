@@ -9,12 +9,18 @@ public class InProcessGameEventPublisher implements GameEventPublisher {
 
     /** Registers an observer once. */
     @Override
-    public void subscribe(GameEventObserver observer) { observers.addIfAbsent(Objects.requireNonNull(observer)); }
+    public void subscribe(GameEventObserver observer) {
+        observers.addIfAbsent(Objects.requireNonNull(observer));
+    }
 
     /** Removes an observer when it no longer needs updates. */
-    public void unsubscribe(GameEventObserver observer) { observers.remove(observer); }
+    public void unsubscribe(GameEventObserver observer) {
+        observers.remove(observer);
+    }
 
-    /** Notifies registered observers synchronously. Observers must not throw or reenter the engine. */
+    /**
+     * Notifies registered observers synchronously. Observers must not throw or reenter the engine.
+     */
     @Override
     public void publish(GameEvent event) {
         Objects.requireNonNull(event);

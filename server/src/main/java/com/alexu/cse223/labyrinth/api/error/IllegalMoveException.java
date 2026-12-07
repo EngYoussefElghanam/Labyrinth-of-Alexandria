@@ -1,5 +1,8 @@
 package com.alexu.cse223.labyrinth.api.error;
 
-public class IllegalMoveException {
-    // TODO: design IllegalMoveException according to the assignment before implementing it.
+/** Raised for wall and out-of-bounds move attempts. */
+public class IllegalMoveException extends RuntimeException {
+    public IllegalMoveException(String message) {
+        super(message);
+    }
 }

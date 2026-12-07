@@ -1,5 +1,6 @@
 package com.alexu.cse223.labyrinth.api.dto;
 
-public class TurnResultDto {
-    // TODO: design TurnResultDto according to the assignment before implementing it.
-}
+import java.util.List;
+
+/** Final state and ordered events for a move attempt. */
+public record TurnResultDto(boolean accepted, String rejection, GameStateDto state, List<GameEventDto> events) {}
