@@ -194,6 +194,13 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     this.keyboardController?.onKeyUp(event);
   }
+  @HostListener('window:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent): void {
+    if (event.code === 'Space' && this.showIntro) {
+      event.preventDefault();
+      this.skipIntro();
+    }
+  }
   @HostListener('window:resize')
   onWindowResize(): void {
 
