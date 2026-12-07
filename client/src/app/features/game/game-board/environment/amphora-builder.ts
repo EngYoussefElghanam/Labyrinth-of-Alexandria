@@ -4,7 +4,7 @@ import * as THREE from 'three';
 export class AmphoraBuilder {
 
     constructor(
-        private scene: THREE.Scene,
+        private scene: THREE.Group,
         private maze: number[][]
     ) { }
 

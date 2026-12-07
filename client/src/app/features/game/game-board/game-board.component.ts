@@ -5,7 +5,8 @@ import {
   ViewChild,
   AfterViewInit,
   OnDestroy,
-  HostListener
+  HostListener,
+  Input
 } from '@angular/core';
 
 import * as THREE from 'three';
@@ -15,6 +16,10 @@ import { MOCK_MAZE } from '../../../models/maze-data';
 import { MazeBuilder } from './environment/maze_builder';
 import { LightingManager } from './environment/lighting_manager';
 
+import {
+  AlexandriaEnvironmentBuilder
+} from './environment/alexandria_environment_builder';
+
 import { PlayerController } from './player/player_controler';
 import { KeyboardController } from './controls/keyboard_controller';
 
@@ -22,6 +27,7 @@ import { TorchBuilder } from './environment/torch_builder';
 import { PillarBuilder } from './environment/pillar_builder';
 import { SymbolBuilder } from './environment/symbol_builder';
 import { AmphoraBuilder } from './environment/amphora-builder';
+
 const current_maze = MOCK_MAZE;
 
 @Component({
@@ -32,12 +38,10 @@ const current_maze = MOCK_MAZE;
 })
 export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
+  @Input() modelPath = '/models/hero1.glb';
+
   @ViewChild('rendererContainer')
   private rendererContainer!: ElementRef<HTMLDivElement>;
-
-  @ViewChild('introVideo')
-  private introVideo!: ElementRef<HTMLVideoElement>;
-
 
   private scene!: THREE.Scene;
   private camera!: THREE.PerspectiveCamera;
@@ -48,63 +52,81 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
   private playerController!: PlayerController;
   private keyboardController!: KeyboardController;
 
-  private animationId = 0;
+  private environmentBuilder!: AlexandriaEnvironmentBuilder;
+  private torchBuilder!: TorchBuilder;
 
-  showStartScreen = true;
-  showIntro = false;
-  showMainMenu = false;
-  gameStarted = false;
+  private animationId = 0;
+  private mazeGroup!: THREE.Group;
   ngAfterViewInit(): void {
 
     this.initScene();
 
+    // Create the maze group once
+    this.mazeGroup = new THREE.Group();
+    this.mazeGroup.position.z = 6;
+
+    this.scene.add(this.mazeGroup);
+
     const mazeBuilder = new MazeBuilder(
-      this.scene,
+      this.mazeGroup,
       current_maze
     );
 
     mazeBuilder.createMaze();
-    // Alexandria decorations
 
+    // Alexandria environment
+    this.environmentBuilder =
+      new AlexandriaEnvironmentBuilder(
+        this.scene,
+        current_maze
+      );
+
+    this.environmentBuilder.createEnvironment();
+
+    // Amphoras
     const amphoraBuilder = new AmphoraBuilder(
-      this.scene,
+      this.mazeGroup,
       current_maze
     );
+
     amphoraBuilder.createAmphoras();
 
-
-
+    // Pillars
     const pillarBuilder = new PillarBuilder(
-      this.scene,
+      this.mazeGroup,
       current_maze
     );
 
     pillarBuilder.createPillars();
 
-    const torchBuilder = new TorchBuilder(
-      this.scene,
+    // Torches
+    this.torchBuilder = new TorchBuilder(
+      this.mazeGroup,
       current_maze
     );
 
-    torchBuilder.createTorches();
+    this.torchBuilder.createTorches();
 
+    // Symbols
     const symbolBuilder = new SymbolBuilder(
-      this.scene,
+      this.mazeGroup,
       current_maze
     );
 
     symbolBuilder.createSymbols();
 
-
+    // Lighting
     const lightingManager = new LightingManager(
       this.scene
     );
 
     lightingManager.setup();
 
+    // Player
     this.playerController = new PlayerController(
-      this.scene,
-      current_maze
+      this.mazeGroup,
+      current_maze,
+      this.modelPath
     );
 
     this.keyboardController = new KeyboardController(
@@ -116,49 +138,51 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     this.animate();
   }
 
+  // =====================================
+  // INITIALIZE SCENE
+  // =====================================
+
   private initScene(): void {
 
-    // 1. Create the Scene
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x151b2b);
 
-    // 2. Create the Camera
     const container = this.rendererContainer.nativeElement;
 
     const width = container.clientWidth;
     const height = container.clientHeight;
 
+    const mazeSize = current_maze.length * 2;
+
     this.camera = new THREE.PerspectiveCamera(
-      60,
+      50,
       width / height,
       0.1,
       1000
     );
 
-    const mazeSize = current_maze.length * 2;
-
-    this.camera.position.set(
-      mazeSize / 2,
-      mazeSize * 0.9,
-      mazeSize * 1.1
-    );
-
-    this.camera.lookAt(
+    // Camera target: center of the maze
+    const target = new THREE.Vector3(
       mazeSize / 2,
       0,
       mazeSize / 2
     );
 
-    // 3. Create the Renderer
+    // Camera position
+    this.camera.position.set(
+      target.x + mazeSize * 0.85,
+      mazeSize * 1.15,
+      target.z + mazeSize * 1.25
+    );
+
+    this.camera.lookAt(target);
+
     this.renderer = new THREE.WebGLRenderer({
       antialias: true
     });
 
     this.renderer.setSize(width, height);
-
-    this.renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, 2)
-    );
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
     this.rendererContainer.nativeElement.appendChild(
       this.renderer.domElement
@@ -167,6 +191,9 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   }
+  // =====================================
+  // ANIMATION LOOP
+  // =====================================
 
   private animate = (): void => {
 
@@ -176,27 +203,24 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     this.playerController?.update(delta);
 
-    // Render scene
+    this.torchBuilder?.update(delta);
+
+    this.environmentBuilder?.update(delta);
+
     this.renderer.render(
       this.scene,
       this.camera
     );
   };
 
+  // =====================================
+  // KEYBOARD
+  // =====================================
+
   @HostListener('window:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
 
-    // Space skips the intro
-    if (event.code === 'Space' && this.showIntro) {
-      event.preventDefault();
-      this.skipIntro();
-      return;
-    }
-
-    // Normal game keyboard controls
-    if (this.gameStarted) {
-      this.keyboardController?.onKeyDown(event);
-    }
+    this.keyboardController?.onKeyDown(event);
   }
 
   @HostListener('window:keyup', ['$event'])
@@ -204,6 +228,10 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     this.keyboardController?.onKeyUp(event);
   }
+
+  // =====================================
+  // RESIZE
+  // =====================================
 
   @HostListener('window:resize')
   onWindowResize(): void {
@@ -216,6 +244,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     if (width === 0 || height === 0) return;
 
     this.camera.aspect = width / height;
+
     this.camera.updateProjectionMatrix();
 
     this.renderer.setPixelRatio(
@@ -225,48 +254,10 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     this.renderer.setSize(width, height);
   }
 
-  onIntroEnded(): void {
-    this.finishIntro();
-  }
+  // =====================================
+  // DESTROY
+  // =====================================
 
-  skipIntro(): void {
-    this.finishIntro();
-  }
-
-  private finishIntro(): void {
-    const video = this.introVideo.nativeElement;
-
-    video.pause();
-
-    this.showIntro = false;
-    this.showMainMenu = true;
-  }
-  onVideoReady(): void {
-    console.log('Intro video is ready');
-  }
-
-  onVideoError(event: Event): void {
-    const video = event.target as HTMLVideoElement;
-    console.error('Video error:', video.error);
-  }
-  startGame(): void {
-    this.showMainMenu = false;
-    this.gameStarted = true;
-  }
-  onEnter(): void {
-    this.showStartScreen = false;
-    this.showIntro = true;
-
-    const video = this.introVideo.nativeElement;
-
-    video.currentTime = 0;
-    video.muted = false;
-    video.volume = 1;
-
-    video.play().catch(error => {
-      console.error('Video playback failed:', error);
-    });
-  }
   ngOnDestroy(): void {
 
     cancelAnimationFrame(this.animationId);

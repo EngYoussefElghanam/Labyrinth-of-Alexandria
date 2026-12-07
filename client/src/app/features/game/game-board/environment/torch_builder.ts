@@ -1,12 +1,30 @@
 
 import * as THREE from 'three';
 
+interface Spark {
+    mesh: THREE.Mesh;
+    velocity: THREE.Vector3;
+    life: number;
+    maxLife: number;
+}
+
+interface TorchEffect {
+    flame: THREE.Mesh;
+    innerFlame: THREE.Mesh;
+    light: THREE.PointLight;
+    phase: number;
+    sparks: Spark[];
+}
+
 export class TorchBuilder {
 
     private torches: THREE.Group[] = [];
+    private effects: TorchEffect[] = [];
+
+    private sparkGeometry = new THREE.SphereGeometry(0.035, 5, 5);
 
     constructor(
-        private scene: THREE.Scene,
+        private scene: THREE.Group,
         private maze: number[][]
     ) { }
 
@@ -42,7 +60,7 @@ export class TorchBuilder {
             emissiveIntensity: 4
         });
 
-        positions.forEach((position) => {
+        positions.forEach((position, index) => {
 
             const torch = new THREE.Group();
 
@@ -54,7 +72,6 @@ export class TorchBuilder {
 
             holder.position.y = 3.95;
             holder.castShadow = true;
-
             torch.add(holder);
 
             // Outer flame
@@ -64,8 +81,6 @@ export class TorchBuilder {
             );
 
             flame.position.y = 4.65;
-            flame.castShadow = true;
-
             torch.add(flame);
 
             // Inner flame
@@ -75,7 +90,6 @@ export class TorchBuilder {
             );
 
             innerFlame.position.y = 4.55;
-
             torch.add(innerFlame);
 
             // Fire light
@@ -86,11 +100,9 @@ export class TorchBuilder {
             );
 
             fireLight.position.y = 4.5;
-            fireLight.castShadow = false;
-
             torch.add(fireLight);
 
-            // Position torch above the pillar
+            // Position torch
             torch.position.set(
                 position.x,
                 0,
@@ -99,6 +111,127 @@ export class TorchBuilder {
 
             this.scene.add(torch);
             this.torches.push(torch);
+
+            // Create sparks
+            const sparks: Spark[] = [];
+
+            for (let i = 0; i < 5; i++) {
+
+                const sparkMaterial = new THREE.MeshBasicMaterial({
+                    color: 0xffa533,
+                    transparent: true,
+                    opacity: 0
+                });
+
+                const spark = new THREE.Mesh(
+                    this.sparkGeometry,
+                    sparkMaterial
+                );
+
+                spark.visible = false;
+                torch.add(spark);
+
+                sparks.push({
+                    mesh: spark,
+                    velocity: new THREE.Vector3(),
+                    life: 0,
+                    maxLife: 1
+                });
+            }
+
+            this.effects.push({
+                flame,
+                innerFlame,
+                light: fireLight,
+                phase: index * 1.7,
+                sparks
+            });
+        });
+    }
+
+    // Update fire animation every frame
+    update(delta: number): void {
+
+        const time = performance.now() * 0.001;
+
+        this.effects.forEach((effect) => {
+
+            const { flame, innerFlame, light, phase, sparks } = effect;
+
+            // Outer flame flickering
+            const flicker = Math.sin(time * 9 + phase);
+            const flicker2 = Math.sin(time * 15 + phase * 2);
+
+            flame.scale.set(
+                1 + flicker * 0.12,
+                1 + flicker2 * 0.18,
+                1 + flicker * 0.12
+            );
+
+            flame.rotation.z = Math.sin(time * 7 + phase) * 0.12;
+            flame.rotation.x = Math.cos(time * 8 + phase) * 0.08;
+
+            // Inner flame movement
+            innerFlame.scale.set(
+                1 + flicker2 * 0.15,
+                1 + flicker * 0.2,
+                1 + flicker2 * 0.15
+            );
+
+            innerFlame.rotation.z = -flame.rotation.z * 1.5;
+
+            // Light intensity flickering
+            light.intensity =
+                3.5 +
+                Math.sin(time * 12 + phase) * 0.5 +
+                Math.sin(time * 19 + phase) * 0.25;
+
+            // Update sparks
+            sparks.forEach((spark) => {
+
+                if (spark.life > 0) {
+
+                    spark.life -= delta;
+
+                    spark.mesh.position.addScaledVector(
+                        spark.velocity,
+                        delta
+                    );
+
+                    const progress = 1 - spark.life / spark.maxLife;
+
+                    const material = spark.mesh.material as THREE.MeshBasicMaterial;
+                    material.opacity = 1 - progress;
+
+                    spark.mesh.scale.setScalar(
+                        1 - progress * 0.7
+                    );
+
+                    if (spark.life <= 0) {
+                        spark.mesh.visible = false;
+                    }
+
+                } else if (Math.random() < delta * 3) {
+
+                    // Spawn a new spark
+                    spark.life = 0.5 + Math.random() * 0.6;
+                    spark.maxLife = spark.life;
+
+                    spark.mesh.position.set(
+                        (Math.random() - 0.5) * 0.2,
+                        4.6,
+                        (Math.random() - 0.5) * 0.2
+                    );
+
+                    spark.velocity.set(
+                        (Math.random() - 0.5) * 0.5,
+                        0.8 + Math.random() * 0.8,
+                        (Math.random() - 0.5) * 0.5
+                    );
+
+                    spark.mesh.visible = true;
+                }
+            });
         });
     }
 }

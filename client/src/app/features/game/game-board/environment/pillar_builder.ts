@@ -6,7 +6,7 @@ export class PillarBuilder {
     private pillars: THREE.Group[] = [];
 
     constructor(
-        private scene: THREE.Scene,
+        private scene: THREE.Group,
         private maze: number[][]
     ) { }
 

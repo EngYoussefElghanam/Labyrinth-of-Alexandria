@@ -1,0 +1,102 @@
+<div class="main-menu">
+
+
+    <section class="character-showcase">
+
+        <div class="character-stage">
+
+            <app-character-preview [modelPath]="selectedCharacter.modelPath">
+            </app-character-preview>
+
+        </div>
+
+        <div class="character-info">
+
+            <button class="nav-arrow" type="button" aria-label="Previous character" (click)="previousCharacter()">
+                &#10094;
+            </button>
+
+            <div class="character-details">
+
+                <h2>{{ selectedCharacter.name }}</h2>
+
+                <p>{{ selectedCharacter.description }}</p>
+
+            </div>
+
+            <button class="nav-arrow" type="button" aria-label="Next character" (click)="nextCharacter()">
+                &#10095;
+            </button>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- Bottom Configuration -->
+    <section class="configuration-panel">
+
+        <!-- Maze Selection -->
+        <div class="maze-selection">
+
+            <label>SELECT MAZE</label>
+
+            <button class="maze-preview-button" type="button">
+
+                <img class="maze-preview-image" src="/images/mazes/ancient-ruins.jpg"
+                    alt="Preview of The Ancient Ruins maze">
+
+                <span class="maze-preview-overlay">
+                    <span class="maze-preview-name">THE ANCIENT RUINS</span>
+                    <span class="maze-preview-hint">CHANGE MAZE</span>
+                </span>
+
+                <span class="maze-preview-arrow">&#10095;</span>
+
+            </button>
+
+        </div>
+
+
+        <div class="config-divider"></div>
+
+
+        <!-- Difficulty Selection -->
+        <div class="difficulty-selection">
+
+            <label>DIFFICULTY</label>
+
+            <div class="difficulty-options">
+
+                <button class="difficulty-button" type="button">
+                    EASY
+                </button>
+
+                <button class="difficulty-button selected" type="button">
+                    MEDIUM
+                </button>
+
+                <button class="difficulty-button" type="button">
+                    HARD
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Start Game -->
+    <div class="start-game-container">
+
+        <button class="start-button" type="button" (click)="onStartGame()">
+
+            START GAME
+
+        </button>
+
+    </div>
+
+</div>

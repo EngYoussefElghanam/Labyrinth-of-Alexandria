@@ -1,0 +1,47 @@
+:host {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+}
+
+:host([hidden]) {
+    display: none !important;
+}
+
+.intro-screen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    overflow: hidden;
+}
+
+.intro-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.skip-button {
+    position: absolute;
+    bottom: 5%;
+    right: 5%;
+    padding: 12px 28px;
+    color: white;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    cursor: pointer;
+    font-size: 13px;
+    letter-spacing: 3px;
+    transition: 0.3s;
+}
+
+.skip-button:hover {
+    background: rgba(190, 145, 65, 0.8);
+    border-color: #d9ad60;
+}

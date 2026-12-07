@@ -1,45 +1,6 @@
 <section aria-label="Game board">
-  <!-- Start Screen -->
-  <div class="start-screen" [hidden]="!showStartScreen">
 
-    <button class="enter-button" type="button" (click)="onEnter()">
-
-      ENTER THE LABYRINTH
-
-    </button>
-
-  </div>
-  <!-- Three.js Game -->
-  <div #rendererContainer class="game-container" [class.game-visible]="gameStarted">
-  </div>
-
-  <!-- Cinematic Intro -->
-  <div class="intro-screen" [hidden]="!showIntro">
-    <video #introVideo class="intro-video" src="/videos/intro.mp4" autoplay muted playsinline preload="auto"
-      (ended)="onIntroEnded()" (canplay)="onVideoReady()" (error)="onVideoError($event)">
-    </video>
-
-    <button class="skip-button" (click)="skipIntro()">
-      SKIP INTRO
-    </button>
-
-  </div>
-
-  <!-- Main Menu -->
-  <div class="main-menu" [hidden]="!showMainMenu">
-
-    <div class="menu-content">
-
-      <p class="menu-subtitle">AN ANCIENT JOURNEY AWAITS</p>
-
-      <h1>LABYRINTH<br>OF ALEXANDRIA</h1>
-
-      <button class="start-button" (click)="startGame()">
-        START GAME
-      </button>
-
-    </div>
-
+  <div #rendererContainer class="game-container">
   </div>
 
 </section>

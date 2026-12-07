@@ -1,6 +1,25 @@
 <main>
-  <h1>The Labyrinth of Alexandria</h1>
-  <p>Project skeleton — no gameplay has been implemented.</p>
-  <app-game-board />
-  <app-hud />
+
+  <!-- Start Screen -->
+  <app-start-screen [hidden]="currentScreen !== 'start'" (enter)="onEnter()">
+  </app-start-screen>
+
+
+  <!-- Intro Video -->
+  <app-intro-video [hidden]="currentScreen !== 'intro'" (finished)="onIntroFinished()">
+  </app-intro-video>
+
+
+  <!-- Main Menu -->
+  <app-main-menu [hidden]="currentScreen !== 'menu'" (startGame)="onStartGame($event)">
+  </app-main-menu>
+
+  <!-- Gameplay -->
+  @if (currentScreen === 'game') {
+  <app-game-board [modelPath]="selectedCharacterPath">
+  </app-game-board>
+
+  <app-hud></app-hud>
+  }
+
 </main>

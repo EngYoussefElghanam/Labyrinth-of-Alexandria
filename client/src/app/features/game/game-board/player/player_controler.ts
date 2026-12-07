@@ -39,13 +39,14 @@ export class PlayerController {
     player!: THREE.Group;
 
     constructor(
-        private scene: THREE.Scene,
-        private maze: number[][]
+        private scene: THREE.Group,
+        private maze: number[][],
+        private modelPath: string
     ) { }
 
     createPlayer(): void {
 
-        this.loader.load('/models/hero.glb', (gltf) => {
+        this.loader.load(this.modelPath, (gltf) => {
 
             this.player = gltf.scene;
 

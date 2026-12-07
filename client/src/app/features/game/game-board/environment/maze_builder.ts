@@ -4,7 +4,7 @@ import * as THREE from 'three';
 export class MazeBuilder {
 
     constructor(
-        private scene: THREE.Scene,
+        private scene: THREE.Group,
         private current_maze: number[][]
     ) { }
 

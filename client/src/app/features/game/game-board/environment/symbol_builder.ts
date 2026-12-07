@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 export class SymbolBuilder {
     constructor(
-        private scene: THREE.Scene,
+        private scene: THREE.Group,
         private maze: number[][]
     ) { }
 
