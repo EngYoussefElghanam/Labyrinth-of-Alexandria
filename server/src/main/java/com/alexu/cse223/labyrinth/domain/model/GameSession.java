@@ -25,6 +25,7 @@ public class GameSession {
     private int turnCount;
     private GameStatus status;
     private final Instant startedAt;
+    private Instant endedAt;
 
     public GameSession(
             String playerName,
@@ -61,6 +62,16 @@ public class GameSession {
             this.turnCount++;
     }
 
+    /** Marks a running game terminal and freezes its elapsed time. */
+    public void finish(GameStatus result) {
+        if (result != GameStatus.WON && result != GameStatus.LOST)
+            throw new IllegalArgumentException("Expected terminal status");
+        if (status != GameStatus.IN_PROGRESS)
+            throw new IllegalStateException("Game already finished");
+        status = result;
+        endedAt = Instant.now();
+    }
+
     public GameState snapshot() {
         List<Position> enemyPositions = enemies.stream()
                 .map(Enemy::getPosition)
@@ -68,9 +79,10 @@ public class GameSession {
 
         List<Position> gemPositions = gems.stream()
                 .map(Gem::getPosition)
+                .sorted(java.util.Comparator.comparingInt(Position::getY).thenComparingInt(Position::getX))
                 .toList();
 
-        Duration elapsed = Duration.between(startedAt, Instant.now());
+        Duration elapsed = Duration.between(startedAt, endedAt == null ? Instant.now() : endedAt);
 
         return new GameState(
                 id,
