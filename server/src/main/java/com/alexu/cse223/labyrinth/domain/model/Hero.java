@@ -7,16 +7,17 @@ public class Hero {
     private Position position;
     private int lives;
     private int gemsCollected;
-    private int maxNumOfLives;
+    private final int maxNumOfLives;
 
-    public Hero(Position position, int maxNumOfLives) {
-        if (position == null || maxNumOfLives <= 0 || maxNumOfLives > 5) {
+    /** Creates a hero with the supplied starting lives and the fixed five-life cap. */
+    public Hero(Position position, int startingLives) {
+        if (position == null || startingLives <= 0 || startingLives > 5) {
             throw new IllegalArgumentException("Invalid Data of Hero");
         }
 
         this.position = position;
-        this.lives = maxNumOfLives;
-        this.maxNumOfLives = maxNumOfLives;
+        this.lives = startingLives;
+        this.maxNumOfLives = 5; // Starting lives and the game-wide life cap are distinct.
         this.gemsCollected = 0;
     }
 

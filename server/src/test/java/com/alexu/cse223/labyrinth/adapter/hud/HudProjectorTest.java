@@ -25,5 +25,9 @@ class HudProjectorTest {
         TurnCompleted event3 = new TurnCompleted(7);
         publisher.publish(event3);
         assertEquals(projector.getCompletedTurns(), 7);
+        HudSnapshot snapshot = projector.snapshot();
+        assertEquals(3, snapshot.lives());
+        assertEquals(1, snapshot.gemsCollected());
+        assertEquals(7, snapshot.turns());
     }
 }
