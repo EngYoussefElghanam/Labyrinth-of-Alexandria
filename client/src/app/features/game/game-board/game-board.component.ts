@@ -28,11 +28,16 @@ const current_maze = MOCK_MAZE;
   selector: 'app-game-board',
   standalone: true,
   templateUrl: './game-board.component.html',
+  styleUrl: './game-board.component.css'
 })
 export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
   @ViewChild('rendererContainer')
   private rendererContainer!: ElementRef<HTMLDivElement>;
+
+  @ViewChild('introVideo')
+  private introVideo!: ElementRef<HTMLVideoElement>;
+
 
   private scene!: THREE.Scene;
   private camera!: THREE.PerspectiveCamera;
@@ -45,6 +50,10 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
   private animationId = 0;
 
+  showStartScreen = true;
+  showIntro = false;
+  showMainMenu = false;
+  gameStarted = false;
   ngAfterViewInit(): void {
 
     this.initScene();
@@ -114,9 +123,14 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     this.scene.background = new THREE.Color(0x151b2b);
 
     // 2. Create the Camera
+    const container = this.rendererContainer.nativeElement;
+
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+
     this.camera = new THREE.PerspectiveCamera(
       60,
-      window.innerWidth / window.innerHeight,
+      width / height,
       0.1,
       1000
     );
@@ -140,10 +154,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
       antialias: true
     });
 
-    this.renderer.setSize(
-      window.innerWidth,
-      window.innerHeight
-    );
+    this.renderer.setSize(width, height);
 
     this.renderer.setPixelRatio(
       Math.min(window.devicePixelRatio, 2)
@@ -183,7 +194,68 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     this.keyboardController?.onKeyUp(event);
   }
+  @HostListener('window:resize')
+  onWindowResize(): void {
 
+    const container = this.rendererContainer.nativeElement;
+
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+
+    if (width === 0 || height === 0) return;
+
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, 2)
+    );
+
+    this.renderer.setSize(width, height);
+  }
+
+  onIntroEnded(): void {
+    this.finishIntro();
+  }
+
+  skipIntro(): void {
+    this.finishIntro();
+  }
+
+  private finishIntro(): void {
+    const video = this.introVideo.nativeElement;
+
+    video.pause();
+
+    this.showIntro = false;
+    this.showMainMenu = true;
+  }
+  onVideoReady(): void {
+    console.log('Intro video is ready');
+  }
+
+  onVideoError(event: Event): void {
+    const video = event.target as HTMLVideoElement;
+    console.error('Video error:', video.error);
+  }
+  startGame(): void {
+    this.showMainMenu = false;
+    this.gameStarted = true;
+  }
+  onEnter(): void {
+    this.showStartScreen = false;
+    this.showIntro = true;
+
+    const video = this.introVideo.nativeElement;
+
+    video.currentTime = 0;
+    video.muted = false;
+    video.volume = 1;
+
+    video.play().catch(error => {
+      console.error('Video playback failed:', error);
+    });
+  }
   ngOnDestroy(): void {
 
     cancelAnimationFrame(this.animationId);
