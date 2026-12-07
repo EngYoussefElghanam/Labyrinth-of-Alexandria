@@ -1,13 +1,12 @@
 package com.alexu.cse223.labyrinth.domain.engine;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.random.SeededRandomSource;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.Test;
 
 public class GemSpawnerTest {
     SeededRandomSource source = new SeededRandomSource(191006L);

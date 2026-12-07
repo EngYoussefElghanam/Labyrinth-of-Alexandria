@@ -1,7 +1,7 @@
 package com.alexu.cse223.labyrinth.domain.engine;
 
-import com.alexu.cse223.labyrinth.domain.random.RandomSource;
 import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.random.RandomSource;
 import java.util.List;
 
 /** Separates spawn probability, capacity and random placement from the turn engine. */
@@ -24,11 +24,11 @@ public class GemSpawner {
     }
 
     /** Short-circuits capacity and availability before drawing randomness. */
-    public boolean shouldAttemptSpawn(int gemsOnBoard, int gemLimit, double spawnProbability,
-            List<Position> eligiblePositions) {
-        return hasRoomForGem(gemsOnBoard, gemLimit) && !eligiblePositions.isEmpty()
+    public boolean shouldAttemptSpawn(
+            int gemsOnBoard, int gemLimit, double spawnProbability, List<Position> eligiblePositions) {
+        return hasRoomForGem(gemsOnBoard, gemLimit)
+                && !eligiblePositions.isEmpty()
                 && passesSpawnChance(spawnProbability);
-
     }
 
     /** Uniformly selects a position from a nonempty candidate list. */

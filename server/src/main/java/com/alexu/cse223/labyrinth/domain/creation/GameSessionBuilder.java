@@ -1,12 +1,11 @@
 package com.alexu.cse223.labyrinth.domain.creation;
 
+import com.alexu.cse223.labyrinth.domain.model.*;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-
-import com.alexu.cse223.labyrinth.domain.model.*;;
 
 public class GameSessionBuilder {
     private static final int DEFAULT_MAX_LIVES = 3;
@@ -50,16 +49,12 @@ public class GameSessionBuilder {
     }
 
     public GameSessionBuilder withEnemyPositions(List<Position> enemyPositions) {
-        this.enemyPositions = enemyPositions == null
-                ? new ArrayList<>()
-                : new ArrayList<>(enemyPositions);
+        this.enemyPositions = enemyPositions == null ? new ArrayList<>() : new ArrayList<>(enemyPositions);
         return this;
     }
 
     public GameSessionBuilder withGems(Set<Gem> gems) {
-        this.gems = gems == null
-                ? new HashSet<>()
-                : new HashSet<>(gems);
+        this.gems = gems == null ? new HashSet<>() : new HashSet<>(gems);
         return this;
     }
 
@@ -78,14 +73,6 @@ public class GameSessionBuilder {
             enemies.add(enemyFactory.create(pos));
         }
 
-        return new GameSession(
-                playerName,
-                maze,
-                hero,
-                enemies,
-                gems,
-                levelId,
-                seed);
+        return new GameSession(playerName, maze, hero, enemies, gems, levelId, seed);
     }
 }
-

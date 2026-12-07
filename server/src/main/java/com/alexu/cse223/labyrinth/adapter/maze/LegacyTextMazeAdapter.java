@@ -1,22 +1,19 @@
 package com.alexu.cse223.labyrinth.adapter.maze;
 
+import com.alexu.cse223.labyrinth.domain.model.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import com.alexu.cse223.labyrinth.domain.model.*;
-
 public class LegacyTextMazeAdapter {
 
     public Maze adapt(String mazeId, List<String> lines) {
-        if (mazeId == null || mazeId.isBlank())
-            throw new IllegalArgumentException("mazeId must not be null or blank");
+        if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException("mazeId must not be null or blank");
 
         Objects.requireNonNull(lines, "lines must not be null");
-        if (lines.isEmpty())
-            throw new IllegalArgumentException("lines must not be empty");
+        if (lines.isEmpty()) throw new IllegalArgumentException("lines must not be empty");
 
         int height = lines.size();
         int width = lines.get(0).length();

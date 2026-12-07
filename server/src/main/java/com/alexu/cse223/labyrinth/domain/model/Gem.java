@@ -7,8 +7,7 @@ public class Gem {
     private final Position position;
 
     public Gem(Position position) {
-        if (position == null)
-            throw new IllegalArgumentException("Position of Gem must not be null");
+        if (position == null) throw new IllegalArgumentException("Position of Gem must not be null");
         this.position = position;
     }
 }

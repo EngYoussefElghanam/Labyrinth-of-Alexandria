@@ -1,10 +1,9 @@
 package com.alexu.cse223.labyrinth.repository;
 
+import com.alexu.cse223.labyrinth.domain.model.GameSession;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-
-import com.alexu.cse223.labyrinth.domain.model.GameSession;
 
 public class InMemoryGameRepository implements GameRepository {
     private final GameRegistry registry;
@@ -19,8 +18,7 @@ public class InMemoryGameRepository implements GameRepository {
 
     @Override
     public Optional<GameSession> findById(UUID id) {
-        if (id == null)
-            return Optional.empty();
+        if (id == null) return Optional.empty();
 
         return Optional.ofNullable(registry.getSessions().get(id));
     }
@@ -33,8 +31,7 @@ public class InMemoryGameRepository implements GameRepository {
 
     @Override
     public void deleteById(UUID id) {
-        if (id == null)
-            return;
+        if (id == null) return;
 
         registry.getSessions().remove(id);
     }

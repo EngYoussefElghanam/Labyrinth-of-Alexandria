@@ -1,5 +1,8 @@
 package com.alexu.cse223.labyrinth.api.error;
 
-public class InvalidMazeException {
-    // TODO: design InvalidMazeException according to the assignment before implementing it.
+/** Raised when a maze identifier is unknown or its data is invalid. */
+public class InvalidMazeException extends RuntimeException {
+    public InvalidMazeException(String message) {
+        super(message);
+    }
 }

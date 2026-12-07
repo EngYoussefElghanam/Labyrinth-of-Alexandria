@@ -58,24 +58,44 @@ public class HudProjector implements GameEventObserver {
     }
 
     /** Current lives. */
-    public synchronized int getRemainingLives() { return remainingLives; }
+    public synchronized int getRemainingLives() {
+        return remainingLives;
+    }
+
     /** Total collected gems. */
-    public synchronized int getTotalGemsCollected() { return totalGemsCollected; }
+    public synchronized int getTotalGemsCollected() {
+        return totalGemsCollected;
+    }
+
     /** Number of accepted turns. */
-    public synchronized int getCompletedTurns() { return completedTurns; }
+    public synchronized int getCompletedTurns() {
+        return completedTurns;
+    }
+
     /** Current coordinates. */
-    public synchronized Position getPosition() { return position; }
+    public synchronized Position getPosition() {
+        return position;
+    }
+
     /** Game status. */
-    public synchronized GameStatus getStatus() { return status; }
+    public synchronized GameStatus getStatus() {
+        return status;
+    }
+
     /** Difficulty identifier. */
-    public String getLevelId() { return levelId; }
+    public String getLevelId() {
+        return levelId;
+    }
 
     /** Compass bearing to nearest exit by Manhattan distance, ties row then column; not a route. */
     public synchronized String getCompass() {
         if (maze == null || position == null) return "UNKNOWN";
-        Position exit = maze.getExits().stream().min(Comparator
-            .comparingInt((Position p) -> Math.abs(p.getX()-position.getX()) + Math.abs(p.getY()-position.getY()))
-            .thenComparingInt(Position::getY).thenComparingInt(Position::getX)).orElseThrow();
+        Position exit = maze.getExits().stream()
+                .min(Comparator.comparingInt((Position p) ->
+                                Math.abs(p.getX() - position.getX()) + Math.abs(p.getY() - position.getY()))
+                        .thenComparingInt(Position::getY)
+                        .thenComparingInt(Position::getX))
+                .orElseThrow();
         int dy = exit.getY() - position.getY(), dx = exit.getX() - position.getX();
         if (dy == 0 && dx == 0) return "HERE";
         return (dy < 0 ? "N" : dy > 0 ? "S" : "") + (dx < 0 ? "W" : dx > 0 ? "E" : "");
@@ -83,7 +103,7 @@ public class HudProjector implements GameEventObserver {
 
     /** Atomic HUD read for the facade. */
     public synchronized HudSnapshot snapshot() {
-        return new HudSnapshot(remainingLives, totalGemsCollected, completedTurns, position, status, levelId, getCompass());
+        return new HudSnapshot(
+                remainingLives, totalGemsCollected, completedTurns, position, status, levelId, getCompass());
     }
-
 }

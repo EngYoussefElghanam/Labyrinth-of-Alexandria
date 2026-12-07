@@ -1,5 +1,4 @@
 package com.alexu.cse223.labyrinth.api.dto;
 
-public class MoveRequest {
-    // TODO: design MoveRequest according to the assignment before implementing it.
-}
+/** One cardinal direction attempted by the player. */
+public record MoveRequest(String direction) {}

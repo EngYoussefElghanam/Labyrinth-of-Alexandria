@@ -2,12 +2,11 @@ package com.alexu.cse223.labyrinth.adapter.hud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.jupiter.api.Test;
-
 import com.alexu.cse223.labyrinth.domain.events.GemCollected;
 import com.alexu.cse223.labyrinth.domain.events.InProcessGameEventPublisher;
 import com.alexu.cse223.labyrinth.domain.events.LifeLost;
 import com.alexu.cse223.labyrinth.domain.events.TurnCompleted;
+import org.junit.jupiter.api.Test;
 
 class HudProjectorTest {
     @Test

@@ -1,9 +1,8 @@
 package com.alexu.cse223.labyrinth.repository;
 
+import com.alexu.cse223.labyrinth.domain.model.GameSession;
 import java.util.Optional;
 import java.util.UUID;
-
-import com.alexu.cse223.labyrinth.domain.model.GameSession;
 
 public interface GameRepository {
     Optional<GameSession> findById(UUID id);

@@ -5,37 +5,45 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import lombok.Getter;
 
 public class Maze {
     @Getter
     private final String id;
+
     @Getter
     private final int width;
+
     @Getter
     private final int height;
+
     private final Cell[][] cells;
+
     @Getter
     private final Position entrance;
+
     @Getter
     private final List<Position> exits;
+
     @Getter
     private final Map<Position, Position> portals;
 
-    public Maze(String id, int width, int height, Cell[][] cells, Position entrance, List<Position> exits,
+    public Maze(
+            String id,
+            int width,
+            int height,
+            Cell[][] cells,
+            Position entrance,
+            List<Position> exits,
             Map<Position, Position> portals) {
-        if (id == null || id.isBlank())
-            throw new IllegalArgumentException("Maze id must not be null or blank");
+        if (id == null || id.isBlank()) throw new IllegalArgumentException("Maze id must not be null or blank");
 
         if (width < 8 || width > 40 || height < 8 || height > 40)
             throw new IllegalArgumentException("Maze width and height are not valid");
 
-        if (cells == null)
-            throw new IllegalArgumentException("Maze cells must not be null");
+        if (cells == null) throw new IllegalArgumentException("Maze cells must not be null");
 
-        if (entrance == null)
-            throw new IllegalArgumentException("Maze entrance must not be null");
+        if (entrance == null) throw new IllegalArgumentException("Maze entrance must not be null");
 
         if (exits == null || exits.isEmpty())
             throw new IllegalArgumentException("Maze exits must not be null or empty");
@@ -47,9 +55,7 @@ public class Maze {
         this.cells = copyCells(cells, width, height);
         this.entrance = entrance;
         this.exits = Collections.unmodifiableList(new ArrayList<>(exits));
-        this.portals = portals == null
-                ? Collections.emptyMap()
-                : Collections.unmodifiableMap(new HashMap<>(portals));
+        this.portals = portals == null ? Collections.emptyMap() : Collections.unmodifiableMap(new HashMap<>(portals));
 
         validate();
     }
@@ -70,29 +76,23 @@ public class Maze {
     }
 
     public void validate() {
-        if (!isWithinBounds(entrance))
-            throw new IllegalStateException("Entrance is out of maze bounds");
+        if (!isWithinBounds(entrance)) throw new IllegalStateException("Entrance is out of maze bounds");
 
         Cell entranceCell = cellAt(entrance);
-        if (!entranceCell.isWalkable())
-            throw new IllegalStateException("Entrance cell must be walkable");
+        if (!entranceCell.isWalkable()) throw new IllegalStateException("Entrance cell must be walkable");
 
         for (Position exitPos : exits) {
-            if (exitPos == null)
-                throw new IllegalStateException("Exit position must not be null");
+            if (exitPos == null) throw new IllegalStateException("Exit position must not be null");
 
-            if (!isWithinBounds(exitPos))
-                throw new IllegalStateException("Exit is out of maze bounds");
+            if (!isWithinBounds(exitPos)) throw new IllegalStateException("Exit is out of maze bounds");
 
-            if (!cellAt(exitPos).isWalkable())
-                throw new IllegalStateException("Exit cell must be walkable");
+            if (!cellAt(exitPos).isWalkable()) throw new IllegalStateException("Exit cell must be walkable");
         }
 
         for (Map.Entry<Position, Position> entry : portals.entrySet()) {
             Position from = entry.getKey();
             Position to = entry.getValue();
-            if (from == null || to == null)
-                throw new IllegalStateException("Portal positions must not be null");
+            if (from == null || to == null) throw new IllegalStateException("Portal positions must not be null");
 
             if (!isWithinBounds(from) || !isWithinBounds(to))
                 throw new IllegalStateException("Portal position is out of maze bounds");
@@ -100,7 +100,6 @@ public class Maze {
             if (!cellAt(from).isWalkable() || !cellAt(to).isWalkable())
                 throw new IllegalStateException("Portal cells must be walkable");
         }
-
     }
 
     public Position pairedPortal(Position p) {
@@ -115,8 +114,7 @@ public class Maze {
     }
 
     private static Cell[][] copyCells(Cell[][] source, int width, int height) {
-        if (source.length != height)
-            throw new IllegalArgumentException("Cells height does not match maze height");
+        if (source.length != height) throw new IllegalArgumentException("Cells height does not match maze height");
 
         Cell[][] copy = new Cell[height][width];
         for (int y = 0; y < height; y++) {
