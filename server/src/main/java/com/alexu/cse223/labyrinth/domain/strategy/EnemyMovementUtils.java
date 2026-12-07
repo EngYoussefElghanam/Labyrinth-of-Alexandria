@@ -17,6 +17,20 @@ public class EnemyMovementUtils {
 
         return neighbors;
     }
+    /** Returns in-bounds neighbours on enemy-traversable terrain. */
+    public static List<Position> getNeighbors(Position position, Maze maze) {
+        List<Position> neighbors = new ArrayList<>();
+        for (Direction direction : Direction.values()) {
+            Position candidate;
+            try { candidate = position.translate(direction); }
+            catch (IllegalArgumentException outside) { continue; }
+            if (candidate.getX() >= maze.getWidth() || candidate.getY() >= maze.getHeight()) continue;
+            CellType type = maze.cellAt(candidate).getCellType();
+            if (type != CellType.WALL && type != CellType.WELL && type != CellType.LOOPHOLE)
+                neighbors.add(candidate);
+        }
+        return neighbors;
+    }
     public record MovementContext(
         Position enemyPosition,
         Position heroPosition,

@@ -34,7 +34,7 @@ public class GemSpawnerTest {
     @Test
     void gemLimitReachedSkipsRandomDraw() {
         SeededRandomSource untouchedSource = new SeededRandomSource(191006L);
-        List<Position> positions = List.of(new Position());
+        List<Position> positions = List.of(new Position(0, 0));
         assertEquals(false, spawner.shouldAttemptSpawn(3, 3, 1.0, positions));
         double nextDrawAfterAttempt = source.getRandom();
         double expectedFirstDraw = untouchedSource.getRandom();
@@ -43,7 +43,7 @@ public class GemSpawnerTest {
 
     @Test
     void allowsSpawnAndChoosesOnlyEligiblePosition() {
-        Position onlyEligiblePosition = new Position();
+        Position onlyEligiblePosition = new Position(0, 0);
         List<Position> positions = List.of(onlyEligiblePosition);
         assertEquals(true, spawner.shouldAttemptSpawn(2, 3, 1.0, positions));
         assertEquals(onlyEligiblePosition, spawner.chooseSpawnPosition(positions));

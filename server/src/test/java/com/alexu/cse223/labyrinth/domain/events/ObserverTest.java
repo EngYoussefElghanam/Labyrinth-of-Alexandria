@@ -33,4 +33,17 @@ class ObserverTest {
         assertEquals(List.of(lifeLostEvent), receivedEvents2);
         assertEquals(List.of(lifeLostEvent), receivedEvents1);
     }
+    @Test
+    void everyEventTypeReachesObserverInOrder() {
+        var p = new com.alexu.cse223.labyrinth.domain.model.Position(1, 1);
+        var q = new com.alexu.cse223.labyrinth.domain.model.Position(1, 2);
+        List<GameEvent> expected = List.of(new HeroMoved(p,q), new LifeLost(2), new GemCollected(3,1),
+                new TeleportedThroughLoophole(p,q), new GemSpawned(p),
+                new GameEnded(com.alexu.cse223.labyrinth.domain.model.GameStatus.WON), new TurnCompleted(1));
+        InProcessGameEventPublisher publisher = new InProcessGameEventPublisher();
+        List<GameEvent> actual = new ArrayList<>();
+        publisher.subscribe(actual::add);
+        expected.forEach(publisher::publish);
+        assertEquals(expected, actual);
+    }
 }

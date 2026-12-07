@@ -1,3 +1,48 @@
 @startuml
-    ' TODO: team draws move-sequence diagram
-    @enduml
+actor Player
+participant "Angular / REST" as API
+participant "GameFacade (Student 3)" as F
+participant GameEngine as E
+participant GameSession as S
+participant EnemyMovementStrategy as Strategy
+participant GemSpawner as G
+participant GameEventPublisher as P
+participant HudProjector as HUD
+Player -> API: move(direction)
+API -> F: move(gameId, direction)
+F -> E: playTurn(direction)
+E -> S: inspect status, hero and maze
+alt finished / wall / outside
+ E --> F: rejected TurnOutcome (no events)
+else accepted
+ E -> S: increaseTurn(); hero.moveTo(target)
+ E -> S: resolve well / guardian / portal / gem / exit
+ opt life lost
+  E -> S: loseLives(); moveTo(entrance)
+ end
+ opt still running
+  loop each enemy
+   E -> Strategy: nextPosition(enemy, session, rng)
+   Strategy --> E: candidate
+   E -> S: apply legal enemy move
+  end
+  E -> S: recheck collision
+ end
+ opt still running
+  E -> G: shouldAttemptSpawn(count, cap, p, eligible)
+  opt spawn allowed
+   E -> G: chooseSpawnPosition(eligible)
+   E -> S: add gem
+  end
+ end
+ E -> S: snapshot()
+ loop ordered events, ending with TurnCompleted
+  E -> P: publish(event)
+  P -> HUD: onGameEvent(event)
+ end
+ E --> F: accepted TurnOutcome
+end
+F -> HUD: snapshot() (when needed)
+F --> API: mapped state / events / HUD
+API --> Player: update or error
+@enduml
