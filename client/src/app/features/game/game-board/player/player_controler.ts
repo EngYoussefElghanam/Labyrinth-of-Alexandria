@@ -111,6 +111,12 @@ export class PlayerController {
 
         this.currentAction = nextAction;
     }
+
+    pause(): void {
+        // Clear any queued keyboard direction.
+        this.heldDirection = null;
+    }
+
     private canMoveTo(x: number, z: number): boolean {
 
         const radius = this.playerRadius;

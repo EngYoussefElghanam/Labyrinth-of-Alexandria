@@ -4,11 +4,9 @@
   <app-start-screen [hidden]="currentScreen !== 'start'" (enter)="onEnter()">
   </app-start-screen>
 
-
   <!-- Intro Video -->
   <app-intro-video [hidden]="currentScreen !== 'intro'" (finished)="onIntroFinished()">
   </app-intro-video>
-
 
   <!-- Main Menu -->
   <app-main-menu [hidden]="currentScreen !== 'menu'" (startGame)="onStartGame($event)">
@@ -16,10 +14,17 @@
 
   <!-- Gameplay -->
   @if (currentScreen === 'game') {
+
   <app-game-board [modelPath]="selectedCharacterPath">
   </app-game-board>
 
-  <app-hud></app-hud>
+  <app-hud (cameraChange)="onCameraChange()"></app-hud>
+  <!-- Pause Screen -->
+  @if (gameController.isPaused()) {
+  <app-pause-screen (resume)="onResume()" (mainMenu)="onMainMenu()">
+  </app-pause-screen>
+  }
+
   }
 
 </main>

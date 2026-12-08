@@ -1,0 +1,91 @@
+<section class="finish-screen">
+
+    <div class="finish-overlay"></div>
+
+    <div class="finish-panel">
+
+        <div class="top-decoration">
+            <span></span>
+            <div class="lotus-symbol">✺</div>
+            <span></span>
+        </div>
+
+        <p class="eyebrow">THE LABYRINTH OF ALEXANDRIA</p>
+
+        @if (result === 'WON') {
+        <h1 class="result-title won-title">YOU WON!</h1>
+        <p class="result-message">
+            The secrets of the labyrinth are yours.
+        </p>
+        } @else {
+        <h1 class="result-title lost-title">GAME OVER</h1>
+        <p class="result-message">
+            Your journey through the labyrinth has ended.
+        </p>
+        }
+
+        <div class="ornament-divider">
+            <span></span>
+            <div>◆</div>
+            <span></span>
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">💎</div>
+                <div class="stat-info">
+                    <span class="stat-label">GEMS COLLECTED</span>
+                    <strong>{{ stats.gemsCollected }}</strong>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⌛</div>
+                <div class="stat-info">
+                    <span class="stat-label">TIME SPENT</span>
+                    <strong>{{ formattedTime }}</strong>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⚔</div>
+                <div class="stat-info">
+                    <span class="stat-label">TURNS</span>
+                    <strong>{{ stats.turns }}</strong>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">♥</div>
+                <div class="stat-info">
+                    <span class="stat-label">LIVES REMAINING</span>
+                    <strong>{{ stats.livesRemaining }}</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="finish-actions">
+
+            <button class="action-button primary-button" (click)="onPlayAgain()">
+                <span class="button-icon">↻</span>
+                PLAY AGAIN
+            </button>
+
+            <button class="action-button secondary-button" (click)="onBackToMenu()">
+                <span class="button-icon">⌂</span>
+                BACK TO MENU
+            </button>
+
+        </div>
+
+        <div class="bottom-decoration">
+            <span></span>
+            <span class="decoration-diamond">◆</span>
+            <span></span>
+        </div>
+
+    </div>
+
+</section>

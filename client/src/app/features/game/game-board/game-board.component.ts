@@ -6,13 +6,15 @@ import {
   AfterViewInit,
   OnDestroy,
   HostListener,
-  Input
+  Input,
+  inject
 } from '@angular/core';
 
 import * as THREE from 'three';
-
+import { GameControllerService } from '../../../services/game-controller-service';
+import { HudStoreService } from '../../../services/hud-store-service';
 import { MOCK_MAZE } from '../../../models/maze-data';
-
+import { CameraController } from './camera_controller';
 import { MazeBuilder } from './environment/maze_builder';
 import { LightingManager } from './environment/lighting_manager';
 
@@ -46,9 +48,13 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
   private scene!: THREE.Scene;
   private camera!: THREE.PerspectiveCamera;
   private renderer!: THREE.WebGLRenderer;
-
+  private cameraController!: CameraController;
   private clock = new THREE.Clock();
+  private gameController = inject(GameControllerService);
+  private hudStore = inject(HudStoreService);
 
+  private wasPaused = false;
+  private timerAccumulator = 0;
   private playerController!: PlayerController;
   private keyboardController!: KeyboardController;
 
@@ -129,8 +135,20 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
       this.modelPath
     );
 
+    // camera controller
+    this.cameraController = new CameraController(
+      this.camera,
+      this.mazeGroup,
+      this.playerController,
+      current_maze.length,
+      current_maze[0].length
+    );
+
+
     this.keyboardController = new KeyboardController(
-      this.playerController
+      this.playerController,
+      this.camera,
+      () => this.cameraController.currentMode
     );
 
     this.playerController.createPlayer();
@@ -138,10 +156,15 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     this.animate();
   }
 
+
+
   // =====================================
   // INITIALIZE SCENE
   // =====================================
-
+  // camera controller
+  nextCameraMode(): void {
+    this.cameraController?.nextMode();
+  }
   private initScene(): void {
 
     this.scene = new THREE.Scene();
@@ -152,30 +175,12 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     const width = container.clientWidth;
     const height = container.clientHeight;
 
-    const mazeSize = current_maze.length * 2;
-
     this.camera = new THREE.PerspectiveCamera(
       50,
       width / height,
       0.1,
       1000
     );
-
-    // Camera target: center of the maze
-    const target = new THREE.Vector3(
-      mazeSize / 2,
-      0,
-      mazeSize / 2
-    );
-
-    // Camera position
-    this.camera.position.set(
-      target.x + mazeSize * 0.85,
-      mazeSize * 1.15,
-      target.z + mazeSize * 1.25
-    );
-
-    this.camera.lookAt(target);
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: true
@@ -195,23 +200,64 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
   // ANIMATION LOOP
   // =====================================
 
+
   private animate = (): void => {
 
     this.animationId = requestAnimationFrame(this.animate);
 
     const delta = this.clock.getDelta();
 
-    this.playerController?.update(delta);
+    const paused = this.gameController.isPaused();
 
-    this.torchBuilder?.update(delta);
+    if (paused) {
 
-    this.environmentBuilder?.update(delta);
+      // Execute pause logic only once.
+      if (!this.wasPaused) {
 
+        this.keyboardController?.clearInput();
+
+        this.playerController?.pause();
+
+        this.wasPaused = true;
+      }
+
+    } else {
+
+      this.wasPaused = false;
+
+      // Update player movement and animations.
+      this.playerController?.update(delta);
+
+      // Update environment animations.
+      this.torchBuilder?.update(delta);
+
+      this.environmentBuilder?.update(delta);
+
+      // Update game timer.
+      this.timerAccumulator += delta;
+
+      if (this.timerAccumulator >= 1) {
+
+        const elapsedSeconds = Math.floor(this.timerAccumulator);
+
+        this.timerAccumulator -= elapsedSeconds;
+
+        this.hudStore.update({
+          timeSpent:
+            this.hudStore.state().timeSpent + elapsedSeconds
+        });
+      }
+    }
+
+    // Keep rendering even while paused.
     this.renderer.render(
       this.scene,
       this.camera
     );
+
+    this.cameraController?.update(delta);
   };
+
 
   // =====================================
   // KEYBOARD
@@ -220,11 +266,15 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
   @HostListener('window:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
 
+    if (this.gameController.isPaused()) return;
+
     this.keyboardController?.onKeyDown(event);
   }
 
   @HostListener('window:keyup', ['$event'])
   onKeyUp(event: KeyboardEvent): void {
+
+    if (this.gameController.isPaused()) return;
 
     this.keyboardController?.onKeyUp(event);
   }
