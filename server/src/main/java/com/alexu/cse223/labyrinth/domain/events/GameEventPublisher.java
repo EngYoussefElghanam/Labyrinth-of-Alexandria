@@ -1,5 +1,10 @@
 package com.alexu.cse223.labyrinth.domain.events;
 
+/** Abstraction for registering observers and delivering domain events. */
 public interface GameEventPublisher {
-    // TODO: define event subscription and publication contract.
+    /** Registers an interested observer. */
+    void subscribe(GameEventObserver observer);
+
+    /** Publishes a non-null domain event. */
+    void publish(GameEvent event);
 }

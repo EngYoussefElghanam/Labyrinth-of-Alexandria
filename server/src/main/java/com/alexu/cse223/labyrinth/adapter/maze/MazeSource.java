@@ -1,5 +1,11 @@
 package com.alexu.cse223.labyrinth.adapter.maze;
 
+import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import java.util.List;
+
 public interface MazeSource {
-    // TODO: define maze-loading interface.
+    Maze load(String mazeId);
+
+    List<MazeSummaryDto> listAvailable();
 }

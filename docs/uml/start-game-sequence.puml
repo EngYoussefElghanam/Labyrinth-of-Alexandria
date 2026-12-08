@@ -1,3 +1,37 @@
 @startuml
-    ' TODO: team draws start-game-sequence diagram
-    @enduml
+actor Player
+participant "GameController" as Controller
+participant "GameDtoAdapter" as Mapper
+participant "DefaultGameFacade" as Facade
+participant "MazeSource" as Mazes
+participant "GameSessionBuilder" as Builder
+participant "EnemyStrategyRegistry" as Strategies
+participant "GameRepository" as Repository
+participant "GameEngine" as Engine
+participant "HudProjector" as HUD
+
+Player -> Controller: POST /api/games (maze, level, seed?)
+Controller -> Facade: startGame(command)
+Facade -> Mazes: load(mazeId)
+Mazes --> Facade: validated Maze
+Facade -> Strategies: resolve(levelId)
+Facade -> Builder: build session with seeded enemy positions
+Builder --> Facade: GameSession (3 lives, entrance)
+Facade -> Repository: save(session)
+Facade -> Engine: create per-session engine + event publisher
+Facade -> HUD: subscribe to session events
+Facade --> Controller: GameState snapshot
+Controller -> Mapper: toGameDto(state)
+Mapper --> Controller: GameStateDto
+Controller --> Player: 201 Created + Location + JSON
+
+== Subsequent moves ==
+Player -> Controller: POST /api/games/{id}/moves
+Controller -> Facade: move(id, direction)
+Facade -> Repository: findById(id)
+Facade -> Engine: playTurn(direction)
+Engine -> HUD: ordered domain events
+Engine --> Facade: TurnOutcome
+Facade --> Controller: TurnOutcome
+Controller --> Player: 200 + state/events
+@enduml\n
