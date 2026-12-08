@@ -30,7 +30,7 @@ public class LegacyTextMazeAdapter {
 
             for (int x = 0; x < width; x++) {
                 char ch = row.charAt(x);
-                Position pos = new Position(x, y);
+                Position pos = new Position(y, x);
                 cells[y][x] = mapCharToCell(pos, ch);
 
                 if (ch == 'E') {
