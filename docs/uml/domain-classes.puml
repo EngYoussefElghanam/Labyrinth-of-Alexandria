@@ -1,3 +1,85 @@
 @startuml
-    ' TODO: team draws domain-classes diagram
-    @enduml
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "domain.model" {
+  class Position {
+    - y: int
+    - x: int
+    + translate(direction: Direction): Position
+  }
+  class Cell {
+    - position: Position
+    - cellType: CellType
+    + isWalkable(): boolean
+  }
+  enum CellType { WALL; FLOOR; ENTRANCE; EXIT; WELL; LOOPHOLE }
+  enum Direction { UP; DOWN; LEFT; RIGHT }
+  class Maze {
+    - id: String
+    - width: int
+    - height: int
+    - cells: Cell[][]
+    - entrance: Position
+    - exits: List<Position>
+    - portals: Map<Position, Position>
+    + cellAt(position: Position): Cell
+    + pairedPortal(position: Position): Position
+    + validate(): void
+  }
+  class Hero
+  class Enemy
+  class Gem
+  class GameSession
+  class GameState
+  enum GameStatus { IN_PROGRESS; WON; LOST }
+}
+
+package "domain.creation" {
+  class EnemyFactory { + create(position: Position): Enemy }
+  class GameSessionBuilder { + withMaze(maze: Maze): GameSessionBuilder; + build(): GameSession }
+}
+
+package "adapter.maze" {
+  interface MazeSource { + load(mazeId: String): Maze; + listAvailable(): List<MazeSummaryDto> }
+  class JsonMazeSource
+  class LegacyTextMazeAdapter { + adapt(mazeId: String, lines: List<String>): Maze }
+}
+
+package "repository" {
+  class GameRegistry <<Singleton>> {
+    - INSTANCE: GameRegistry
+    - sessions: ConcurrentHashMap<UUID, GameSession>
+    - mazes: ConcurrentHashMap<String, Maze>
+    - GameRegistry()
+    + getInstance(): GameRegistry
+  }
+  interface GameRepository
+  class InMemoryGameRepository
+}
+
+Maze *-- "height × width" Cell
+Maze --> Position : entrance / exits
+Maze --> Position : paired portals
+Cell --> Position
+Cell --> CellType
+Position ..> Direction
+Hero --> Position
+Enemy --> Position
+Gem --> Position
+GameSession *-- Maze
+GameSession *-- Hero
+GameSession *-- "0..*" Enemy
+GameSession *-- "0..*" Gem
+GameSession --> GameStatus
+GameSession ..> GameState : snapshot()
+GameSessionBuilder --> EnemyFactory
+GameSessionBuilder ..> GameSession : builds
+EnemyFactory ..> Enemy : creates
+MazeSource <|.. JsonMazeSource
+LegacyTextMazeAdapter ..> Maze : adapts
+GameRepository <|.. InMemoryGameRepository
+InMemoryGameRepository --> GameRegistry
+GameRegistry o-- "0..*" GameSession
+GameRegistry o-- "0..*" Maze
+@enduml
