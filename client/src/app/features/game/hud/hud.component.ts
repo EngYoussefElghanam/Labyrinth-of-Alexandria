@@ -1,7 +1,7 @@
 
 import { HudStoreService } from '../../../services/hud-store-service';
 import { GameControllerService } from '../../../services/game-controller-service';
-import { Component, inject, Output, EventEmitter } from '@angular/core';
+import { Component, inject, Output, EventEmitter, Input } from '@angular/core';
 @Component({
   selector: 'app-hud',
   standalone: true,
@@ -32,4 +32,11 @@ export class HudComponent {
   onCameraChange(): void {
     this.cameraChange.emit();
   }
+
+  @Output() soundToggle = new EventEmitter<void>();
+
+  onSoundToggle(): void {
+    this.soundToggle.emit();
+  }
+  @Input() soundEnabled = true;
 }

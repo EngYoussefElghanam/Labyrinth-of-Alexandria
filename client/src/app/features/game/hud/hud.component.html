@@ -38,7 +38,7 @@
 
     </div>
 
-    <!-- Pause + Camera Buttons -->
+    <!-- Pause + Camera + Sound Buttons -->
     <div class="top-right-buttons">
 
       <button class="hud-box pause-button" (click)="onPause()" aria-label="Pause game">
@@ -49,28 +49,35 @@
         <span>◉</span>
       </button>
 
+      <button class="hud-box sound-button" (click)="onSoundToggle()"
+        [attr.aria-label]="soundEnabled ? 'Mute ambience' : 'Unmute ambience'">
+
+        <span class="sound-icon">
+          🎧
+          @if (!soundEnabled) {
+          <span class="mute-slash"></span>
+          }
+        </span>
+
+      </button>
+
     </div>
 
   </div>
 
-  <!-- ================= BOTTOM LEFT INFO ================= -->
+  <!-- ================= TIMER ================= -->
 
-
-  <!-- Time -->
   <div class="timer-hud">
     <span class="info-icon">◷</span>
     <span>{{ formattedTime }}</span>
   </div>
 
+  <!-- ================= LEVEL ================= -->
 
-
-  <!-- Level -->
   <div class="level-hud">
     <span class="info-icon">𓃭</span>
     <span>Level: {{ hudStore.state().level }}</span>
   </div>
-
-
 
   <!-- ================= COMPASS ================= -->
 

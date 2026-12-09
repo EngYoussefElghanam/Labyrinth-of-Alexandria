@@ -18,7 +18,9 @@
   <app-game-board [modelPath]="selectedCharacterPath">
   </app-game-board>
 
-  <app-hud (cameraChange)="onCameraChange()"></app-hud>
+  <app-hud (cameraChange)="onCameraChange()" (soundToggle)="onSoundToggle()" [soundEnabled]="soundEnabled">
+  </app-hud>
+
   <!-- Pause Screen -->
   @if (gameController.isPaused()) {
   <app-pause-screen (resume)="onResume()" (mainMenu)="onMainMenu()">

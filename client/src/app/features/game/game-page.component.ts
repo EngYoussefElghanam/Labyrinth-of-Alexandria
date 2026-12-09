@@ -36,6 +36,9 @@ export class GamePageComponent {
 
   selectedCharacterPath = '/models/hero1.glb';
 
+  private ambience = new Audio('/audio/labyrinth_ambience.ogg');
+  soundEnabled = true;
+
   gameController = inject(GameControllerService);
   hudStore = inject(HudStoreService);
   @ViewChild(IntroVideoComponent)
@@ -57,21 +60,57 @@ export class GamePageComponent {
 
   onStartGame(modelPath: string): void {
     this.selectedCharacterPath = modelPath;
-
     this.gameController.resumeGame();
-
     this.currentScreen = 'game';
+
+    void this.playAmbience();
   }
 
   onResume(): void {
     this.gameController.resumeGame();
+
+    if (this.soundEnabled) {
+      void this.playAmbience();
+    }
   }
 
   onMainMenu(): void {
+    this.stopAmbience();
     this.gameController.resumeGame();
-
-    this.currentScreen = 'menu';
     this.hudStore.reset();
+    this.currentScreen = 'menu';
+  }
+  private async playAmbience(): Promise<void> {
+    if (!this.soundEnabled) {
+      return;
+    }
 
+    this.ambience.loop = true;
+    this.ambience.volume = 0.35;
+
+    try {
+      await this.ambience.play();
+    } catch (error) {
+      console.error('Could not play ambience:', error);
+    }
+  }
+
+  private stopAmbience(): void {
+    this.ambience.pause();
+  }
+
+  onSoundToggle(): void {
+    this.soundEnabled = !this.soundEnabled;
+
+    if (this.soundEnabled && this.currentScreen === 'game'
+      && !this.gameController.isPaused()) {
+      void this.playAmbience();
+    } else {
+      this.stopAmbience();
+    }
+  }
+  ngOnDestroy(): void {
+    this.ambience.pause();
+    this.ambience.currentTime = 0;
   }
 }

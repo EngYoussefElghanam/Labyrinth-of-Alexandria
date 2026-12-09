@@ -164,6 +164,31 @@
     transform: scale(1.06);
 }
 
+/* ================= SOUND BUTTON ================= */
+.sound-button {
+    width: 45px;
+    min-width: 45px;
+    height: 45px;
+    pointer-events: auto;
+}
+
+.sound-icon {
+    position: relative;
+    display: inline-block;
+}
+
+.mute-slash {
+    position: absolute;
+    width: 28px;
+    height: 3px;
+    background: #f4d99a;
+    left: -3px;
+    top: 50%;
+    transform: rotate(-45deg);
+    border-radius: 2px;
+    box-shadow: 0 0 2px #151b2b;
+}
+
 /* ================= CENTER TOP TIMER ================= */
 
 .timer-hud {
