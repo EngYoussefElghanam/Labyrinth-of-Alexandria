@@ -1,6 +1,32 @@
-import { Injectable } from '@angular/core';
+// - isPaused
+// - pauseGame()
+// - resumeGame()
+// - restartGame()
 
-    @Injectable({ providedIn: 'root' })
-    export class GameControllerService {
-      // TODO: define this service's contract and implement it as a team.
-    }
+
+import { Injectable, signal } from '@angular/core';
+
+export type GameStatus = 'playing' | 'paused';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class GameControllerService {
+
+  readonly status = signal<GameStatus>('playing');
+
+  readonly isPaused = () => this.status() === 'paused';
+
+  pauseGame(): void {
+    this.status.set('paused');
+  }
+
+  resumeGame(): void {
+    this.status.set('playing');
+  }
+
+  restartGame(): void {
+    this.status.set('playing');
+  }
+}
+

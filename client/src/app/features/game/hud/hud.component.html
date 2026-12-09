@@ -1,3 +1,99 @@
-<aside aria-label="HUD">
-  <!-- TODO: lives, position, turn, compass, gems, level. -->
-</aside>
+<div class="hud-container">
+
+  <!-- ================= TOP HUD ================= -->
+
+  <div class="top-hud">
+
+    <!-- Lives + Stats -->
+    <div class="lives-stats-group">
+
+      <!-- Lives -->
+      <div class="hud-box lives-box">
+
+        @for (heart of [].constructor(hudStore.state().maxLives); track $index) {
+        <span class="heart" [class.lost-heart]="$index >= hudStore.state().livesRemaining">
+          ♥
+        </span>
+        }
+
+      </div>
+
+      <!-- Turns + Gems -->
+      <div class="secondary-stats">
+
+        <div class="hud-box turns-box">
+          <span class="hud-icon">⚔</span>
+          <span>Turn: {{ hudStore.state().turns }}</span>
+        </div>
+
+        <div class="hud-box gems-box">
+          <span class="hud-icon gem-icon">◆</span>
+          <span>
+            {{ hudStore.state().gemsCollected }} /
+            {{ hudStore.state().maxGems }}
+          </span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Pause + Camera + Sound Buttons -->
+    <div class="top-right-buttons">
+
+      <button class="hud-box pause-button" (click)="onPause()" aria-label="Pause game">
+        <span>Ⅱ</span>
+      </button>
+
+      <button class="hud-box camera-button" (click)="onCameraChange()" aria-label="Change camera view">
+        <span>◉</span>
+      </button>
+
+      <button class="hud-box sound-button" (click)="onSoundToggle()"
+        [attr.aria-label]="soundEnabled ? 'Mute ambience' : 'Unmute ambience'">
+
+        <span class="sound-icon">
+          🎧
+          @if (!soundEnabled) {
+          <span class="mute-slash"></span>
+          }
+        </span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- ================= TIMER ================= -->
+
+  <div class="timer-hud">
+    <span class="info-icon">◷</span>
+    <span>{{ formattedTime }}</span>
+  </div>
+
+  <!-- ================= LEVEL ================= -->
+
+  <div class="level-hud">
+    <span class="info-icon">𓃭</span>
+    <span>Level: {{ hudStore.state().level }}</span>
+  </div>
+
+  <!-- ================= COMPASS ================= -->
+
+  <div class="compass">
+
+    <span class="direction north">N</span>
+    <span class="direction east">E</span>
+    <span class="direction south">S</span>
+    <span class="direction west">W</span>
+
+    <div class="compass-needle">
+      ▲
+    </div>
+
+    <div class="compass-center"></div>
+
+  </div>
+
+</div>

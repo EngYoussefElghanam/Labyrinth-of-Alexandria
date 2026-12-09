@@ -1,1 +1,21 @@
-/* TODO: implement the visual design. */
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.game-container {
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.game-container canvas {
+    display: block;
+}

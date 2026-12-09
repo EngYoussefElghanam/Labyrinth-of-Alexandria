@@ -1,0 +1,9 @@
+<div class="intro-screen">
+    <video #introVideo class="intro-video" src="/videos/intro.mp4" playsinline preload="auto" (ended)="onVideoEnded()"
+        (canplay)="onVideoReady()" (error)="onVideoError($event)">
+    </video>
+
+    <button class="skip-button" type="button" (click)="skip()">
+        SKIP INTRO
+    </button>
+</div>
