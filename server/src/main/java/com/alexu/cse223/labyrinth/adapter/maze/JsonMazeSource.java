@@ -51,6 +51,19 @@ public class JsonMazeSource implements MazeSource {
 
             for (int y = 0; y < height; y++) {
                 JsonNode rowNode = gridNode.get(y);
+                if (rowNode.isTextual()) {
+                    String row = rowNode.asText();
+                    if (row.length() != width)
+                        throw new IllegalArgumentException("Grid row " + y + " must contain exactly " + width + " cells");
+                    for (int x = 0; x < width; x++) {
+                        Position pos = new Position(y, x);
+                        String symbol = String.valueOf(row.charAt(x));
+                        cells[y][x] = mapSymbolToCell(pos, symbol);
+                        if ("E".equals(symbol)) entrance = pos;
+                        else if ("X".equals(symbol)) exits.add(pos);
+                    }
+                    continue;
+                }
                 if (!rowNode.isArray() || rowNode.size() != width)
                     throw new IllegalArgumentException("Grid row " + y + " must contain exactly " + width + " cells");
                 for (int x = 0; x < width; x++) {

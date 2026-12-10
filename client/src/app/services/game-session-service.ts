@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { GameApiService } from './game-api-service';
@@ -45,9 +46,32 @@ export class GameSessionService {
             await this.refreshHud();
             return true;
         } catch (e) {
-            this.error.set("server error: " + (e instanceof Error ? e.message : String(e)));
+            this.error.set(this.describeStartError(e));
             return false;
         }
+    }
+
+    private describeStartError(error: unknown): string {
+        if (!(error instanceof HttpErrorResponse)) {
+            return error instanceof Error ? error.message : 'Could not start the game.';
+        }
+
+        if (error.status === 0) {
+            return 'Cannot reach the game server. Make sure the backend is running on port 8080.';
+        }
+
+        const body = error.error;
+        if (typeof body === 'string' && body.trim()) {
+            return `Server error (${error.status}): ${body}`;
+        }
+        if (body && typeof body === 'object') {
+            const detail = body.message ?? body.error ?? body.detail;
+            if (typeof detail === 'string' && detail.trim()) {
+                return `Server error (${error.status}): ${detail}`;
+            }
+        }
+
+        return `Server error (${error.status})${error.statusText ? `: ${error.statusText}` : '.'}`;
     }
 
     async move(direction: MoveDirection): Promise<TurnResultDto | null> {
