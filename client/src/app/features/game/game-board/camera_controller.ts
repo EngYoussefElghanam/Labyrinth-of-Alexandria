@@ -84,19 +84,27 @@ export class CameraController {
             )
         );
     }
-
     private setIsometricPosition(): void {
 
         const center = this.getMazeCenter();
 
-        this.targetPosition.set(
-            center.x + this.mazeSize * 0.85,
-            this.mazeSize * 1.15,
-            center.z + this.mazeSize * 1.25
+        const distance = this.mazeSize * 1.5;
+        const angle = THREE.MathUtils.degToRad(40);
+
+        // Shift camera focus toward the tower (North)
+        this.lookAtTarget.set(
+            center.x,
+            center.y,
+            center.z - this.mazeSize * 0.3
         );
 
-        this.lookAtTarget.copy(center);
+        this.targetPosition.set(
+            this.lookAtTarget.x,
+            this.lookAtTarget.y + distance * Math.sin(angle),
+            this.lookAtTarget.z + distance * Math.cos(angle)
+        );
     }
+
 
     private setTopPosition(): void {
 

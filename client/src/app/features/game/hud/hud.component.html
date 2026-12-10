@@ -76,24 +76,33 @@
     <span>Level: {{ hudStore.state().level }}</span>
   </div>
 
+
   <!-- ================= COMPASS ================= -->
 
-  <div class="compass">
+  <div class="compass" [class.compass-arrived]="isAtExit">
 
     <span class="direction north">N</span>
     <span class="direction east">E</span>
     <span class="direction south">S</span>
     <span class="direction west">W</span>
 
+    @if (isAtExit) {
+    <div class="compass-arrival">
+      <span>✓</span>
+      <small>EXIT</small>
+    </div>
+    } @else {
     <div class="compass-needle" [style.transform]="needleTransform">
 
       <div class="needle-top"></div>
       <div class="needle-bottom"></div>
 
     </div>
+    }
 
     <div class="compass-center"></div>
 
   </div>
+
 
 </div>
