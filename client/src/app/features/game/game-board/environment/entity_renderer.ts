@@ -40,7 +40,8 @@ export class EntityRenderer {
 
     constructor(
         private group: THREE.Group,
-        private layout: MazeLayoutDto
+        private layout: MazeLayoutDto,
+        private markerGroup: THREE.Group = group
     ) { }
 
     /** Builds the static markers and loads the enemy and gem models. */
@@ -98,7 +99,7 @@ export class EntityRenderer {
                     // Exit: golden pad, light beam and a point light
                     const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.06, 32), exitMat);
                     pad.position.copy(pos).setY(0.03);
-                    this.group.add(pad);
+                    this.markerGroup.add(pad);
 
                     const beam = new THREE.Mesh(
                         new THREE.CylinderGeometry(0.55, 0.55, 3, 24, 1, true),
@@ -108,40 +109,40 @@ export class EntityRenderer {
                         })
                     );
                     beam.position.copy(pos).setY(1.5);
-                    this.group.add(beam);
+                    this.markerGroup.add(beam);
 
                     const light = new THREE.PointLight(0xffc24a, 6, 6);
                     light.position.copy(pos).setY(1.2);
-                    this.group.add(light);
+                    this.markerGroup.add(light);
 
                 } else if (symbol === 'W') {
                     // Well: dark hole with a stone rim
                     const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.04, 32), wellMat);
                     hole.position.copy(pos).setY(0.025);
-                    this.group.add(hole);
+                    this.markerGroup.add(hole);
 
                     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.09, 12, 32), wellRimMat);
                     rim.rotation.x = Math.PI / 2;
                     rim.position.copy(pos).setY(0.06);
-                    this.group.add(rim);
+                    this.markerGroup.add(rim);
 
                 } else if (symbol === 'P') {
                     // Loophole: spinning purple ring
                     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.07, 12, 40), portalMat);
                     ring.rotation.x = Math.PI / 2;
                     ring.position.copy(pos).setY(0.12);
-                    this.group.add(ring);
+                    this.markerGroup.add(ring);
                     this.spinning.push(ring);
 
                     const light = new THREE.PointLight(0x8a5cff, 3, 4);
                     light.position.copy(pos).setY(0.8);
-                    this.group.add(light);
+                    this.markerGroup.add(light);
 
                 } else if (symbol === 'E') {
                     // Entrance: soft green pad
                     const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.03, 32), entranceMat);
                     pad.position.copy(pos).setY(0.02);
-                    this.group.add(pad);
+                    this.markerGroup.add(pad);
                 }
             });
         });

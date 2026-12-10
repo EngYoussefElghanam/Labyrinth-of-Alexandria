@@ -71,6 +71,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
   private animationId = 0;
   private mazeGroup!: THREE.Group;
+  private mazeBuilder?: MazeBuilder;
   ngAfterViewInit(): void {
     const state = this.session.state();
 
@@ -90,12 +91,15 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     this.scene.add(this.mazeGroup);
 
-    const mazeBuilder = new MazeBuilder(
-      this.mazeGroup,
-      current_maze
-    );
+    // Keep static geometry and moving models in separate groups under the same origin.
+    const staticGroup = new THREE.Group();
+    staticGroup.name = 'maze-static';
+    const dynamicGroup = new THREE.Group();
+    dynamicGroup.name = 'maze-entities';
+    this.mazeGroup.add(staticGroup, dynamicGroup);
 
-    mazeBuilder.createMaze();
+    this.mazeBuilder = new MazeBuilder(staticGroup, current_maze);
+    this.mazeBuilder.createMaze();
 
     // Alexandria environment
     this.environmentBuilder =
@@ -108,7 +112,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     // Amphoras
     const amphoraBuilder = new AmphoraBuilder(
-      this.mazeGroup,
+      staticGroup,
       current_maze
     );
 
@@ -116,7 +120,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     // Pillars
     const pillarBuilder = new PillarBuilder(
-      this.mazeGroup,
+      staticGroup,
       current_maze
     );
 
@@ -132,7 +136,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     // Symbols
     const symbolBuilder = new SymbolBuilder(
-      this.mazeGroup,
+      staticGroup,
       current_maze
     );
 
@@ -147,7 +151,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     // Player
     this.playerController = new PlayerController(
-      this.mazeGroup,
+      dynamicGroup,
       current_maze,
       this.modelPath,
       state.heroPosition.y,
@@ -159,7 +163,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     this.playerController.onArrived = () => this.checkFinished();
 
     // Enemies, gems and special cells (exit, well, loophole, entrance)
-    this.entities = new EntityRenderer(this.mazeGroup, this.session.layout()!);
+    this.entities = new EntityRenderer(dynamicGroup, this.session.layout()!, staticGroup);
     this.entities.init();
     this.entities.sync(state, true);
 
@@ -312,22 +316,33 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     this.cameraController?.update(delta);
   };
-  /** Sends one move to the server and plays the walk it confirms. */
-  private async handleMove(direction: MoveDirection): Promise<boolean> {
+  /** Sends one move to the server and returns its authoritative destination. */
+  private async handleMove(direction: MoveDirection): Promise<{
+    accepted: boolean;
+    row: number;
+    col: number;
+    finalRow: number;
+    finalCol: number;
+  } | null> {
 
     const result = await this.session.move(direction);
 
-    if (!result) return false;
+    if (!result) return null;
 
     const hero = result.state.heroPosition;
     const moved = result.events.find(e => e.type === 'HeroMoved');
     const to = (moved?.data['to'] as PositionDto | undefined) ?? hero;
 
-    // Walk to the cell the server confirmed. If the turn ended elsewhere
-    // (respawn after a lost life, loophole teleport) jump there on arrival.
-    this.playerController.walkTo(to.y, to.x, hero.y, hero.x);
-    this.entities.sync(result.state);
-    return true;
+    const gameState = this.session.state();
+    if (gameState) this.entities.sync(gameState);
+    this.checkFinished();
+    return {
+      accepted: result.accepted,
+      row: to.y,
+      col: to.x,
+      finalRow: hero.y,
+      finalCol: hero.x
+    };
   }
 
   // =====================================
@@ -382,6 +397,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     cancelAnimationFrame(this.animationId);
 
+    this.mazeBuilder?.dispose();
     this.renderer?.dispose();
     this.entities?.dispose();
   }

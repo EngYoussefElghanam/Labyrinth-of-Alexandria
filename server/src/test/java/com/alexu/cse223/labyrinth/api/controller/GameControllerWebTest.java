@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.alexu.cse223.labyrinth.adapter.dto.GameDtoAdapter;
+import com.alexu.cse223.labyrinth.adapter.hud.HudSnapshot;
+import com.alexu.cse223.labyrinth.domain.engine.TurnOutcome;
 import com.alexu.cse223.labyrinth.api.error.ApiExceptionHandler;
 import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.facade.GameFacade;
@@ -55,6 +57,27 @@ class GameControllerWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
                 .andExpect(jsonPath("$.lives").value(3));
+    }
+
+    @Test
+    void moveReturnsDynamicStateAndHudWithoutMazeLayout() throws Exception {
+        var next = new GameState(id, "maze-1", GameStatus.IN_PROGRESS, new Position(1, 3),
+                3, 1, 0, List.of(), List.of(), Duration.ZERO);
+        when(facade.move(id, Direction.RIGHT)).thenReturn(
+                new TurnOutcome(TurnOutcome.Rejection.NONE, next, List.of()));
+        when(facade.getHud(id)).thenReturn(new HudSnapshot(
+                3, 0, 1, new Position(1, 3), GameStatus.IN_PROGRESS, "EASY", "SE"));
+        mvc.perform(post("/api/games/" + id + "/moves")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"direction\":\"RIGHT\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accepted").value(true))
+                .andExpect(jsonPath("$.state.turnCount").value(1))
+                .andExpect(jsonPath("$.hud.turns").value(1))
+                .andExpect(jsonPath("$.hud.position.x").value(3))
+                .andExpect(jsonPath("$.hud.compass").value("SE"))
+                .andExpect(jsonPath("$.state.grid").doesNotExist())
+                .andExpect(jsonPath("$.state.mazeId").doesNotExist());
     }
 
     @Test

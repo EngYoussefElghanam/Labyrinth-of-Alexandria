@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 
 export class MazeBuilder {
+    private readonly batches: THREE.InstancedMesh[] = [];
 
     constructor(
         private scene: THREE.Group,
@@ -10,6 +11,9 @@ export class MazeBuilder {
 
     createMaze(): void {
 
+        // Build temporary local-space meshes, then batch identical geometry/materials.
+        // Only the batches are attached to the actual scene.
+        const source = new THREE.Group();
         const rows = this.current_maze.length;
         const cols = this.current_maze[0].length;
 
@@ -131,6 +135,28 @@ export class MazeBuilder {
             roughness: 1
         });
 
+        const capJointGeometryHorizontal = new THREE.BoxGeometry(
+            2.08,
+            0.025,
+            0.015
+        );
+
+        const capJointGeometryVertical = new THREE.BoxGeometry(
+            0.015,
+            0.2,
+            0.025
+        );
+
+        const topJointMaterial = new THREE.MeshStandardMaterial({
+            color: 0x24160f,
+            roughness: 1
+        });
+
+        const capJointSide = new THREE.BoxGeometry(0.015, 0.025, 2.08);
+        const capJointVerticalSide = new THREE.BoxGeometry(0.025, 0.2, 0.015);
+        const topJointHorizontal = new THREE.BoxGeometry(2.08, 0.015, 0.025);
+        const topJointVertical = new THREE.BoxGeometry(0.025, 0.015, 2.08);
+
         for (let row = 0; row < rows; row++) {
 
             for (let col = 0; col < cols; col++) {
@@ -154,7 +180,7 @@ export class MazeBuilder {
 
                 floor.receiveShadow = true;
 
-                this.scene.add(floor);
+                source.add(floor);
 
                 // Create wall
                 if (cell === 1) {
@@ -259,18 +285,6 @@ export class MazeBuilder {
                     wallGroup.add(wallCap);
 
 
-                    const capJointGeometryHorizontal = new THREE.BoxGeometry(
-                        2.08,
-                        0.025,
-                        0.015
-                    );
-
-                    const capJointGeometryVertical = new THREE.BoxGeometry(
-                        0.015,
-                        0.2,
-                        0.025
-                    );
-
                     // Horizontal joints on front and back
                     for (const z of [-1.045, 1.045]) {
                         const joint = new THREE.Mesh(
@@ -287,7 +301,7 @@ export class MazeBuilder {
                     // Horizontal joints on left and right
                     for (const x of [-1.045, 1.045]) {
                         const joint = new THREE.Mesh(
-                            new THREE.BoxGeometry(0.015, 0.025, 2.08),
+                            capJointSide,
                             capJointMaterial
                         );
 
@@ -314,7 +328,7 @@ export class MazeBuilder {
 
                     for (const x of [-1.045, 1.045]) {
                         const joint = new THREE.Mesh(
-                            new THREE.BoxGeometry(0.025, 0.2, 0.015),
+                            capJointVerticalSide,
                             capJointMaterial
                         );
 
@@ -325,14 +339,9 @@ export class MazeBuilder {
                     }
 
                     // Top surface joints
-                    const topJointMaterial = new THREE.MeshStandardMaterial({
-                        color: 0x24160f,
-                        roughness: 1
-                    });
-
                     // Horizontal line on top surface
                     const topHorizontalJoint = new THREE.Mesh(
-                        new THREE.BoxGeometry(2.08, 0.015, 0.025),
+                        topJointHorizontal,
                         topJointMaterial
                     );
 
@@ -343,7 +352,7 @@ export class MazeBuilder {
 
                     // Vertical line on top surface
                     const topVerticalJoint = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.025, 0.015, 2.08),
+                        topJointVertical,
                         topJointMaterial
                     );
 
@@ -417,9 +426,50 @@ export class MazeBuilder {
                         row * cellSize
                     );
 
-                    this.scene.add(wallGroup);
+                    source.add(wallGroup);
                 }
             }
         }
+        this.batchStaticMeshes(source);
+    }
+
+    /** Identical opaque meshes share one draw call per batch, including shadow passes. */
+    private batchStaticMeshes(source: THREE.Group): void {
+        source.updateMatrixWorld(true);
+        const groups = new Map<string, THREE.Mesh[]>();
+        source.traverse(object => {
+            if (!(object instanceof THREE.Mesh) || Array.isArray(object.material)) return;
+            const key = `${object.geometry.uuid}:${object.material.uuid}:${object.castShadow}:${object.receiveShadow}`;
+            const group = groups.get(key);
+            if (group) group.push(object);
+            else groups.set(key, [object]);
+        });
+        for (const meshes of groups.values()) {
+            const first = meshes[0];
+            const batch = new THREE.InstancedMesh(first.geometry, first.material, meshes.length);
+            batch.castShadow = first.castShadow;
+            batch.receiveShadow = first.receiveShadow;
+            meshes.forEach((mesh, index) => batch.setMatrixAt(index, mesh.matrixWorld));
+            batch.instanceMatrix.needsUpdate = true;
+            batch.computeBoundingSphere();
+            batch.computeBoundingBox();
+            batch.matrixAutoUpdate = false;
+            this.scene.add(batch);
+            this.batches.push(batch);
+        }
+    }
+
+    dispose(): void {
+        const geometries = new Set<THREE.BufferGeometry>();
+        const materials = new Set<THREE.Material>();
+        for (const batch of this.batches) {
+            this.scene.remove(batch);
+            batch.dispose();
+            geometries.add(batch.geometry);
+            if (!Array.isArray(batch.material)) materials.add(batch.material);
+        }
+        geometries.forEach(geometry => geometry.dispose());
+        materials.forEach(material => material.dispose());
+        this.batches.length = 0;
     }
 }

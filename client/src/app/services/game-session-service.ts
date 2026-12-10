@@ -79,9 +79,12 @@ export class GameSessionService {
         if (!id || this.status() !== 'IN_PROGRESS') return null;
         try {
             const result = await firstValueFrom(this.api.move(id, direction));
-            this.state.set(result.state);
-            this.hud.applyGameState(result.state);
-            void this.refreshHud();
+            const previous = this.state();
+            if (!previous || previous.id !== id) return null;
+            const updated: GameStateDto = { ...previous, ...result.state };
+            this.state.set(updated);
+            this.hud.applyGameState(updated);
+            this.hud.applyHud(result.hud);
             return result;
         } catch {
             return null;

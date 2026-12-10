@@ -45,12 +45,25 @@ public class GameDtoAdapter {
         return summary;
     }
 
-    public TurnResultDto toTurnDto(TurnOutcome outcome) {
+    public TurnResultDto toTurnDto(TurnOutcome outcome, HudSnapshot hud) {
         return new TurnResultDto(
                 outcome.accepted(),
                 outcome.rejection().name(),
-                toGameDto(outcome.state()),
-                outcome.events().stream().map(this::toEventDto).toList());
+                toMoveStateDto(outcome.state()),
+                outcome.events().stream().map(this::toEventDto).toList(),
+                toHudDto(hud));
+    }
+
+    private MoveStateDto toMoveStateDto(GameState state) {
+        return new MoveStateDto(
+                state.getStatus(),
+                position(state.getHeroPosition()),
+                state.getLives(),
+                state.getTurnCount(),
+                state.getGemsCollected(),
+                positions(state.getEnemies()),
+                positions(state.getGems()),
+                state.getElapsed());
     }
 
     public GameEventDto toEventDto(GameEvent event) {

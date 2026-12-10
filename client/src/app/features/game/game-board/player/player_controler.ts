@@ -5,7 +5,7 @@ import { MoveDirection } from '../../../../models/game.models';
 /**
  * Renders the hero and animates it between grid cells.
  * The server decides where the hero really is; this class only asks the server
- * to move (through `moveHandler`) and plays the walk the server confirmed.
+ * to move (through `moveHandler`) and reconciles the prediction with the server.
  */
 export class PlayerController {
 
@@ -50,8 +50,14 @@ export class PlayerController {
     /** Where the hero must end the turn (after a respawn or portal teleport). */
     private finalCell: { row: number; col: number } | null = null;
 
-    /** Sends the move to the server. Resolves true when the server accepted it. */
-    moveHandler?: (direction: MoveDirection) => Promise<boolean>;
+    /** Sends the move and returns the server-confirmed destination. */
+    moveHandler?: (direction: MoveDirection) => Promise<{
+        accepted: boolean;
+        row: number;
+        col: number;
+        finalRow: number;
+        finalCol: number;
+    } | null>;
 
     /** Called each time the hero stops on its final cell. */
     onArrived?: () => void;
@@ -181,18 +187,36 @@ export class PlayerController {
                 rowOffset === 1 ? 'DOWN' :
                     colOffset === -1 ? 'LEFT' : 'RIGHT';
 
+        const fromRow = this.gridRow;
+        const fromCol = this.gridCol;
+        const predictedRow = fromRow + rowOffset;
+        const predictedCol = fromCol + colOffset;
+
+        // Start the animation immediately; reconcile it when the server replies.
+        this.walkTo(predictedRow, predictedCol);
         this.awaitingServer = true;
+        void this.moveHandler(direction).then((result) => {
+            this.awaitingServer = false;
+            if (!result || !result.accepted) {
+                this.heldDirection = null;
+                this.snapTo(fromRow, fromCol);
+                return;
+            }
 
-        this.moveHandler(direction)
-            .catch(() => false)
-            .then((accepted) => {
-                this.awaitingServer = false;
-
-                if (!accepted && !this.isMoving) {
-                    this.heldDirection = null;
-                    this.playAnimation('Idle');
-                }
-            });
+            if (result.row !== predictedRow || result.col !== predictedCol ||
+                result.finalRow !== result.row || result.finalCol !== result.col) {
+                this.walkTo(result.row, result.col, result.finalRow, result.finalCol);
+            }
+            // If the predicted step finished while the request was pending, resume
+            // a held key now that the server can accept the next turn.
+            if (!this.isMoving && this.heldDirection) {
+                this.movePlayer(this.heldDirection.row, this.heldDirection.col);
+            }
+        }).catch(() => {
+            this.awaitingServer = false;
+            this.heldDirection = null;
+            this.snapTo(fromRow, fromCol);
+        });
 
         return true;
     }
@@ -260,7 +284,7 @@ export class PlayerController {
                 this.onArrived?.();
 
                 // Keep walking if a direction key is still held.
-                if (this.heldDirection) {
+                if (this.heldDirection && !this.awaitingServer) {
 
                     const moved = this.movePlayer(
                         this.heldDirection.row,
@@ -274,7 +298,7 @@ export class PlayerController {
                         this.playAnimation('Idle');
                     }
 
-                } else {
+                } else if (!this.heldDirection) {
                     this.playAnimation('Idle');
                 }
 

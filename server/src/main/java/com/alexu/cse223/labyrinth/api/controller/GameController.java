@@ -43,7 +43,8 @@ public class GameController {
         } catch (RuntimeException error) {
             throw new IllegalArgumentException("direction must be UP, DOWN, LEFT, or RIGHT");
         }
-        return adapter.toTurnDto(facade.move(id, direction));
+        var outcome = facade.move(id, direction);
+        return adapter.toTurnDto(outcome, facade.getHud(id));
     }
 
     @GetMapping("/{id}/hud")

@@ -52,7 +52,7 @@ export class HudStoreService {
     });
   }
 
-  /** Applies the projection returned by GET /api/games/{id}/hud. */
+  /** Applies the server HUD projection (move response or initial HUD request). */
   applyHud(hud: HudDto): void {
     this.update({ compass: hud.compass });
   }

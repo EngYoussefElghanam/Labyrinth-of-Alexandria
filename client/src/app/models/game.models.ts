@@ -39,9 +39,13 @@ export interface GameEventDto {
 export interface TurnResultDto {
     accepted: boolean;
     rejection: string;
-    state: GameStateDto;
+    state: MoveStateDto;
     events: GameEventDto[];
+    hud: HudDto;
 }
+
+/** Dynamic game data returned per move; maze identity/layout is already cached by the client. */
+export type MoveStateDto = Omit<GameStateDto, 'id' | 'mazeId'>;
 
 export interface MazeLayoutDto {
     id: string;
