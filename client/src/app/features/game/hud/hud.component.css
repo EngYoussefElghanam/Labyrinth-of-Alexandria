@@ -315,20 +315,62 @@
     left: 12px;
 }
 
+/* Compass Needle */
+
 .compass-needle {
-    color: #e6b64f;
-    font-size: 62px;
-    text-shadow: 0 0 10px rgba(230, 182, 79, 0.5);
-    transform: translateY(-2px);
+    position: absolute;
+
+    width: 12px;
+    height: 76px;
+
+    top: 50%;
+    left: 50%;
+
+    transform-origin: center center;
+    translate: -50% -50%;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    z-index: 2;
+
+    transition: transform 0.35s ease;
+}
+
+.needle-top {
+    width: 0;
+    height: 0;
+
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 38px solid #e74c3c;
+
+    filter: drop-shadow(0 0 5px rgba(231, 76, 60, 0.5));
+}
+
+.needle-bottom {
+    width: 0;
+    height: 0;
+
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 38px solid #d4af70;
 }
 
 .compass-center {
     position: absolute;
-    width: 11px;
-    height: 11px;
+
+    width: 13px;
+    height: 13px;
+
     background: #f8e2ac;
     border-radius: 50%;
-    border: 1px solid #8b622e;
+
+    border: 2px solid #8b622e;
+
+    z-index: 3;
 }
 
 /* ================= RESPONSIVE ================= */
@@ -379,7 +421,19 @@
     }
 
     .compass-needle {
-        font-size: 38px;
+        height: 54px;
+    }
+
+    .needle-top {
+        border-left-width: 6px;
+        border-right-width: 6px;
+        border-bottom-width: 27px;
+    }
+
+    .needle-bottom {
+        border-left-width: 6px;
+        border-right-width: 6px;
+        border-top-width: 27px;
     }
 
     .direction {
