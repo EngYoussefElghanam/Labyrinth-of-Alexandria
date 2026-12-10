@@ -11,6 +11,7 @@ client/coverage/
 .idea/
 .vscode/
 .DS_Store
+*:Zone.Identifier
 *.iml
 .env
 # Generated submissions (regenerate when finished)

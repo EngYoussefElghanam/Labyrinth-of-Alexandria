@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-10T00:00:00.000Z" agent="Codex" version="24.7.17" type="device">
+  <diagram id="alexandria-three-layer" name="Traditional Three-Layer Architecture">
+    <mxGraphModel dx="1450" dy="1050" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1450" pageHeight="1050" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="request_p_b" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#356B8C;exitY=0.33;entryY=0.33;exitX=1;entryX=0;" edge="1" parent="1" source="presentation" target="business">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="request_b_d" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#356B8C;exitY=0.33;entryY=0.33;exitX=1;entryX=0;" edge="1" parent="1" source="business" target="data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="response_d_b" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#B27A37;dashed=1;exitY=0.78;entryY=0.78;exitX=0;entryX=1;" edge="1" parent="1" source="data" target="business">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="response_b_p" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#B27A37;dashed=1;exitY=0.78;entryY=0.78;exitX=0;entryX=1;" edge="1" parent="1" source="business" target="presentation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="model_p" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;strokeWidth=1.5;dashed=1;strokeColor=#7656A5;exitY=0;entryY=1;exitX=0.5;entryX=0.5;" edge="1" parent="1" source="domain" target="presentation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="model_b" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;strokeWidth=1.5;dashed=1;strokeColor=#7656A5;exitY=0;entryY=1;exitX=0.5;entryX=0.5;" edge="1" parent="1" source="domain" target="business">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="model_d" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;strokeWidth=1.5;dashed=1;strokeColor=#7656A5;exitY=0;entryY=1;exitX=0.5;entryX=0.5;" edge="1" parent="1" source="domain" target="data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="LABYRINTH OF ALEXANDRIA" style="text;html=1;align=center;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#17324D;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1370" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="TRADITIONAL THREE-LAYER ARCHITECTURE  ·  Domain Model shown as a cross-cutting element" style="text;html=1;align=center;verticalAlign=middle;fontSize=15;fontColor=#526579;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="63" width="1370" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="presentation" value="&lt;b&gt;Presentation Layer&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;strokeWidth=2;fillColor=#EAF3FF;strokeColor=#4F7CAC;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="35" y="145" width="430" height="445" as="geometry" />
+        </mxCell>
+        <mxCell id="business" value="&lt;b&gt;Business (Service) Layer&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;GameFacade&lt;/b&gt; / &lt;b&gt;DefaultGameFacade&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;GameEngine&lt;/b&gt;&lt;br&gt;&lt;b&gt;GameSessionBuilder&lt;/b&gt; · &lt;b&gt;EnemyFactory&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;EnemyStrategyRegistry&lt;/b&gt;&lt;br&gt;&lt;b&gt;EnemyMovementStrategy&lt;/b&gt; and its implementations&lt;br&gt;&lt;br&gt;Coordinates game operations and applies gameplay rules, turn processing, session lifecycle, enemy behavior, and game events." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=14;spacingLeft=20;spacingRight=18;strokeWidth=2;fillColor=#FFF6E8;strokeColor=#B68A45;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="510" y="145" width="390" height="445" as="geometry" />
+        </mxCell>
+        <mxCell id="data" value="&lt;b&gt;Data-Access (Persistence) Layer&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;GameRepository&lt;/b&gt;&lt;br&gt;Implemented by &lt;b&gt;InMemoryGameRepository&lt;/b&gt;, backed by &lt;b&gt;GameRegistry&lt;/b&gt;.&lt;br&gt;&lt;br&gt;&lt;b&gt;MazeSource&lt;/b&gt;&lt;br&gt;Implemented by &lt;b&gt;JsonMazeSource&lt;/b&gt;, which reads maze JSON resources.&lt;br&gt;&lt;br&gt;&lt;b&gt;Storage in this project&lt;/b&gt;&lt;br&gt;Game sessions: in-memory only.&lt;br&gt;Mazes: &lt;b&gt;server/src/main/resources/mazes/*.json&lt;/b&gt;.&lt;br&gt;&lt;br&gt;&lt;b&gt;No relational or other database is implemented or configured.&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=14;spacingLeft=20;spacingRight=18;strokeWidth=2;fillColor=#FCEFED;strokeColor=#B56B61;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="945" y="145" width="420" height="445" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" value="&lt;b&gt;Frontend UI (Angular)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;GamePageComponent&lt;/b&gt;&lt;br&gt;&lt;b&gt;GameBoardComponent&lt;/b&gt;&lt;br&gt;&lt;b&gt;HudComponent&lt;/b&gt;&lt;br&gt;&lt;b&gt;MainMenuComponent&lt;/b&gt;&lt;br&gt;&lt;b&gt;CharacterPreviewComponent&lt;/b&gt;&lt;br&gt;&lt;b&gt;PauseScreenComponent&lt;/b&gt;&lt;br&gt;&lt;b&gt;FinishScreenComponent&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;GameSessionService&lt;/b&gt; · &lt;b&gt;GameApiService&lt;/b&gt;&lt;br&gt;&lt;b&gt;GameControllerService&lt;/b&gt; · &lt;b&gt;HudStoreService&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=12;spacingRight=10;fontSize=13;strokeWidth=1;fillColor=#FFFFFF;strokeColor=#9AB8D3;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="55" y="205" width="190" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="backend_presentation" value="&lt;b&gt;Backend HTTP presentation&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;GameController&lt;/b&gt;&lt;br&gt;&lt;b&gt;MazeController&lt;/b&gt;&lt;br&gt;&lt;br&gt;Receives HTTP requests, parses inputs, delegates to &lt;b&gt;GameFacade&lt;/b&gt;, and returns HTTP / JSON responses.&lt;br&gt;&lt;br&gt;&lt;b&gt;GameDtoAdapter&lt;/b&gt;&lt;br&gt;&lt;b&gt;ApiExceptionHandler&lt;/b&gt;&lt;br&gt;&lt;br&gt;Request DTOs: &lt;b&gt;CreateGameRequest&lt;/b&gt;, &lt;b&gt;MoveRequest&lt;/b&gt;&lt;br&gt;Response DTOs: &lt;b&gt;GameStateDto&lt;/b&gt;, &lt;b&gt;TurnResultDto&lt;/b&gt;, &lt;b&gt;HudDto&lt;/b&gt;, &lt;b&gt;MazeLayoutDto&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=12;spacingRight=10;fontSize=13;strokeWidth=1;fillColor=#FFFFFF;strokeColor=#9AB8D3;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="260" y="205" width="190" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_legend" value="&lt;b&gt;Solid blue arrows:&lt;/b&gt; requests and calls flow right.  &lt;b&gt;Dashed amber arrows:&lt;/b&gt; responses flow back left." style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontColor=#526579;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="220" y="600" width="960" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="domain" value="&lt;b&gt;Domain Model — cross-cutting element, not a fourth layer&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Position&lt;/b&gt; · &lt;b&gt;Maze&lt;/b&gt; · &lt;b&gt;Cell&lt;/b&gt; · &lt;b&gt;Hero&lt;/b&gt; · &lt;b&gt;Enemy&lt;/b&gt; · &lt;b&gt;Gem&lt;/b&gt; · &lt;b&gt;GameSession&lt;/b&gt; · &lt;b&gt;GameState&lt;/b&gt; · &lt;b&gt;Direction&lt;/b&gt; · &lt;b&gt;GameStatus&lt;/b&gt;&lt;br&gt;&lt;br&gt;These classes represent core game concepts. At the HTTP boundary, &lt;b&gt;GameDtoAdapter&lt;/b&gt; maps server domain objects to API DTOs; Angular receives DTO-shaped TypeScript models rather than Java domain objects." style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=22;spacingRight=22;strokeWidth=2;dashed=1;fillColor=#F2EDFA;strokeColor=#7656A5;fontColor=#30264A;" vertex="1" parent="1">
+          <mxGeometry x="35" y="670" width="1330" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="domain_legend" value="Dotted purple lines show that domain concepts underpin the layers; they are not processing-flow arrows." style="text;html=1;align=center;verticalAlign=middle;fontSize=12;fontColor=#674C8C;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="240" y="875" width="920" height="25" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

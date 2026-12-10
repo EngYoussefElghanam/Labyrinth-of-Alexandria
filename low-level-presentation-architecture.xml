@@ -1,0 +1,136 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-10T00:00:00.000Z" agent="Codex" version="24.7.17" type="device">
+  <diagram id="alexandria-low-level-presentation" name="Low-Level Presentation Architecture">
+    <mxGraphModel dx="1900" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="presentation_scope" value="PRESENTATION LAYER" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=19;strokeWidth=2;fillColor=#F8FBFF;strokeColor=#4F7CAC;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="25" y="115" width="1565" height="960" as="geometry" />
+        </mxCell>
+        <mxCell id="ui_zone" value="ANGULAR UI COMPONENTS" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=16;strokeWidth=1.5;fillColor=#EAF3FF;strokeColor=#8CB0D1;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="45" y="170" width="550" height="875" as="geometry" />
+        </mxCell>
+        <mxCell id="services_zone" value="CLIENT PRESENTATION SERVICES" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=16;strokeWidth=1.5;fillColor=#EFF6FC;strokeColor=#8CB0D1;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="615" y="170" width="455" height="875" as="geometry" />
+        </mxCell>
+        <mxCell id="api_zone" value="BACKEND REST PRESENTATION" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=16;strokeWidth=1.5;fillColor=#F0F7F1;strokeColor=#8BAC8F;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="170" width="480" height="875" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="LABYRINTH OF ALEXANDRIA — LOW-LEVEL PRESENTATION ARCHITECTURE" style="text;html=1;align=center;verticalAlign=middle;fontSize=25;fontStyle=1;fontColor=#17324D;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1820" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Angular screen composition, client presentation services, and the backend HTTP boundary" style="text;html=1;align=center;verticalAlign=middle;fontSize=15;fontColor=#526579;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="30" y="62" width="1820" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="business_boundary" value="BUSINESS LAYER&lt;br&gt;&lt;br&gt;&lt;b&gt;GameFacade&lt;/b&gt;&lt;br&gt;&lt;b&gt;DefaultGameFacade&lt;/b&gt;&lt;br&gt;&lt;br&gt;Outside this diagram&#10;shown as the controller target" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontSize=14;strokeWidth=2;dashed=1;fillColor=#FFF6E8;strokeColor=#B68A45;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="1625" y="390" width="235" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="game_page" value="&lt;b&gt;GamePageComponent&lt;/b&gt;&lt;br&gt;Top-level screen state and event coordinator. Hosts screens conditionally and handles start, finish, restart, resume, and return-to-menu actions." style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;strokeWidth=1.4;fillColor=#FFFFFF;strokeColor=#4F7CAC;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="65" y="215" width="510" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="screen_components" value="&lt;b&gt;Screen composition&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;StartScreenComponent&lt;/b&gt; → &lt;b&gt;IntroVideoComponent&lt;/b&gt; → &lt;b&gt;MainMenuComponent&lt;/b&gt;&lt;br&gt;Main menu embeds &lt;b&gt;CharacterPreviewComponent&lt;/b&gt;; selects character, maze, and difficulty; emits &lt;b&gt;GameSelection&lt;/b&gt;.&lt;br&gt;&lt;br&gt;Gameplay: &lt;b&gt;GameBoardComponent&lt;/b&gt; + &lt;b&gt;HudComponent&lt;/b&gt;; pause overlay: &lt;b&gt;PauseScreenComponent&lt;/b&gt;.&lt;br&gt;When play ends: &lt;b&gt;FinishScreenComponent&lt;/b&gt; receives result and stats.&lt;br&gt;&lt;br&gt;&lt;b&gt;GameBoardComponent&lt;/b&gt;: keyboard input → &lt;b&gt;KeyboardController&lt;/b&gt; → &lt;b&gt;PlayerController&lt;/b&gt; → move request; emits &lt;b&gt;gameFinished&lt;/b&gt;.&lt;br&gt;&lt;b&gt;HudComponent&lt;/b&gt;: displays stats; pause uses local controller; emits camera and sound events.&lt;br&gt;&lt;b&gt;PauseScreenComponent&lt;/b&gt; emits resume/restart/mainMenu; finish screen emits playAgain/backToMenu." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;spacingRight=12;fontSize=13;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#9AB8D3;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="65" y="345" width="510" height="565" as="geometry" />
+        </mxCell>
+        <mxCell id="session_service" value="&lt;b&gt;GameSessionService&lt;/b&gt;&lt;br&gt;&lt;br&gt;Maintains client game state, maze layout, status, and start errors.&lt;br&gt;&lt;br&gt;Coordinates start (maze layout + create game), move, restart, HUD refresh, and discard.&lt;br&gt;&lt;br&gt;Updates &lt;b&gt;HudStoreService&lt;/b&gt; from server state / HUD DTOs." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;spacingRight=12;fontSize=13;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#9AB8D3;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="635" y="215" width="415" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="api_client" value="&lt;b&gt;GameApiService&lt;/b&gt;&lt;br&gt;&lt;br&gt;Angular &lt;b&gt;HttpClient&lt;/b&gt; client for:&lt;br&gt;• &lt;b&gt;GET&lt;/b&gt; /api/mazes and /api/mazes/{id}&lt;br&gt;• &lt;b&gt;POST&lt;/b&gt; /api/games&lt;br&gt;• &lt;b&gt;GET&lt;/b&gt; /api/games/{id}&lt;br&gt;• &lt;b&gt;POST&lt;/b&gt; /api/games/{id}/moves&lt;br&gt;• &lt;b&gt;GET&lt;/b&gt; /api/games/{id}/hud&lt;br&gt;• &lt;b&gt;POST&lt;/b&gt; /api/games/{id}/restart&lt;br&gt;• &lt;b&gt;DELETE&lt;/b&gt; /api/games/{id}&lt;br&gt;&lt;br&gt;Uses TypeScript API models from &lt;b&gt;game.models.ts&lt;/b&gt;." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;spacingRight=12;fontSize=13;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#9AB8D3;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="635" y="480" width="415" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="hud_store" value="&lt;b&gt;HudStoreService&lt;/b&gt;&lt;br&gt;Stores HUD state used by HUD and finish stats: lives, gems, turns, time, position, level, compass." style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontSize=12;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#9AB8D3;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="635" y="795" width="195" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="game_controller_service" value="&lt;b&gt;GameControllerService&lt;/b&gt;&lt;br&gt;Local playing / paused state. HUD toggles pause; GamePage displays PauseScreen; GameBoard pauses movement/render updates." style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontSize=12;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#9AB8D3;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="855" y="795" width="195" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="service_note" value="&lt;b&gt;GameEventsService&lt;/b&gt; exists as a TODO stub and is not part of the active presentation flow." style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#526579;strokeColor=#B9C7D4;fillColor=#F8FAFC;" vertex="1" parent="1">
+          <mxGeometry x="635" y="970" width="415" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="controllers" value="&lt;b&gt;REST Controllers&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;GameController&lt;/b&gt;&lt;br&gt;POST /games · GET /games/{id}&lt;br&gt;POST /games/{id}/moves · GET /games/{id}/hud&lt;br&gt;POST /games/{id}/restart · DELETE /games/{id}&lt;br&gt;&lt;br&gt;&lt;b&gt;MazeController&lt;/b&gt;&lt;br&gt;GET /mazes · GET /mazes/{id}&lt;br&gt;&lt;br&gt;Controllers parse requests, delegate to the facade, and construct HTTP responses." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;spacingRight=12;fontSize=13;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#8BAC8F;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="215" width="440" height="265" as="geometry" />
+        </mxCell>
+        <mxCell id="dto_errors" value="&lt;b&gt;Response mapping and API errors&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;GameDtoAdapter&lt;/b&gt; maps game state, turn outcomes, HUD snapshots, and maze layouts to API DTOs.&lt;br&gt;&lt;br&gt;Request DTOs: &lt;b&gt;CreateGameRequest&lt;/b&gt;, &lt;b&gt;MoveRequest&lt;/b&gt;.&lt;br&gt;Response DTOs: &lt;b&gt;GameStateDto&lt;/b&gt;, &lt;b&gt;TurnResultDto&lt;/b&gt;, &lt;b&gt;HudDto&lt;/b&gt;, &lt;b&gt;MazeLayoutDto&lt;/b&gt;, &lt;b&gt;MazeSummaryDto&lt;/b&gt;.&lt;br&gt;&lt;br&gt;&lt;b&gt;ApiExceptionHandler&lt;/b&gt; converts exceptions to structured API error responses." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;spacingRight=12;fontSize=13;strokeWidth=1.2;fillColor=#FFFFFF;strokeColor=#8BAC8F;fontColor=#203244;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="530" width="440" height="285" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="Solid blue = request / call flow.  Dashed amber = response flow.  Frontend components and backend HTTP presentation are separate subgroups of the same Presentation Layer." style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontColor=#526579;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="55" y="1090" width="1790" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="page_session" value="start / restart / discard" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.8;strokeColor=#356B8C;exitX=1;exitY=0.45;entryX=0;entryY=0.32;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="game_page" target="session_service">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="screen_move" value="move request" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.8;strokeColor=#356B8C;exitX=1;exitY=0.37;entryX=0;entryY=0.86;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="screen_components" target="session_service">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="550" />
+              <mxPoint x="600" y="395" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="menu_maze_list" value="GET /api/mazes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.8;strokeColor=#356B8C;exitX=1;exitY=0.2;entryX=0;entryY=0.32;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="screen_components" target="api_client">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="435" />
+              <mxPoint x="600" y="550" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="session_api" value="REST request" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.8;strokeColor=#356B8C;exitX=0.35;exitY=1;entryX=0.35;entryY=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="session_service" target="api_client">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="api_session" value="DTO response" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.8;dashed=1;strokeColor=#B27A37;exitX=0.78;exitY=0;entryX=0.78;entryY=1;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="api_client" target="session_service">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="api_controllers" value="HTTP / JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.8;strokeColor=#356B8C;exitX=1;exitY=0.3;entryX=0;entryY=0.45;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="api_client" target="controllers">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1070" y="555" />
+              <mxPoint x="1070" y="350" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controllers_api" value="JSON response" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.8;dashed=1;strokeColor=#B27A37;exitX=0;exitY=0.82;entryX=1;entryY=0.82;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="controllers" target="api_client">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1080" y="435" />
+              <mxPoint x="1080" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controller_dto" value="DTO mapping / API errors" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.8;strokeColor=#356B8C;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="controllers" target="dto_errors">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="controller_facade" value="Service call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.8;strokeColor=#356B8C;exitX=1;exitY=0.42;entryX=0;entryY=0.28;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="controllers" target="business_boundary">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="facade_controller" value="Game / maze result" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.8;dashed=1;strokeColor=#B27A37;exitX=0;exitY=0.72;entryX=1;entryY=0.78;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="business_boundary" target="controllers">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="session_hud" value="HUD state updates" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.6;strokeColor=#356B8C;exitX=1;exitY=0.75;entryX=1;entryY=0.5;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="session_service" target="hud_store">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1060" y="370" />
+              <mxPoint x="1060" y="872" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hud_view" value="HUD / finish data" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.6;dashed=1;strokeColor=#B27A37;exitX=0;exitY=0.5;entryX=1;entryY=0.65;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="hud_store" target="screen_components">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="872" />
+              <mxPoint x="600" y="712" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ui_pause_state" value="pause / resume state" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.6;strokeColor=#356B8C;exitX=1;exitY=0.77;entryX=0.5;entryY=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="screen_components" target="game_controller_service">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="780" />
+              <mxPoint x="952" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
