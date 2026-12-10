@@ -5,6 +5,7 @@ import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
 import com.alexu.cse223.labyrinth.domain.engine.TurnOutcome;
 import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
 import java.util.List;
 import java.util.UUID;
 

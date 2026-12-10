@@ -1,10 +1,12 @@
 package com.alexu.cse223.labyrinth.api.controller;
 
 import com.alexu.cse223.labyrinth.adapter.dto.GameDtoAdapter;
+import com.alexu.cse223.labyrinth.api.dto.MazeLayoutDto;
 import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
 import com.alexu.cse223.labyrinth.facade.GameFacade;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
