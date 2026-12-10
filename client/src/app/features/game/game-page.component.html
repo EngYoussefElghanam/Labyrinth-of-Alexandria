@@ -1,21 +1,28 @@
 <main>
 
   <!-- Start Screen -->
-  <app-start-screen [hidden]="currentScreen !== 'start'" (enter)="onEnter()">
+  <app-start-screen [hidden]="currentScreen() !== 'start'" (enter)="onEnter()">
   </app-start-screen>
 
   <!-- Intro Video -->
-  <app-intro-video [hidden]="currentScreen !== 'intro'" (finished)="onIntroFinished()">
+  <app-intro-video [hidden]="currentScreen() !== 'intro'" (finished)="onIntroFinished()">
   </app-intro-video>
 
   <!-- Main Menu -->
-  <app-main-menu [hidden]="currentScreen !== 'menu'" (startGame)="onStartGame($event)">
+  <app-main-menu [hidden]="currentScreen() !== 'menu'" (startGame)="onStartGame($event)">
   </app-main-menu>
 
-  <!-- Gameplay -->
-  @if (currentScreen === 'game') {
+  <!-- Server status message (connecting / error) -->
+  @if (currentScreen() === 'menu' && (loading() || session.error())) {
+  <div class="server-status" role="status">
+    {{ loading() ? 'Connecting to the labyrinth...' : session.error() }}
+  </div>
+  }
 
-  <app-game-board [modelPath]="selectedCharacterPath">
+  <!-- Gameplay -->
+  @if (currentScreen() === 'game') {
+
+  <app-game-board [modelPath]="selectedCharacterPath" (gameFinished)="onGameFinished($event)">
   </app-game-board>
 
   <app-hud (cameraChange)="onCameraChange()" (soundToggle)="onSoundToggle()" [soundEnabled]="soundEnabled">
@@ -23,10 +30,21 @@
 
   <!-- Pause Screen -->
   @if (gameController.isPaused()) {
-  <app-pause-screen (resume)="onResume()" (mainMenu)="onMainMenu()">
+  <app-pause-screen (resume)="onResume()" (restart)="onRestart()" (mainMenu)="onMainMenu()">
   </app-pause-screen>
   }
 
+  }
+
+  <!-- Finish Screen -->
+  @if (currentScreen() === 'finish') {
+  <app-finish-screen [result]="result()" [stats]="{
+      gemsCollected: hudStore.state().gemsCollected,
+      timeSpent: hudStore.state().timeSpent,
+      turns: hudStore.state().turns,
+      livesRemaining: hudStore.state().livesRemaining
+    }" (playAgain)="onRestart()" (backToMenu)="onMainMenu()">
+  </app-finish-screen>
   }
 
 </main>

@@ -28,10 +28,7 @@
 
         <div class="hud-box gems-box">
           <span class="hud-icon gem-icon">◆</span>
-          <span>
-            {{ hudStore.state().gemsCollected }} /
-            {{ hudStore.state().maxGems }}
-          </span>
+          <span>{{ hudStore.state().gemsCollected }}</span>
         </div>
 
       </div>
@@ -88,8 +85,7 @@
     <span class="direction south">S</span>
     <span class="direction west">W</span>
 
-    <div class="compass-needle">
-      ▲
+    <div class="compass-needle" [style.transform]="needleTransform">
     </div>
 
     <div class="compass-center"></div>

@@ -22,4 +22,6 @@ public interface GameFacade {
     void delete(UUID id);
 
     List<MazeSummaryDto> listMazes();
+
+    Maze getMaze(String mazeId);
 }

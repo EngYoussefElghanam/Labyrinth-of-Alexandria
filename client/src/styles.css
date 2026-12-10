@@ -19,3 +19,19 @@ body {
 .game-container canvas {
     display: block;
 }
+
+.server-status {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    z-index: 50;
+    padding: 10px 22px;
+    border: 1px solid #8b622e;
+    border-radius: 6px;
+    background: rgba(20, 14, 8, 0.88);
+    color: #f8e2ac;
+    font-size: 14px;
+    text-align: center;
+    max-width: min(90vw, 560px);
+}

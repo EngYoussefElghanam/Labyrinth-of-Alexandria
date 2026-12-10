@@ -78,4 +78,22 @@ public class GameDtoAdapter {
     private List<PositionDto> positions(List<Position> values) {
         return values.stream().map(this::position).toList();
     }
+    public MazeLayoutDto toLayoutDto(Maze maze) {
+    List<String> rows = new java.util.ArrayList<>();
+    for (Cell[] row : maze.getCells()) {
+        StringBuilder sb = new StringBuilder();
+        for (Cell cell : row) {
+            sb.append(switch (cell.getCellType()) {
+                case WALL -> '#'; case FLOOR -> '.'; case ENTRANCE -> 'E';
+                case EXIT -> 'X'; case WELL -> 'W'; case LOOPHOLE -> 'P';
+            });
+        }
+        rows.add(sb.toString());
+    }
+    var portals = maze.getPortals().entrySet().stream()
+            .map(e -> new MazeLayoutDto.PortalDto(position(e.getKey()), position(e.getValue())))
+            .toList();
+    return new MazeLayoutDto(maze.getId(), maze.getWidth(), maze.getHeight(), rows,
+            position(maze.getEntrance()), positions(maze.getExits()), portals);
+}
 }

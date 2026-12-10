@@ -1,7 +1,12 @@
-
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MoveDirection } from '../../../../models/game.models';
 
+/**
+ * Renders the hero and animates it between grid cells.
+ * The server decides where the hero really is; this class only asks the server
+ * to move (through `moveHandler`) and plays the walk the server confirmed.
+ */
 export class PlayerController {
 
     private loader = new GLTFLoader();
@@ -12,24 +17,24 @@ export class PlayerController {
 
     private currentAction?: THREE.AnimationAction;
 
-    private playerRadius = 0.27;
-
-
-    // Movement speed
-    movementSpeed = 2;
-    runSpeed = 4;
-    currentSpeed = 2;
+    // Speed in world units per second (one cell = cellSize units).
+    movementSpeed = 4;
+    runSpeed = 7;
+    currentSpeed = 4;
     isRunning = false;
-    // Distance covered by one movement command
-    private movementStep = 1;
 
     private cellSize = 2;
-    // Movement target
+
     private targetPosition = new THREE.Vector3();
 
     private targetRotationY = 0;
 
+    /** True while the hero is walking toward a confirmed cell. */
     isMoving = false;
+
+    /** True while a move request is in flight to the server. */
+    private awaitingServer = false;
+
     // Keyboard direction
     heldDirection: {
         row: number;
@@ -38,11 +43,29 @@ export class PlayerController {
 
     player!: THREE.Group;
 
+    /** Cell the hero is on (or walking to). */
+    private gridRow: number;
+    private gridCol: number;
+
+    /** Where the hero must end the turn (after a respawn or portal teleport). */
+    private finalCell: { row: number; col: number } | null = null;
+
+    /** Sends the move to the server. Resolves true when the server accepted it. */
+    moveHandler?: (direction: MoveDirection) => Promise<boolean>;
+
+    /** Called each time the hero stops on its final cell. */
+    onArrived?: () => void;
+
     constructor(
         private scene: THREE.Group,
         private maze: number[][],
-        private modelPath: string
-    ) { }
+        private modelPath: string,
+        startRow = 1,
+        startCol = 1
+    ) {
+        this.gridRow = startRow;
+        this.gridCol = startCol;
+    }
 
     createPlayer(): void {
 
@@ -50,15 +73,10 @@ export class PlayerController {
 
             this.player = gltf.scene;
 
-            const cellSize = this.cellSize;
-
-            const startRow = 1;
-            const startCol = 1;
-
             this.player.position.set(
-                startCol * cellSize,
+                this.gridCol * this.cellSize,
                 0,
-                startRow * cellSize
+                this.gridRow * this.cellSize
             );
 
             this.player.scale.set(1, 1, 1);
@@ -72,7 +90,6 @@ export class PlayerController {
 
                 const action = this.mixer!.clipAction(clip);
 
-                // Make movement animations repeat continuously
                 if (clip.name === 'Walk' || clip.name === 'Run') {
                     action.setLoop(THREE.LoopRepeat, Infinity);
                 }
@@ -80,7 +97,6 @@ export class PlayerController {
                 this.actions[clip.name] = action;
             });
 
-            // Start with Idle animation
             this.playAnimation('Idle');
 
         },
@@ -117,62 +133,17 @@ export class PlayerController {
         this.heldDirection = null;
     }
 
-    private canMoveTo(x: number, z: number): boolean {
-
-        const radius = this.playerRadius;
-
-        const checkPoints = [
-            { x: x - radius, z: z - radius },
-            { x: x + radius, z: z - radius },
-            { x: x - radius, z: z + radius },
-            { x: x + radius, z: z + radius },
-
-            { x: x - radius, z },
-            { x: x + radius, z },
-            { x, z: z - radius },
-            { x, z: z + radius }
-        ];
-
-        for (const point of checkPoints) {
-
-            const col = Math.floor((point.x + this.cellSize / 2) / this.cellSize);
-            const row = Math.floor((point.z + this.cellSize / 2) / this.cellSize);
-
-            if (
-                row < 0 ||
-                row >= this.maze.length ||
-                col < 0 ||
-                col >= this.maze[0].length
-            ) {
-                return false;
-            }
-
-            if (this.maze[row][col] === 1) {
-                return false;
-            }
-        }
-
-        return true;
+    private isWall(row: number, col: number): boolean {
+        return (
+            row < 0 ||
+            row >= this.maze.length ||
+            col < 0 ||
+            col >= this.maze[0].length ||
+            this.maze[row][col] === 1
+        );
     }
-    movePlayer(rowOffset: number, colOffset: number): boolean {
 
-        if (this.isMoving || !this.player) {
-            return false;
-        }
-
-        // Calculate a smaller movement from current position
-        const nextX =
-            this.player.position.x + colOffset * this.movementStep;
-
-        const nextZ =
-            this.player.position.z + rowOffset * this.movementStep;
-
-        if (!this.canMoveTo(nextX, nextZ)) {
-            return false;
-        }
-
-
-        // Set target rotation
+    private face(rowOffset: number, colOffset: number): void {
         if (rowOffset === -1) {
             this.targetRotationY = Math.PI;
         }
@@ -185,25 +156,88 @@ export class PlayerController {
         else if (colOffset === -1) {
             this.targetRotationY = -Math.PI / 2;
         }
+    }
 
-        // Set smaller target position
-        this.targetPosition.set(
-            nextX,
-            0,
-            nextZ
-        );
+    /**
+     * Requests one cell of movement. Returns true when a request was sent;
+     * the walk itself starts only after the server confirms it (see walkTo).
+     */
+    movePlayer(rowOffset: number, colOffset: number): boolean {
 
-        this.isMoving = true;
+        if (this.isMoving || this.awaitingServer || !this.player || !this.moveHandler) {
+            return false;
+        }
+
+        this.face(rowOffset, colOffset);
+
+        // Cheap pre-check so bumping into a wall costs no network call.
+        // The server stays the authority and rejects illegal moves anyway.
+        if (this.isWall(this.gridRow + rowOffset, this.gridCol + colOffset)) {
+            return false;
+        }
+
+        const direction: MoveDirection =
+            rowOffset === -1 ? 'UP' :
+                rowOffset === 1 ? 'DOWN' :
+                    colOffset === -1 ? 'LEFT' : 'RIGHT';
+
+        this.awaitingServer = true;
+
+        this.moveHandler(direction)
+            .catch(() => false)
+            .then((accepted) => {
+                this.awaitingServer = false;
+
+                if (!accepted && !this.isMoving) {
+                    this.heldDirection = null;
+                    this.playAnimation('Idle');
+                }
+            });
 
         return true;
     }
 
+    /**
+     * Walks to a server-confirmed cell. finalRow/finalCol is where the hero really
+     * ends the turn (differs after a portal teleport or a respawn at the entrance).
+     */
+    walkTo(row: number, col: number, finalRow = row, finalCol = col): void {
+
+        this.face(row - this.gridRow, col - this.gridCol);
+
+        this.targetPosition.set(col * this.cellSize, 0, row * this.cellSize);
+
+        this.gridRow = row;
+        this.gridCol = col;
+
+        this.finalCell = (finalRow !== row || finalCol !== col)
+            ? { row: finalRow, col: finalCol }
+            : null;
+
+        this.isMoving = true;
+
+        this.playAnimation(this.isRunning ? 'Run' : 'Walk');
+    }
+
+    /** Instantly places the hero on a cell (respawn, teleport or restart). */
+    snapTo(row: number, col: number): void {
+
+        this.gridRow = row;
+        this.gridCol = col;
+        this.finalCell = null;
+        this.isMoving = false;
+        this.heldDirection = null;
+
+        if (this.player) {
+            this.player.position.set(col * this.cellSize, 0, row * this.cellSize);
+            this.playAnimation('Idle');
+        }
+    }
+
     update(delta: number): void {
 
-        // Update character animations
         this.mixer?.update(delta);
 
-        // Smooth movement
         if (this.isMoving && this.player) {
 
             const distance = this.player.position.distanceTo(
@@ -212,15 +246,20 @@ export class PlayerController {
 
             const step = this.currentSpeed * delta;
 
-            // If the player is close enough to the target position, snap to it and stop moving
             if (distance <= step) {
 
-                // Snap to final position
                 this.player.position.copy(this.targetPosition);
 
                 this.isMoving = false;
 
-                // Check if another direction is waiting
+                // Respawn at the entrance or teleport through a loophole.
+                if (this.finalCell) {
+                    this.snapTo(this.finalCell.row, this.finalCell.col);
+                }
+
+                this.onArrived?.();
+
+                // Keep walking if a direction key is still held.
                 if (this.heldDirection) {
 
                     const moved = this.movePlayer(
@@ -241,7 +280,6 @@ export class PlayerController {
 
             } else {
 
-                // Move toward target position
                 this.player.position.add(
                     this.targetPosition
                         .clone()
@@ -252,7 +290,6 @@ export class PlayerController {
 
             }
 
-            // Smooth rotation
             const rotationDifference = THREE.MathUtils.euclideanModulo(
                 this.targetRotationY - this.player.rotation.y + Math.PI,
                 Math.PI * 2

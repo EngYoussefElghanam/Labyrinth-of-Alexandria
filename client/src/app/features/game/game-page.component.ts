@@ -2,21 +2,22 @@
 import {
   Component,
   ViewChild,
-  inject
+  inject,
+  signal
 } from '@angular/core';
+
+import { GameSessionService } from '../../services/game-session-service';
 
 import { StartScreenComponent } from './start-screen/start-screen';
 import { IntroVideoComponent } from './intro-video/intro-video';
-import { MainMenuComponent } from './main-menu/main-menu';
-
-import { GameBoardComponent } from './game-board/game-board.component';
+import { GameSelection, MainMenuComponent } from './main-menu/main-menu';
+import { FinishScreenComponent, GameResult } from '../../finish-screen/finish-screen'; import { GameBoardComponent } from './game-board/game-board.component';
 import { HudComponent } from './hud/hud.component';
 import { PauseScreenComponent } from './pause-screen/pause-screen';
 import { HudStoreService } from '../../services/hud-store-service';
 import { GameControllerService } from '../../services/game-controller-service';
 
-type GameScreen = 'start' | 'intro' | 'menu' | 'game';
-
+type GameScreen = 'start' | 'intro' | 'menu' | 'game' | 'finish';
 @Component({
   selector: 'app-game-page',
   standalone: true,
@@ -26,21 +27,27 @@ type GameScreen = 'start' | 'intro' | 'menu' | 'game';
     MainMenuComponent,
     GameBoardComponent,
     HudComponent,
-    PauseScreenComponent
+    PauseScreenComponent,
+    FinishScreenComponent
+
   ],
   templateUrl: './game-page.component.html',
 })
 export class GamePageComponent {
 
-  currentScreen: GameScreen = 'start';
-
+  readonly currentScreen = signal<GameScreen>('start');
   selectedCharacterPath = '/models/hero1.glb';
+  /** True while the server game is being created. */
+  readonly loading = signal(false);
+
+  readonly result = signal<GameResult>('WON');
 
   private ambience = new Audio('/audio/labyrinth_ambience.ogg');
   soundEnabled = true;
 
   gameController = inject(GameControllerService);
   hudStore = inject(HudStoreService);
+  session = inject(GameSessionService);
   @ViewChild(IntroVideoComponent)
   private introVideo!: IntroVideoComponent;
   @ViewChild(GameBoardComponent)
@@ -50,20 +57,49 @@ export class GamePageComponent {
     this.gameBoard?.nextCameraMode();
   }
   onEnter(): void {
-    this.currentScreen = 'intro';
+    this.currentScreen.set('intro');
     this.introVideo.play();
   }
 
   onIntroFinished(): void {
-    this.currentScreen = 'menu';
+    this.currentScreen.set('menu');
   }
 
-  onStartGame(modelPath: string): void {
-    this.selectedCharacterPath = modelPath;
+  async onStartGame(selection: GameSelection): Promise<void> {
+    if (this.loading()) return;
+
+    this.selectedCharacterPath = selection.modelPath;
+    this.loading.set(true);
+
+    const ok = await this.session.start(selection.mazeId ?? 'alexandria-1', selection.levelId);
+
+    this.loading.set(false);
+
+    // On failure the error message stays visible on the menu.
+    if (!ok) return;
+
     this.gameController.resumeGame();
-    this.currentScreen = 'game';
+    this.currentScreen.set('game');
 
     void this.playAmbience();
+  }
+
+  async onRestart(): Promise<void> {
+    await this.session.restart();
+
+    this.gameController.resumeGame();
+    this.currentScreen.set('game');
+
+    // If the board still exists (restart from pause) re-align it with the new state.
+    setTimeout(() => this.gameBoard?.resync());
+
+    if (this.soundEnabled) void this.playAmbience();
+  }
+
+  onGameFinished(status: 'WON' | 'LOST'): void {
+    this.result.set(status === 'WON' ? 'WON' : 'GAME_OVER');
+    this.stopAmbience();
+    this.currentScreen.set('finish');
   }
 
   onResume(): void {
@@ -78,7 +114,8 @@ export class GamePageComponent {
     this.stopAmbience();
     this.gameController.resumeGame();
     this.hudStore.reset();
-    this.currentScreen = 'menu';
+    void this.session.discard();
+    this.currentScreen.set('menu');
   }
   private async playAmbience(): Promise<void> {
     if (!this.soundEnabled) {
@@ -102,7 +139,7 @@ export class GamePageComponent {
   onSoundToggle(): void {
     this.soundEnabled = !this.soundEnabled;
 
-    if (this.soundEnabled && this.currentScreen === 'game'
+    if (this.soundEnabled && this.currentScreen() === 'game'
       && !this.gameController.isPaused()) {
       void this.playAmbience();
     } else {

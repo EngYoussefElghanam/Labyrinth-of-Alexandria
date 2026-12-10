@@ -160,4 +160,16 @@ public class DefaultGameFacade implements GameFacade {
     }
 
     private record Runtime(GameEngine engine, HudProjector hud) {} //youssef
+
+    @Override
+public Maze getMaze(String mazeId) {
+    if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException("mazeId is required");
+    try {
+        return mazeSource.load(mazeId);
+    } catch (IllegalArgumentException e) {
+        if (e.getMessage() != null && e.getMessage().startsWith("Maze file not found:"))
+            throw new MazeNotFoundException(mazeId);
+        throw new InvalidMazeException(e.getMessage());
+    }
+}
 }

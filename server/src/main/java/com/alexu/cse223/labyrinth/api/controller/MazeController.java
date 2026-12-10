@@ -24,4 +24,8 @@ public class MazeController {
     public List<MazeSummaryDto> listMazes() { // stream
         return facade.listMazes().stream().map(adapter::toMazeDto).toList();
     }
+    @GetMapping("/{id}")
+public MazeLayoutDto getMaze(@PathVariable String id) {
+    return adapter.toLayoutDto(facade.getMaze(id));
+}
 }

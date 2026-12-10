@@ -7,17 +7,19 @@ import {
   OnDestroy,
   HostListener,
   Input,
-  inject
+  inject,
+  Output, EventEmitter
 } from '@angular/core';
 
 import * as THREE from 'three';
 import { GameControllerService } from '../../../services/game-controller-service';
 import { HudStoreService } from '../../../services/hud-store-service';
-import { MOCK_MAZE } from '../../../models/maze-data';
+import { GameSessionService } from '../../../services/game-session-service';
 import { CameraController } from './camera_controller';
 import { MazeBuilder } from './environment/maze_builder';
 import { LightingManager } from './environment/lighting_manager';
-
+import { MoveDirection, PositionDto } from '../../../models/game.models';
+import { EntityRenderer } from './environment/entity_renderer';
 import {
   AlexandriaEnvironmentBuilder
 } from './environment/alexandria_environment_builder';
@@ -30,7 +32,6 @@ import { PillarBuilder } from './environment/pillar_builder';
 import { SymbolBuilder } from './environment/symbol_builder';
 import { AmphoraBuilder } from './environment/amphora-builder';
 
-const current_maze = MOCK_MAZE;
 
 @Component({
   selector: 'app-game-board',
@@ -42,6 +43,11 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
   @Input() modelPath = '/models/hero1.glb';
 
+  /** Emitted once the hero stops walking after the server ended the game. */
+  @Output() gameFinished = new EventEmitter<'WON' | 'LOST'>();
+
+  private finishedEmitted = false;
+
   @ViewChild('rendererContainer')
   private rendererContainer!: ElementRef<HTMLDivElement>;
 
@@ -52,6 +58,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
   private clock = new THREE.Clock();
   private gameController = inject(GameControllerService);
   private hudStore = inject(HudStoreService);
+  private session = inject(GameSessionService);
 
   private wasPaused = false;
   private timerAccumulator = 0;
@@ -60,11 +67,21 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
   private environmentBuilder!: AlexandriaEnvironmentBuilder;
   private torchBuilder!: TorchBuilder;
+  private entities!: EntityRenderer;
 
   private animationId = 0;
   private mazeGroup!: THREE.Group;
   ngAfterViewInit(): void {
+    const state = this.session.state();
 
+    // The server game must exist before the board is created.
+    if (!this.session.layout() || !state) {
+      console.error('Game board opened without an active server game.');
+      return;
+    }
+
+    // 1 = wall, 0 = walkable, built from the server maze layout.
+    const current_maze = this.session.wallGrid();
     this.initScene();
 
     // Create the maze group once
@@ -132,8 +149,19 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     this.playerController = new PlayerController(
       this.mazeGroup,
       current_maze,
-      this.modelPath
+      this.modelPath,
+      state.heroPosition.y,
+      state.heroPosition.x
     );
+
+    this.playerController.moveHandler = (direction) => this.handleMove(direction);
+
+    this.playerController.onArrived = () => this.checkFinished();
+
+    // Enemies, gems and special cells (exit, well, loophole, entrance)
+    this.entities = new EntityRenderer(this.mazeGroup, this.session.layout()!);
+    this.entities.init();
+    this.entities.sync(state, true);
 
     // camera controller
     this.cameraController = new CameraController(
@@ -155,7 +183,31 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     this.animate();
   }
+  private checkFinished(): void {
 
+    const status = this.session.status();
+
+    if (status === 'IN_PROGRESS' || this.finishedEmitted) return;
+
+    this.finishedEmitted = true;
+
+    // Short pause so the final step is visible before the screen changes.
+    setTimeout(() => this.gameFinished.emit(status), 600);
+  }
+
+  /** Re-aligns the scene with the server state after a restart. */
+  resync(): void {
+
+    const state = this.session.state();
+
+    if (!state) return;
+
+    this.finishedEmitted = false;
+    this.timerAccumulator = 0;
+    this.keyboardController?.clearInput();
+    this.playerController.snapTo(state.heroPosition.y, state.heroPosition.x);
+    this.entities.sync(state, true);
+  }
 
 
   // =====================================
@@ -228,6 +280,9 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
       // Update player movement and animations.
       this.playerController?.update(delta);
 
+      // Update enemies, gems and portals.
+      this.entities?.update(delta);
+
       // Update environment animations.
       this.torchBuilder?.update(delta);
 
@@ -236,7 +291,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
       // Update game timer.
       this.timerAccumulator += delta;
 
-      if (this.timerAccumulator >= 1) {
+      if (this.timerAccumulator >= 1 && this.session.status() === 'IN_PROGRESS') {
 
         const elapsedSeconds = Math.floor(this.timerAccumulator);
 
@@ -257,7 +312,23 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     this.cameraController?.update(delta);
   };
+  /** Sends one move to the server and plays the walk it confirms. */
+  private async handleMove(direction: MoveDirection): Promise<boolean> {
 
+    const result = await this.session.move(direction);
+
+    if (!result) return false;
+
+    const hero = result.state.heroPosition;
+    const moved = result.events.find(e => e.type === 'HeroMoved');
+    const to = (moved?.data['to'] as PositionDto | undefined) ?? hero;
+
+    // Walk to the cell the server confirmed. If the turn ended elsewhere
+    // (respawn after a lost life, loophole teleport) jump there on arrival.
+    this.playerController.walkTo(to.y, to.x, hero.y, hero.x);
+    this.entities.sync(result.state);
+    return true;
+  }
 
   // =====================================
   // KEYBOARD
@@ -266,8 +337,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
   @HostListener('window:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
 
-    if (this.gameController.isPaused()) return;
-
+    if (this.gameController.isPaused() || this.session.status() !== 'IN_PROGRESS') return;
     this.keyboardController?.onKeyDown(event);
   }
 
@@ -313,5 +383,6 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     cancelAnimationFrame(this.animationId);
 
     this.renderer?.dispose();
+    this.entities?.dispose();
   }
 }
