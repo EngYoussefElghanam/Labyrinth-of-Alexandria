@@ -7,6 +7,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 /** Web settings for the REST API. */
 @Configuration
 public class WebConfiguration implements WebMvcConfigurer {
+    /** Creates web settings for the application. */
+    public WebConfiguration() {}
 
     /*
      * CORS -> Cross-Origin(Connection between more than one origin) Resource Sharing(Sharing data like api).

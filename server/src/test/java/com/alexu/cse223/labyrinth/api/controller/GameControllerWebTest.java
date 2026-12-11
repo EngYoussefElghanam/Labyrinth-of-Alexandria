@@ -9,6 +9,8 @@ import com.alexu.cse223.labyrinth.adapter.dto.GameDtoAdapter;
 import com.alexu.cse223.labyrinth.adapter.hud.HudSnapshot;
 import com.alexu.cse223.labyrinth.domain.engine.TurnOutcome;
 import com.alexu.cse223.labyrinth.api.error.ApiExceptionHandler;
+import com.alexu.cse223.labyrinth.api.error.GameAlreadyFinishedException;
+import com.alexu.cse223.labyrinth.api.error.GameNotFoundException;
 import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.facade.GameFacade;
 import java.time.Duration;
@@ -87,5 +89,24 @@ class GameControllerWebTest {
                         .content("{\"direction\":\"diagonal\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
+    }
+
+    @Test
+    void missingGameReturnsStructuredNotFound() throws Exception {
+        when(facade.getGame(id)).thenThrow(new GameNotFoundException(id));
+        mvc.perform(get("/api/games/" + id))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("GAME_NOT_FOUND"))
+                .andExpect(jsonPath("$.message").value("Game not found: " + id));
+    }
+
+    @Test
+    void moveAfterGameEndsReturnsStructuredConflict() throws Exception {
+        when(facade.move(id, Direction.RIGHT)).thenThrow(new GameAlreadyFinishedException());
+        mvc.perform(post("/api/games/" + id + "/moves")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"direction\":\"RIGHT\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("GAME_FINISHED"));
     }
 }

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ApiExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">The Labyrinth of Alexandria — Empty Skeleton</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.api.error</a> &gt; <span class="el_source">ApiExceptionHandler.java</span></div><h1>ApiExceptionHandler.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.api.error;
+
+import com.alexu.cse223.labyrinth.api.dto.ApiErrorDto;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+/** Converts application errors into a consistent JSON response body. */
+@RestControllerAdvice
+<span class="fc" id="L13">public class ApiExceptionHandler {</span>
+    @ExceptionHandler({
+        IllegalArgumentException.class,
+        IllegalMoveException.class,
+        InvalidMazeException.class,
+        HttpMessageNotReadableException.class,
+        MethodArgumentTypeMismatchException.class
+    })
+    public ResponseEntity&lt;ApiErrorDto&gt; badRequest(Exception error) {
+<span class="fc" id="L22">        return response(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, error.getMessage());</span>
+    }
+
+    @ExceptionHandler(GameNotFoundException.class)
+    public ResponseEntity&lt;ApiErrorDto&gt; notFound(GameNotFoundException error) {
+<span class="fc" id="L27">        return response(HttpStatus.NOT_FOUND, &quot;GAME_NOT_FOUND&quot;, error.getMessage());</span>
+    }
+
+    @ExceptionHandler(MazeNotFoundException.class)
+    public ResponseEntity&lt;ApiErrorDto&gt; mazeNotFound(MazeNotFoundException error) {
+<span class="nc" id="L32">        return response(HttpStatus.NOT_FOUND, &quot;MAZE_NOT_FOUND&quot;, error.getMessage());</span>
+    }
+
+    @ExceptionHandler(GameAlreadyFinishedException.class)
+    public ResponseEntity&lt;ApiErrorDto&gt; conflict(GameAlreadyFinishedException error) {
+<span class="fc" id="L37">        return response(HttpStatus.CONFLICT, &quot;GAME_FINISHED&quot;, error.getMessage());</span>
+    }
+
+    private ResponseEntity&lt;ApiErrorDto&gt; response(HttpStatus status, String code, String message) {
+<span class="fc" id="L41">        return ResponseEntity.status(status)</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">                .body(new ApiErrorDto(code, message == null ? status.getReasonPhrase() : message));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

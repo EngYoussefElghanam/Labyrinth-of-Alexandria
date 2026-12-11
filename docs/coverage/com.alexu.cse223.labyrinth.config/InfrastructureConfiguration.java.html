@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InfrastructureConfiguration.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">The Labyrinth of Alexandria — Empty Skeleton</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.config</a> &gt; <span class="el_source">InfrastructureConfiguration.java</span></div><h1>InfrastructureConfiguration.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.config;
+
+import com.alexu.cse223.labyrinth.adapter.maze.JsonMazeSource;
+import com.alexu.cse223.labyrinth.adapter.maze.MazeSource;
+import com.alexu.cse223.labyrinth.domain.creation.EnemyFactory;
+import com.alexu.cse223.labyrinth.domain.creation.GameSessionBuilder;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyStrategyRegistry;
+import com.alexu.cse223.labyrinth.domain.strategy.GreedyChaseStrategy;
+import com.alexu.cse223.labyrinth.domain.strategy.RandomWalkStrategy;
+import com.alexu.cse223.labyrinth.domain.strategy.ShortestPathChaseStrategy;
+import com.alexu.cse223.labyrinth.repository.GameRepository;
+import com.alexu.cse223.labyrinth.repository.InMemoryGameRepository;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Scope;
+
+@Configuration
+<span class="nc" id="L18">public class InfrastructureConfiguration {</span>
+
+    @Bean
+    public MazeSource mazeSource() {
+<span class="nc" id="L22">        return new JsonMazeSource();</span>
+    }
+
+    @Bean
+    public EnemyFactory enemyFactory() {
+<span class="nc" id="L27">        return new EnemyFactory();</span>
+    }
+
+    @Bean
+    @Scope(&quot;prototype&quot;)
+    public GameSessionBuilder gameSessionBuilder(EnemyFactory factory) {
+<span class="nc" id="L33">        return new GameSessionBuilder(factory);</span>
+    }
+
+    @Bean
+    public GameRepository gameRepository() {
+<span class="nc" id="L38">        return new InMemoryGameRepository();</span>
+    }
+
+    @Bean
+    public EnemyStrategyRegistry enemyStrategyRegistry() {
+<span class="nc" id="L43">        EnemyStrategyRegistry registry = new EnemyStrategyRegistry();</span>
+<span class="nc" id="L44">        registry.register(&quot;EASY&quot;, new RandomWalkStrategy());</span>
+<span class="nc" id="L45">        registry.register(&quot;MEDIUM&quot;, new GreedyChaseStrategy());</span>
+<span class="nc" id="L46">        registry.register(&quot;HARD&quot;, new ShortestPathChaseStrategy());</span>
+<span class="nc" id="L47">        return registry;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

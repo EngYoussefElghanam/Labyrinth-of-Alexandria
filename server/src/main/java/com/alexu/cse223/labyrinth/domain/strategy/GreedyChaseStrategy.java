@@ -8,6 +8,7 @@ import lombok.Getter;
 /** Medium enemy strategy. Chases the hero within the sensing radius; otherwise, moves randomly. */
 public class GreedyChaseStrategy implements EnemyMovementStrategy {
 
+    /** Default distance at which a Medium enemy notices the hero. */
     public static final int DEFAULT_SENSING_RADIUS = 5;
 
     @Getter
@@ -15,18 +16,20 @@ public class GreedyChaseStrategy implements EnemyMovementStrategy {
 
     private final EnemyMovementStrategy fallback;
 
+    /** Uses the default sensing radius.
+     */
     public GreedyChaseStrategy() {
         this(DEFAULT_SENSING_RADIUS);
     }
 
-    /**
+    /** Creates a strategy with the given sensing radius.
      * @param sensingRadius maximum detection distance; must be non-negative
      */
     public GreedyChaseStrategy(int sensingRadius) {
         this(sensingRadius, new RandomWalkStrategy());
     }
 
-    /** Custom fallback constructor, mainly for testing. */
+    /** Creates a strategy with an explicit fallback for movement outside the sensing radius. */
     GreedyChaseStrategy(int sensingRadius, EnemyMovementStrategy fallback) {
         if (sensingRadius < 0) {
             throw new IllegalArgumentException("Sensing radius must be >= 0");

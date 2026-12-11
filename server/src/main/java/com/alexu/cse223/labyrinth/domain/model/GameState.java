@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.UUID;
 import lombok.Getter;
 
+/** Immutable snapshot returned to application and presentation layers. */
 @Getter
 public class GameState {
     private final UUID gameId;
@@ -19,6 +20,22 @@ public class GameState {
     private final List<Position> gems;
     private final Duration elapsed;
 
+    /**
+     * Creates a snapshot and copies both position lists so callers cannot mutate game state.
+     *
+     * @param gameId unique session identifier
+     * @param mazeId maze catalogue identifier
+     * @param status current game lifecycle status
+     * @param heroPosition hero coordinate
+     * @param lives remaining lives
+     * @param turnCount accepted turns completed
+     * @param gemsCollected total gems collected
+     * @param enemies current enemy coordinates
+     * @param gems current gem coordinates
+     * @param elapsed elapsed play duration
+     * @throws IllegalArgumentException if mazeId is blank or any count is negative
+     * @throws NullPointerException if a required object or collection is null
+     */
     public GameState(
             UUID gameId,
             String mazeId,

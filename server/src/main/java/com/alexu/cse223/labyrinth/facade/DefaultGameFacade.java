@@ -34,6 +34,12 @@ public class DefaultGameFacade implements GameFacade {
     private final EnemyStrategyRegistry strategies;
     private final ConcurrentHashMap<UUID, Runtime> runtimes = new ConcurrentHashMap<>();
 
+    /** Connects the facade to maze loading, session building, storage, and strategies.
+     * @param repository stores active game sessions
+     * @param mazeSource loads maze definitions
+     * @param builders creates configured sessions
+     * @param strategies selects enemy movement by difficulty
+     */
     public DefaultGameFacade(
             GameRepository repository,
             MazeSource mazeSource,
@@ -45,6 +51,13 @@ public class DefaultGameFacade implements GameFacade {
         this.strategies = strategies;
     }
 
+    /** Starts a new game and returns its initial state.
+     * @param command maze, difficulty, player name, and optional seed
+     * @return initial game state
+     * @throws IllegalArgumentException if the command or its required values are invalid
+     * @throws InvalidMazeException if the maze data is invalid
+     * @throws MazeNotFoundException if the maze file is missing
+     */
     @Override
     public GameState startGame(StartGameCommand command) {
         if (command == null) throw new IllegalArgumentException("Request is required");
@@ -54,6 +67,15 @@ public class DefaultGameFacade implements GameFacade {
         return session.snapshot();
     }
 
+    /** Applies one move and returns the resulting turn.
+     * @param id id of the active game
+     * @param direction direction to move
+     * @return accepted turn outcome
+     * @throws GameNotFoundException if the game id is unknown
+     * @throws GameAlreadyFinishedException if the game has ended
+     * @throws IllegalMoveException if the move is rejected by the engine
+     * @throws IllegalArgumentException if the direction is null
+     */
     @Override
     public TurnOutcome move(UUID id, Direction direction) {
         GameSession session = find(id);
@@ -67,17 +89,32 @@ public class DefaultGameFacade implements GameFacade {
         return result;
     }
 
+    /** Returns a copy of the current game state.
+     * @param id id of the game
+     * @return current game state
+     * @throws GameNotFoundException if the game id is unknown
+     */
     @Override
     public GameState getGame(UUID id) {
         return find(id).snapshot();
     }
 
+    /** Returns the current HUD values for a game.
+     * @param id id of the game
+     * @return HUD snapshot
+     * @throws GameNotFoundException if the game id is unknown
+     */
     @Override
     public HudSnapshot getHud(UUID id) {
         find(id);
         return runtime(id).hud.snapshot();
     }
 
+    /** Replaces a game with a fresh session using its original settings.
+     * @param id id of the game to restart
+     * @return initial state of the replacement game
+     * @throws GameNotFoundException if the game id is unknown
+     */
     @Override
     public GameState restart(UUID id) {
         GameSession old = find(id);
@@ -88,6 +125,10 @@ public class DefaultGameFacade implements GameFacade {
         return fresh.snapshot();
     }
 
+    /** Removes a game and its runtime data.
+     * @param id id of the game to delete
+     * @throws GameNotFoundException if the game id is unknown
+     */
     @Override
     public void delete(UUID id) {
         find(id);
@@ -95,6 +136,9 @@ public class DefaultGameFacade implements GameFacade {
         runtimes.remove(id);
     }
 
+    /** Lists the mazes available to start.
+     * @return maze ids and dimensions
+     */
     @Override
     public List<MazeSummaryDto> listMazes() {
         return mazeSource.listAvailable();
@@ -161,8 +205,14 @@ public class DefaultGameFacade implements GameFacade {
 
     private record Runtime(GameEngine engine, HudProjector hud) {} //youssef
 
+    /** Loads a maze by its catalogue id.
+     * @param mazeId maze id to load
+     * @return validated maze definition
+     * @throws MazeNotFoundException if the maze file is missing
+     * @throws InvalidMazeException if the maze id or data is invalid
+     */
     @Override
-public Maze getMaze(String mazeId) {
+    public Maze getMaze(String mazeId) {
     if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException("mazeId is required");
     try {
         return mazeSource.load(mazeId);
@@ -171,5 +221,5 @@ public Maze getMaze(String mazeId) {
             throw new MazeNotFoundException(mazeId);
         throw new InvalidMazeException(e.getMessage());
     }
-}
+    }
 }

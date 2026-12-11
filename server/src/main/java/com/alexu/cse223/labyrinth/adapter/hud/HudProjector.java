@@ -14,14 +14,18 @@ public class HudProjector implements GameEventObserver {
     private final Maze maze;
     private final String levelId;
 
-    /** Legacy constructor for observers that only need counters. */
+    /** Creates a HUD with only an initial life count.
+     * @param startingLives lives before the first event
+     */
     public HudProjector(int startingLives) {
         remainingLives = startingLives;
         maze = null;
         levelId = null;
     }
 
-    /** Initializes HUD from the authoritative session before the first move. */
+    /** Initializes HUD from the authoritative session before the first move.
+     * @param session session used to read the starting HUD values
+     */
     public HudProjector(GameSession session) {
         maze = session.getMaze();
         levelId = session.getLevelId();
@@ -29,6 +33,9 @@ public class HudProjector implements GameEventObserver {
     }
 
     /** Applies each event; the final snapshot also corrects the position after respawn. */
+    /** Updates the HUD values affected by an event.
+     * @param event event published by the game engine
+     */
     @Override
     public synchronized void onGameEvent(GameEvent event) {
         if (event instanceof LifeLost e) {
@@ -57,37 +64,52 @@ public class HudProjector implements GameEventObserver {
         status = state.getStatus();
     }
 
-    /** Current lives. */
+    /** Returns the hero's remaining lives.
+     * @return lives after the latest event
+     */
     public synchronized int getRemainingLives() {
         return remainingLives;
     }
 
-    /** Total collected gems. */
+    /** Returns the number of gems collected so far.
+     * @return collected gem count
+     */
     public synchronized int getTotalGemsCollected() {
         return totalGemsCollected;
     }
 
-    /** Number of accepted turns. */
+    /** Returns the number of accepted turns.
+     * @return completed turn count
+     */
     public synchronized int getCompletedTurns() {
         return completedTurns;
     }
 
-    /** Current coordinates. */
+    /** Returns the hero's latest position, or null before a position is known.
+     * @return hero position
+     */
     public synchronized Position getPosition() {
         return position;
     }
 
-    /** Game status. */
+    /** Returns the latest game status.
+     * @return current status
+     */
     public synchronized GameStatus getStatus() {
         return status;
     }
 
-    /** Difficulty identifier. */
+    /** Returns the difficulty used for this game.
+     * @return difficulty id, or null when constructed without a session
+     */
     public String getLevelId() {
         return levelId;
     }
 
-    /** Compass bearing to nearest exit by Manhattan distance, ties row then column; not a route. */
+    /** Points toward the nearest exit by Manhattan distance; this is not a route around walls.
+     * Ties use row order, then column order.
+     * @return compass bearing, {@code HERE} at an exit, or {@code UNKNOWN} without a maze or position
+     */
     public synchronized String getCompass() {
         if (maze == null || position == null) return "UNKNOWN";
         Position exit = maze.getExits().stream()
@@ -101,7 +123,9 @@ public class HudProjector implements GameEventObserver {
         return (dy < 0 ? "N" : dy > 0 ? "S" : "") + (dx < 0 ? "W" : dx > 0 ? "E" : "");
     }
 
-    /** Atomic HUD read for the facade. */
+    /** Returns all current HUD values in one snapshot.
+     * @return current HUD snapshot
+     */
     public synchronized HudSnapshot snapshot() {
         return new HudSnapshot(
                 remainingLives, totalGemsCollected, completedTurns, position, status, levelId, getCompass());

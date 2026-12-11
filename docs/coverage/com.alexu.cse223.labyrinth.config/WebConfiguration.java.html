@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WebConfiguration.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">The Labyrinth of Alexandria — Empty Skeleton</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.config</a> &gt; <span class="el_source">WebConfiguration.java</span></div><h1>WebConfiguration.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.config;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+/** Web settings for the REST API. */
+@Configuration
+<span class="fc" id="L9">public class WebConfiguration implements WebMvcConfigurer {</span>
+
+    /*
+     * CORS -&gt; Cross-Origin(Connection between more than one origin) Resource Sharing(Sharing data like api).
+     * Origin contain Protocol + Host + Port (http://localhost:4200)
+     * */
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+<span class="fc" id="L17">        registry.addMapping(&quot;/api/**&quot;)</span>
+<span class="fc" id="L18">                .allowedOrigins(&quot;http://localhost:4200&quot;, &quot;http://127.0.0.1:4200&quot;)</span>
+<span class="fc" id="L19">                .allowedMethods(&quot;GET&quot;, &quot;POST&quot;, &quot;DELETE&quot;);</span>
+<span class="fc" id="L20">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

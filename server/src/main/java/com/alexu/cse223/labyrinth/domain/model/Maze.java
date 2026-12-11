@@ -10,27 +10,48 @@ import java.util.Map;
 import java.util.Set;
 import lombok.Getter;
 
+/** Validated rectangular maze with immutable cell, exit, and portal data. */
 public class Maze {
+    /** Identifier used by the maze catalogue and API. */
     @Getter
     private final String id;
 
+    /** Number of columns. */
     @Getter
     private final int width;
 
+    /** Number of rows. */
     @Getter
     private final int height;
 
+    /** Grid cells indexed as {@code cells[y][x]}. */
     private final Cell[][] cells;
 
+    /** Unique entrance position. */
     @Getter
     private final Position entrance;
 
+    /** Positions of all exit cells. */
     @Getter
     private final List<Position> exits;
 
+    /** Bidirectional mapping between paired loophole positions. */
     @Getter
     private final Map<Position, Position> portals;
 
+    /**
+     * Creates a maze and validates its dimensions, cells, exits, portals, and reachability.
+     *
+     * @param id nonblank identifier
+     * @param width number of columns, from 8 through 40
+     * @param height number of rows, from 8 through 40
+     * @param cells rectangular row-major cell grid
+     * @param entrance position of the unique entrance cell
+     * @param exits positions of all exit cells
+     * @param portals bidirectional pairs of loophole positions; may be null when there are none
+     * @throws IllegalArgumentException if basic arguments or dimensions are invalid
+     * @throws IllegalStateException if grid contents, exits, portals, or reachability violate maze rules
+     */
     public Maze(
             String id,
             int width,
@@ -63,10 +84,23 @@ public class Maze {
         validate();
     }
 
+    /**
+     * Returns a row-major copy of the grid array.
+     *
+     * @return defensive copy of the two-dimensional cell array
+     */
     public Cell[][] getCells() {
         return copyCells(this.cells, this.width, this.height);
     }
 
+    /**
+     * Looks up a cell by its maze coordinate.
+     *
+     * @param position coordinate to inspect
+     * @return cell at that coordinate
+     * @throws IllegalArgumentException if position is null
+     * @throws IndexOutOfBoundsException if position is outside the maze
+     */
     public Cell cellAt(Position position) {
         if (position == null) {
             throw new IllegalArgumentException("Position must not be null");
@@ -78,6 +112,11 @@ public class Maze {
         return cells[position.getY()][position.getX()];
     }
 
+    /**
+     * Checks all maze invariants, including at least one reachable exit and paired portals.
+     *
+     * @throws IllegalStateException if any maze invariant is violated
+     */
     public void validate() {
         if (!isWithinBounds(entrance)) throw new IllegalStateException("Entrance is out of maze bounds");
         int entranceCount = 0;
@@ -160,6 +199,12 @@ public class Maze {
         return false;
     }
 
+    /**
+     * Finds the paired destination of a loophole position.
+     *
+     * @param p loophole coordinate to look up
+     * @return paired coordinate, or null when p is null or has no mapping
+     */
     public Position pairedPortal(Position p) {
         if (p == null) {
             return null;

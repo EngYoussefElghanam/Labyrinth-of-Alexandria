@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GemSpawner.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">The Labyrinth of Alexandria — Empty Skeleton</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.engine</a> &gt; <span class="el_source">GemSpawner.java</span></div><h1>GemSpawner.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.engine;
+
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.random.RandomSource;
+import java.util.List;
+
+/** Separates spawn probability, capacity and random placement from the turn engine. */
+public class GemSpawner {
+    private final RandomSource randomSource;
+
+    /** Uses the same random source as the engine. */
+<span class="fc" id="L12">    public GemSpawner(RandomSource sourceForGame) {</span>
+<span class="fc" id="L13">        this.randomSource = sourceForGame;</span>
+<span class="fc" id="L14">    }</span>
+
+    /** Draws a uniform random value and compares it with p. */
+    public boolean passesSpawnChance(double spawnProbability) {
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        return spawnProbability &gt; randomSource.getRandom();</span>
+    }
+
+    /** Checks the maximum simultaneous gem count. */
+    public boolean hasRoomForGem(int gemsOnBoard, int gemLimit) {
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        return (gemsOnBoard &lt; gemLimit);</span>
+    }
+
+    /** Short-circuits capacity and availability before drawing randomness. */
+    public boolean shouldAttemptSpawn(
+            int gemsOnBoard, int gemLimit, double spawnProbability, List&lt;Position&gt; eligiblePositions) {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        return hasRoomForGem(gemsOnBoard, gemLimit)</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">                &amp;&amp; !eligiblePositions.isEmpty()</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">                &amp;&amp; passesSpawnChance(spawnProbability);</span>
+    }
+
+    /** Uniformly selects a position from a nonempty candidate list. */
+    public Position chooseSpawnPosition(List&lt;Position&gt; eligiblePositions) {
+<span class="fc" id="L36">        int chosenIndex = randomSource.chooseIndex(eligiblePositions.size());</span>
+<span class="fc" id="L37">        return eligiblePositions.get(chosenIndex);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

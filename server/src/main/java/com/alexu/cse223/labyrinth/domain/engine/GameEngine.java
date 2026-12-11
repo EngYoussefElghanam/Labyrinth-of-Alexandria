@@ -23,7 +23,15 @@ public final class GameEngine {
     private final double probability;
     private final int gemLimit;
 
-    /** Creates an engine with a persistent RNG initialized from the session seed. */
+    /** Creates an engine with a persistent RNG initialized from the session seed.
+     * @param session game whose turns this engine runs
+     * @param strategy enemy movement strategy
+     * @param publisher sends events after accepted turns
+     * @param probability chance of spawning a gem on an eligible turn, from 0 to 1
+     * @param gemLimit maximum number of gems on the maze
+     * @throws NullPointerException if a required collaborator is null
+     * @throws IllegalArgumentException if the probability or limit is invalid
+     */
     public GameEngine(
             GameSession session,
             EnemyMovementStrategy strategy,
@@ -33,7 +41,16 @@ public final class GameEngine {
         this(session, strategy, new SeededRandomSource(session.getSeed()), publisher, probability, gemLimit);
     }
 
-    /** Injection constructor, useful for deterministic tests and custom random sources. */
+    /** Creates an engine with explicitly supplied random, event, and movement collaborators.
+     * @param session game whose turns this engine runs
+     * @param strategy enemy movement strategy
+     * @param random random source used by enemies and gem placement
+     * @param publisher sends events after accepted turns
+     * @param probability chance of spawning a gem on an eligible turn, from 0 to 1
+     * @param gemLimit maximum number of gems on the maze
+     * @throws NullPointerException if a required collaborator is null
+     * @throws IllegalArgumentException if the probability or limit is invalid
+     */
     public GameEngine(
             GameSession session,
             EnemyMovementStrategy strategy,
@@ -52,7 +69,12 @@ public final class GameEngine {
         this.spawner = new GemSpawner(random);
     }
 
-    /** Executes one legal move, then publishes the completed turn's events in order. */
+    /** Executes one move and publishes events if it is accepted.
+     * A rejected move does not advance the turn or publish events.
+     * @param direction cardinal direction to try
+     * @return rejection reason, resulting state, and ordered events
+     * @throws NullPointerException if the direction is null
+     */
     public synchronized TurnOutcome playTurn(Direction direction) {
         Objects.requireNonNull(direction, "direction");
         if (session.getStatus() != GameStatus.IN_PROGRESS) return reject(TurnOutcome.Rejection.GAME_FINISHED);

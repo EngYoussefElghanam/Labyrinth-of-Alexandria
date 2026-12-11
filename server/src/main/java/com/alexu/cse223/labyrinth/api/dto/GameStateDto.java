@@ -6,6 +6,20 @@ import java.util.List;
 import java.util.UUID;
 
 /** Public immutable view of current game state. */
+/**
+ * Public JSON representation of a complete game snapshot.
+ *
+ * @param id game identifier
+ * @param mazeId maze identifier
+ * @param status lifecycle state
+ * @param heroPosition hero coordinate
+ * @param lives lives remaining
+ * @param turnCount accepted turns
+ * @param gemsCollected collected gem total
+ * @param enemies enemy coordinates
+ * @param gems current gem coordinates
+ * @param elapsed elapsed play time
+ */
 public record GameStateDto(
         UUID id,
         String mazeId,

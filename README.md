@@ -1,130 +1,59 @@
-# Labyrinth of Alexandria
+# The Labyrinth of Alexandria
 
-A maze game project with a Java/Spring Boot backend and an Angular frontend. The backend owns the game rules and exposes them through a JSON REST API. The Angular app is intended to provide the player interface.
+A turn-based maze game for CSE 223. The Java 25 / Spring Boot server owns the game rules and JSON REST API. The Angular client provides the browser interface.
 
-This README is also a project map for people and AI assistants. When explaining or changing the code, trace a feature through the relevant layers instead of assuming that similarly named files are fully implemented.
+## Build and run
 
-## Project structure
+Requirements: JDK 25, Maven, and Node.js 22.22.3, 24.15.0, or 26+ with npm.
 
-```text
-Labyrinth-of-Alexandria/
-├── client/                         # Angular web application
-│   ├── src/app/
-│   │   ├── features/game/           # Game page, board, and HUD components
-│   │   ├── models/                  # TypeScript API/game data types
-│   │   └── services/                # API, controller, event, and HUD services
-│   ├── package.json                 # Client scripts and dependencies
-│   └── proxy.conf.json              # Development API proxy configuration
-├── server/                         # Java 25 + Spring Boot application
-│   ├── src/main/java/.../           # Application source (layer map below)
-│   ├── src/main/resources/
-│   │   ├── application.yml          # Server configuration
-│   │   └── mazes/                   # JSON maze catalog and maze definitions
-│   ├── src/test/java/.../           # Backend unit and web tests
-│   └── pom.xml                      # Maven dependencies, build, JaCoCo
-└── docs/                            # API contract, plans, assignment docs, UML
-```
-
-### Backend layers
-
-Java package root: `server/src/main/java/com/alexu/cse223/labyrinth/`.
-
-| Package | Responsibility |
-| --- | --- |
-| `api/controller/` | HTTP endpoints; controllers delegate game operations to the facade. |
-| `api/dto/` | Request and response objects used by the REST API. |
-| `api/error/` | Domain/API exceptions and conversion to structured HTTP error responses. |
-| `adapter/dto/` | Converts backend game state and outcomes into API DTOs. |
-| `adapter/hud/` | Projects game events/state into HUD data. |
-| `adapter/maze/` | Loads maze definitions and exposes maze summaries. |
-| `config/` | Spring wiring and web configuration. |
-| `domain/model/` | Core game concepts: maze, cells, positions, hero, enemies, gems, sessions, and state. |
-| `domain/engine/` | Turn processing, outcomes, and gem spawning. |
-| `domain/events/` | Game event types, publisher, and observer interfaces/implementation. |
-| `domain/random/` | Random source abstraction and seeded random implementation. |
-| `domain/strategy/` | Enemy movement strategies and strategy selection. |
-| `domain/creation/` | Helpers for creating game sessions and enemies. |
-| `facade/` | Application-facing game operations; coordinates loading, engine, repository, and HUD. |
-| `repository/` | Game storage abstractions and in-memory implementations. |
-
-Typical backend request path:
-
-```text
-HTTP controller → facade → maze source / session builder / repository
-                         → game engine → domain model and events
-                         → HUD projector → DTO adapter → JSON response
-```
-
-### Frontend folders
-
-| Path | Responsibility |
-| --- | --- |
-| `client/src/app/features/game/game-page.component.*` | Page-level game flow and composition. |
-| `client/src/app/features/game/game-board/` | Maze board view and player input. |
-| `client/src/app/features/game/hud/` | HUD view. |
-| `client/src/app/services/game-api-service.ts` | HTTP communication with the backend. |
-| `client/src/app/services/game-controller-service.ts` | Coordinates user actions and app state. |
-| `client/src/app/services/game-events-service.ts` | Handles game events returned by the API. |
-| `client/src/app/services/hud-store-service.ts` | Stores HUD-facing state. |
-| `client/src/app/models/game.models.ts` | Client-side TypeScript data types. |
-
-## Current implementation status
-
-- **Backend:** contains domain models, turn engine, event types, enemy strategies, maze loading, facade, REST controllers, and tests. See [docs/api.md](docs/api.md) for the documented HTTP contract.
-- **Maze data:** JSON catalog and maze definitions are under `server/src/main/resources/mazes/`.
-- **Frontend:** Angular components and services exist, but check their source before assuming the game UI is connected end to end; some files may still have TODO placeholders.
-- **Project documentation:** `docs/assignment-checklist.md` and `docs/team-plan.md` include planning language that may describe intended work rather than the current state. Treat source code and tests as the authority for implementation status.
-
-## Run locally
-
-Requirements: JDK 25, Maven, and a Node.js version allowed by `client/package.json`.
-
-Start the backend from the repository root:
+From the project root, run the whole application:
 
 ```bash
-mvn -f server/pom.xml spring-boot:run
+make run
 ```
 
-Start the frontend in another terminal:
+The client is at `http://127.0.0.1:4200`; its development proxy sends API requests to the server. To build and verify the server, including the required 80% line-coverage check:
 
 ```bash
-npm --prefix client install
-npm --prefix client start
+mvn -f server/pom.xml clean -Pcoverage-enforce verify
 ```
 
-The Angular development server runs on `http://127.0.0.1:4200`. Check `client/proxy.conf.json` and `server/src/main/resources/application.yml` for local API routing/configuration.
-
-## Build and tests
+To build the client separately:
 
 ```bash
-mvn -f server/pom.xml verify
-npm --prefix client run build
-npm --prefix client test
+npm --prefix client ci && npm --prefix client run build
 ```
 
-The Maven build includes JaCoCo reporting. The `coverage-enforce` profile applies the configured 80% line-coverage rule:
+## Project documentation
 
-```bash
-mvn -f server/pom.xml verify -Pcoverage-enforce
-```
+- [Documentation index](docs/README.md)
+- [Server guide](server/README.md)
+- [Client guide](client/README.md)
+- [UML guide](docs/uml/README.md)
+- [Presentation video guide](docs/video/README.md)
+- [REST API reference](docs/api.md)
+- [Use-case diagram](docs/uml/use-cases.puml)
+- [Start-game sequence](docs/uml/start-game-sequence.puml)
+- [Move and HUD sequence](docs/uml/move-sequence.puml)
+- [Generated Javadoc](docs/javadoc/index.html)
+- [JaCoCo coverage report](docs/coverage/index.html)
+- [Final report](docs/report.pdf) (add the completed report before submission)
 
-## API and game behavior
+## Assumptions and game rules
 
-The API base path is `/api`. It provides maze listing and game create/read/move/HUD/restart/delete operations. See [docs/api.md](docs/api.md) for routes, payloads, errors, coordinates, and event names.
+- Maze coordinates are zero-based: `x` is the column and `y` is the row. The top-left cell is `(0, 0)`.
+- A game starts with three lives. Wells and enemy contact each cost one life and return the hero to the entrance. A gem grants one life up to a maximum of five.
+- The player wins by reaching any exit and loses when lives reach zero. Finished games reject further moves.
+- Loopholes are paired portals. Entering one teleports the hero to its partner without immediately triggering the destination portal again.
+- Gems spawn on free floor cells with probability 0.15 per accepted turn, with at most three on the board.
+- The HUD compass points toward the nearest exit by Manhattan distance; it is a bearing, not a route around walls.
+- Easy enemies walk randomly, Medium enemies chase within their sensing radius, and Hard enemies use a shortest traversable path.
+- Games are stored in memory. Restarting the server clears active games.
 
-The backend is authoritative for movement and game rules. Coordinates use `x` as column and `y` as row, with `(0, 0)` in the top-left. Directions are `UP`, `DOWN`, `LEFT`, and `RIGHT`.
+## Presentation video
 
-### Enemy collisions (mutual defeat)
+Add the submitted MP4 at [`docs/video/presentation.mp4`](docs/video/presentation.mp4), or change this link to the chosen filename. The video must be no longer than 10 minutes and should show the submitted commit hash.
 
-When the hero and an enemy collide, the hero loses exactly one life and returns to the entrance. Only the contacted enemy is removed; surviving enemies keep their identity and normal movement strategy. If the game is still running, a replacement appears **after** the enemy movement phase in a free FLOOR cell selected by the session RNG, preferring cells far from the entrance by enemy-traversable BFS distance. The replacement cannot move until the next turn. If no eligible cell exists, no replacement is created for that collision; if the last life is lost, the game ends without a replacement. A well does not defeat an enemy. This rule applies equally to all difficulty levels. `EnemyDefeated` identifies the defeated pre-turn enemy slot, clash cell and optional replacement cell, so the client can animate the mutual defeat while preserving other enemy models. The remaining enemies are not reset or relocated; safe replacement placement is a heuristic, not a guarantee of a safe entrance or a winnable game.
+## Submission contents
 
-## Useful files
-
-- [docs/api.md](docs/api.md) — REST request/response contract.
-- [server/src/main/resources/mazes/index.json](server/src/main/resources/mazes/index.json) — available maze catalog.
-- [docs/uml/README.md](docs/uml/README.md) — UML diagram notes and rendering guidance.
-- [docs/report-template.md](docs/report-template.md) — report template.
-
-## Context for AI assistants
-
-When asked to explain this repository, start with this README, then inspect the relevant source files and tests. Distinguish implemented behavior from plans, TODOs, and documentation that may be out of date. For a feature question, follow its path across client, API, facade, domain, and tests as applicable. Do not infer game behavior from a filename alone.
+Submit this project as `CSE223_Project_Team<NN>.zip` or share the repository with the TA. Include the generated Javadoc and JaCoCo HTML under `docs/javadoc/` and `docs/coverage/`, the completed `docs/report.pdf`, the UML sources under `docs/uml/`, and the presentation video under `docs/video/`.

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Maze.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">The Labyrinth of Alexandria — Empty Skeleton</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">Maze.java</span></div><h1>Maze.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
+
+import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import lombok.Getter;
+
+public class Maze {
+    @Getter
+    private final String id;
+
+    @Getter
+    private final int width;
+
+    @Getter
+    private final int height;
+
+    private final Cell[][] cells;
+
+    @Getter
+    private final Position entrance;
+
+    @Getter
+    private final List&lt;Position&gt; exits;
+
+    @Getter
+    private final Map&lt;Position, Position&gt; portals;
+
+    public Maze(
+            String id,
+            int width,
+            int height,
+            Cell[][] cells,
+            Position entrance,
+            List&lt;Position&gt; exits,
+<span class="fc" id="L41">            Map&lt;Position, Position&gt; portals) {</span>
+<span class="pc bpc" id="L42" title="2 of 4 branches missed.">        if (id == null || id.isBlank()) throw new IllegalArgumentException(&quot;Maze id must not be null or blank&quot;);</span>
+
+<span class="pc bpc" id="L44" title="4 of 8 branches missed.">        if (width &lt; 8 || width &gt; 40 || height &lt; 8 || height &gt; 40)</span>
+<span class="nc" id="L45">            throw new IllegalArgumentException(&quot;Maze width and height are not valid&quot;);</span>
+
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        if (cells == null) throw new IllegalArgumentException(&quot;Maze cells must not be null&quot;);</span>
+
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">        if (entrance == null) throw new IllegalArgumentException(&quot;Maze entrance must not be null&quot;);</span>
+
+<span class="pc bpc" id="L51" title="2 of 4 branches missed.">        if (exits == null || exits.isEmpty())</span>
+<span class="nc" id="L52">            throw new IllegalArgumentException(&quot;Maze exits must not be null or empty&quot;);</span>
+
+<span class="fc" id="L54">        this.id = id;</span>
+<span class="fc" id="L55">        this.width = width;</span>
+<span class="fc" id="L56">        this.height = height;</span>
+        // final does not protect data of cells , it just protect the reference of cells
+<span class="fc" id="L58">        this.cells = copyCells(cells, width, height);</span>
+<span class="fc" id="L59">        this.entrance = entrance;</span>
+<span class="fc" id="L60">        this.exits = Collections.unmodifiableList(new ArrayList&lt;&gt;(exits));</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        this.portals = portals == null ? Collections.emptyMap() : Collections.unmodifiableMap(new HashMap&lt;&gt;(portals));</span>
+
+<span class="fc" id="L63">        validate();</span>
+<span class="fc" id="L64">    }</span>
+
+    public Cell[][] getCells() {
+<span class="fc" id="L67">        return copyCells(this.cells, this.width, this.height);</span>
+    }
+
+    public Cell cellAt(Position position) {
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        if (position == null) {</span>
+<span class="nc" id="L72">            throw new IllegalArgumentException(&quot;Position must not be null&quot;);</span>
+        }
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        if (!isWithinBounds(position)) {</span>
+<span class="nc" id="L75">            throw new IndexOutOfBoundsException(</span>
+<span class="nc" id="L76">                    &quot;Position (&quot; + position.getX() + &quot;, &quot; + position.getY() + &quot;) is out of maze bounds&quot;);</span>
+        }
+<span class="fc" id="L78">        return cells[position.getY()][position.getX()];</span>
+    }
+
+    public void validate() {
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">        if (!isWithinBounds(entrance)) throw new IllegalStateException(&quot;Entrance is out of maze bounds&quot;);</span>
+<span class="fc" id="L83">        int entranceCount = 0;</span>
+<span class="fc" id="L84">        Set&lt;Position&gt; gridExits = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L85">        Set&lt;Position&gt; loopholes = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        for (int y = 0; y &lt; height; y++) {</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            for (int x = 0; x &lt; width; x++) {</span>
+<span class="fc" id="L88">                Cell cell = cells[y][x];</span>
+<span class="fc" id="L89">                Position expected = new Position(y, x);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">                if (!expected.equals(cell.getPosition()))</span>
+<span class="nc" id="L91">                    throw new IllegalStateException(&quot;Cell position does not match grid at (&quot; + y + &quot;, &quot; + x + &quot;)&quot;);</span>
+<span class="fc bfc" id="L92" title="All 4 branches covered.">                switch (cell.getCellType()) {</span>
+<span class="fc" id="L93">                    case ENTRANCE -&gt; entranceCount++;</span>
+<span class="fc" id="L94">                    case EXIT -&gt; gridExits.add(expected);</span>
+<span class="fc" id="L95">                    case LOOPHOLE -&gt; loopholes.add(expected);</span>
+                    default -&gt; { }
+                }
+            }
+        }
+<span class="pc bpc" id="L100" title="1 of 4 branches missed.">        if (entranceCount != 1 || cellAt(entrance).getCellType() != CellType.ENTRANCE)</span>
+<span class="fc" id="L101">            throw new IllegalStateException(&quot;Maze must contain exactly one entrance matching the entrance position&quot;);</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">        if (gridExits.isEmpty()) throw new IllegalStateException(&quot;Maze must contain at least one exit&quot;);</span>
+<span class="pc bpc" id="L103" title="2 of 4 branches missed.">        if (gridExits.size() != exits.size() || !gridExits.equals(new HashSet&lt;&gt;(exits)))</span>
+<span class="nc" id="L104">            throw new IllegalStateException(&quot;Exit positions must match the exit cells in the grid&quot;);</span>
+
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        for (Position exitPos : exits) {</span>
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">            if (exitPos == null) throw new IllegalStateException(&quot;Exit position must not be null&quot;);</span>
+
+<span class="pc bpc" id="L109" title="1 of 2 branches missed.">            if (!isWithinBounds(exitPos)) throw new IllegalStateException(&quot;Exit is out of maze bounds&quot;);</span>
+
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">            if (cellAt(exitPos).getCellType() != CellType.EXIT) throw new IllegalStateException(&quot;Exit position must be an exit cell&quot;);</span>
+<span class="fc" id="L112">        }</span>
+
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (!loopholes.equals(portals.keySet()))</span>
+<span class="fc" id="L115">            throw new IllegalStateException(&quot;Every loophole must have exactly one portal mapping&quot;);</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (Map.Entry&lt;Position, Position&gt; entry : portals.entrySet()) {</span>
+<span class="fc" id="L117">            Position from = entry.getKey();</span>
+<span class="fc" id="L118">            Position to = entry.getValue();</span>
+<span class="pc bpc" id="L119" title="2 of 4 branches missed.">            if (from == null || to == null) throw new IllegalStateException(&quot;Portal positions must not be null&quot;);</span>
+
+<span class="pc bpc" id="L121" title="2 of 4 branches missed.">            if (!isWithinBounds(from) || !isWithinBounds(to))</span>
+<span class="nc" id="L122">                throw new IllegalStateException(&quot;Portal position is out of maze bounds&quot;);</span>
+
+<span class="pc bpc" id="L124" title="2 of 4 branches missed.">            if (from.equals(to) || cellAt(from).getCellType() != CellType.LOOPHOLE</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">                    || cellAt(to).getCellType() != CellType.LOOPHOLE)</span>
+<span class="nc" id="L126">                throw new IllegalStateException(&quot;Portal endpoints must be distinct loophole cells&quot;);</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">            if (!from.equals(portals.get(to)))</span>
+<span class="nc" id="L128">                throw new IllegalStateException(&quot;Loopholes must be paired bidirectionally&quot;);</span>
+<span class="fc" id="L129">        }</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        if (!isReachableExitPresent()) throw new IllegalStateException(&quot;At least one exit must be reachable from the entrance&quot;);</span>
+<span class="fc" id="L131">    }</span>
+
+    private boolean isReachableExitPresent() {
+<span class="fc" id="L134">        Set&lt;Position&gt; visited = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L135">        ArrayDeque&lt;Position&gt; pending = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L136">        pending.add(entrance);</span>
+<span class="fc" id="L137">        visited.add(entrance);</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        while (!pending.isEmpty()) {</span>
+<span class="fc" id="L139">            Position current = pending.removeFirst();</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">            if (cellAt(current).getCellType() == CellType.EXIT) return true;</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            for (Direction direction : Direction.values()) {</span>
+<span class="fc bfc" id="L142" title="All 3 branches covered.">                int nextY = current.getY() + switch (direction) {</span>
+<span class="fc" id="L143">                    case UP -&gt; -1;</span>
+<span class="fc" id="L144">                    case DOWN -&gt; 1;</span>
+<span class="fc" id="L145">                    case LEFT, RIGHT -&gt; 0;</span>
+                };
+<span class="fc bfc" id="L147" title="All 3 branches covered.">                int nextX = current.getX() + switch (direction) {</span>
+<span class="fc" id="L148">                    case LEFT -&gt; -1;</span>
+<span class="fc" id="L149">                    case RIGHT -&gt; 1;</span>
+<span class="fc" id="L150">                    case UP, DOWN -&gt; 0;</span>
+                };
+<span class="fc bfc" id="L152" title="All 8 branches covered.">                if (nextY &gt;= 0 &amp;&amp; nextY &lt; height &amp;&amp; nextX &gt;= 0 &amp;&amp; nextX &lt; width) {</span>
+<span class="fc" id="L153">                    Position next = new Position(nextY, nextX);</span>
+<span class="fc bfc" id="L154" title="All 4 branches covered.">                    if (cellAt(next).isWalkable() &amp;&amp; visited.add(next)) pending.addLast(next);</span>
+                }
+            }
+<span class="fc" id="L157">            Position portal = portals.get(current);</span>
+<span class="fc bfc" id="L158" title="All 4 branches covered.">            if (portal != null &amp;&amp; visited.add(portal)) pending.addLast(portal);</span>
+<span class="fc" id="L159">        }</span>
+<span class="fc" id="L160">        return false;</span>
+    }
+
+    public Position pairedPortal(Position p) {
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">        if (p == null) {</span>
+<span class="nc" id="L165">            return null;</span>
+        }
+<span class="fc" id="L167">        return portals.get(p);</span>
+    }
+
+    private boolean isWithinBounds(Position p) {
+<span class="pc bpc" id="L171" title="4 of 8 branches missed.">        return p.getX() &gt;= 0 &amp;&amp; p.getX() &lt; width &amp;&amp; p.getY() &gt;= 0 &amp;&amp; p.getY() &lt; height;</span>
+    }
+
+    private static Cell[][] copyCells(Cell[][] source, int width, int height) {
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">        if (source.length != height) throw new IllegalArgumentException(&quot;Cells height does not match maze height&quot;);</span>
+
+<span class="fc" id="L177">        Cell[][] copy = new Cell[height][width];</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        for (int y = 0; y &lt; height; y++) {</span>
+<span class="pc bpc" id="L179" title="2 of 4 branches missed.">            if (source[y] == null || source[y].length != width)</span>
+<span class="nc" id="L180">                throw new IllegalArgumentException(&quot;Cells width does not match maze width at row &quot; + y);</span>
+
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            for (int x = 0; x &lt; width; x++) {</span>
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">                if (source[y][x] == null)</span>
+<span class="nc" id="L184">                    throw new IllegalArgumentException(&quot;Cell at (&quot; + x + &quot;, &quot; + y + &quot;) must not be null&quot;);</span>
+
+<span class="fc" id="L186">                copy[y][x] = source[y][x];</span>
+            }
+        }
+<span class="fc" id="L189">        return copy;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

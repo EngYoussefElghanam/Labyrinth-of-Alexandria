@@ -1,18 +1,28 @@
 # REST API
 
-Base path: `/api`. JSON property names are camel case. Coordinates use `x = column`, `y = row`, with `(0,0)` at the top left. Directions are `UP`, `DOWN`, `LEFT`, and `RIGHT`.
+This reference describes the running server API. The project overview and build instructions are in the [root README](../README.md).
 
-## Endpoints
+Base URL: `http://localhost:8080/api`. All request and response bodies use JSON. Coordinates use `x` for column and `y` for row, starting at zero in the top-left corner.
 
-| Method | Route | Success |
+## Maze endpoints
+
+| Method | Route | Result |
 | --- | --- | --- |
-| GET | `/mazes` | 200, array of `{id,width,height}` |
-| POST | `/games` | 201, game state; Location header points to the game |
-| GET | `/games/{id}` | 200, game state |
-| POST | `/games/{id}/moves` | 200, turn result and ordered events |
-| GET | `/games/{id}/hud` | 200, current HUD projection |
-| POST | `/games/{id}/restart` | 200, fresh game state with a new id |
-| DELETE | `/games/{id}` | 204 |
+| `GET` | `/mazes` | `200` and the ordered maze catalogue |
+| `GET` | `/mazes/{id}` | `200` and the selected maze layout |
+
+Catalogue entries have `id`, `width`, and `height`. A maze layout also contains `grid`, `entrance`, `exits`, and `portals`. Grid symbols are `#` wall, `.` floor, `E` entrance, `X` exit, `W` well, and `P` loophole.
+
+## Game endpoints
+
+| Method | Route | Result |
+| --- | --- | --- |
+| `POST` | `/games` | `201`, new game state, and a `Location` header |
+| `GET` | `/games/{id}` | `200` and current game state |
+| `POST` | `/games/{id}/moves` | `200` and turn result, events, and HUD |
+| `GET` | `/games/{id}/hud` | `200` and current HUD projection |
+| `POST` | `/games/{id}/restart` | `200` and a fresh game with a new ID |
+| `DELETE` | `/games/{id}` | `204` when the game is deleted |
 
 ### Create a game
 
@@ -23,11 +33,11 @@ Content-Type: application/json
 {"mazeId":"alexandria-1","levelId":"MEDIUM","playerName":"Ada","seed":42}
 ```
 
-`playerName` defaults to `Player`; omit `seed` for a server-generated seed. Supported levels are `EASY`, `MEDIUM`, and `HARD`. New sessions start with 3 lives and two seeded enemy placements when the maze has enough floor cells. The current gem spawn defaults are probability 0.15 and maximum 3 live gems.
+`mazeId` and `levelId` are required. Supported levels are `EASY`, `MEDIUM`, and `HARD`. `playerName` defaults to `Player`; omit `seed` to have the server choose one. The server uses the seed for repeatable enemy placement and game randomness.
 
 A game state contains `id`, `mazeId`, `status`, `heroPosition`, `lives`, `turnCount`, `gemsCollected`, `enemies`, `gems`, and `elapsed`.
 
-### Move
+### Make a move
 
 ```http
 POST /api/games/{id}/moves
@@ -36,21 +46,29 @@ Content-Type: application/json
 {"direction":"LEFT"}
 ```
 
-Accepted attempts return `{accepted:true,rejection:"NONE",state,events}`. Event entries have a `type` and a `data` object. Events are returned in engine publication order; event types include `HeroMoved`, `LifeLost`, `GemCollected`, `TeleportedThroughLoophole`, `GemSpawned`, `GameEnded`, and `TurnCompleted`. Wall and out-of-bounds moves return 400 and consume no turn.
+Directions are `UP`, `DOWN`, `LEFT`, and `RIGHT` (case-insensitive). A result contains `accepted`, `rejection`, `state`, `events`, and `hud`. Accepted moves consume one turn. Wall and out-of-bounds moves return a structured `400` error and do not consume a turn.
+
+Events are returned in publication order. Current event types are `HeroMoved`, `LifeLost`, `EnemyDefeated`, `GemCollected`, `TeleportedThroughLoophole`, `GemSpawned`, `GameEnded`, and `TurnCompleted`.
 
 ### HUD
 
-The HUD response contains `lives`, `gemsCollected`, `turns`, `position`, `status`, `levelId`, and `compass`. The compass points toward the nearest exit by Manhattan distance (ties use row then column; it does not represent a path through walls).
+The HUD contains `lives`, `gemsCollected`, `turns`, `position`, `status`, `levelId`, and `compass`. Compass values use eight directions (`N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`), plus `HERE` when the hero is on an exit.
 
-### Errors
+## Errors
 
-Errors use `{"code":"...","message":"..."}`.
+Error bodies have the shape `{"code":"...","message":"..."}`.
 
-| Status | Code | Meaning |
+| HTTP status | Code | Meaning |
 | --- | --- | --- |
-| 400 | `BAD_REQUEST` | Invalid request, direction, maze data, or illegal move |
-| 404 | `GAME_NOT_FOUND` | Unknown game id |
-| 404 | `MAZE_NOT_FOUND` | Unknown maze id |
-| 409 | `GAME_FINISHED` | Move attempted after WON or LOST |
+| `400` | `BAD_REQUEST` | Invalid request, direction, maze definition, or rejected move |
+| `404` | `GAME_NOT_FOUND` | The game ID does not exist |
+| `404` | `MAZE_NOT_FOUND` | The maze ID does not exist |
+| `409` | `GAME_FINISHED` | The game has ended and cannot accept another move |
 
-Malformed or missing required fields are 400. Deleting or reading an unknown game is 404. Restart replaces the old resource with a new session and id; the old id becomes 404.\n
+Malformed JSON, invalid identifiers, and invalid directions return `400`. Restart removes the old game ID and creates a new one. Reading, moving, restarting, or deleting an unknown game returns `404`.
+
+## Related documentation
+
+- [Project overview, assumptions, and run instructions](../README.md)
+- [JaCoCo line-coverage report](coverage/index.html)
+- [Javadoc HTML](javadoc/index.html)

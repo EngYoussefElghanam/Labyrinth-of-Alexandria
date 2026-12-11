@@ -6,6 +6,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 /** Entry point for the HTTP server; domain rules must remain framework-independent. */
 @SpringBootApplication
 public class LabyrinthApplication {
+    /** Creates the Spring Boot application entry point. */
+    public LabyrinthApplication() {}
+
     /**
      * Launches the Spring Boot application.
      *

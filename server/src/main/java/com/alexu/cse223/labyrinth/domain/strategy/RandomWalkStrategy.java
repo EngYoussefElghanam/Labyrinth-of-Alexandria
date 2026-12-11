@@ -8,6 +8,9 @@ import java.util.List;
 
 /** Easy level: the enemy moves randomly to a legal neighbouring cell. */
 public final class RandomWalkStrategy implements EnemyMovementStrategy {
+    /** Creates a strategy that chooses a random legal neighboring cell. */
+    public RandomWalkStrategy() {}
+
 
     /** Chooses a uniformly indexed legal adjacent cell. */
     @Override

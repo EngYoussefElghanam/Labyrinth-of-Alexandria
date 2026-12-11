@@ -10,6 +10,9 @@ import java.util.Deque;
 
 /** Hard level: the enemy follows the shortest path to the hero using BFS. */
 public final class ShortestPathChaseStrategy implements EnemyMovementStrategy {
+    /** Creates a strategy that follows a shortest path to the hero. */
+    public ShortestPathChaseStrategy() {}
+
 
     /** Uses BFS to choose the first step of a shortest legal path to the hero. */
     @Override

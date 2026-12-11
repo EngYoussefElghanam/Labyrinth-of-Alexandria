@@ -17,5 +17,6 @@ client/coverage/
 # Generated submissions (regenerate when finished)
 docs/javadoc/**
 !docs/javadoc/.gitkeep
-docs/coverage/**
-!docs/coverage/.gitkeep
+high-level-architecture.xml
+low-level-architecture.xml
+low-level-presentation-architecture.xml

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameDtoAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">The Labyrinth of Alexandria — Empty Skeleton</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.adapter.dto</a> &gt; <span class="el_source">GameDtoAdapter.java</span></div><h1>GameDtoAdapter.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.adapter.dto;
+
+import com.alexu.cse223.labyrinth.adapter.hud.HudSnapshot;
+import com.alexu.cse223.labyrinth.api.dto.*;
+import com.alexu.cse223.labyrinth.domain.engine.TurnOutcome;
+import com.alexu.cse223.labyrinth.domain.events.*;
+import com.alexu.cse223.labyrinth.domain.model.Cell;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.stereotype.Component;
+
+/** Maps domain and adapter read models to stable public JSON DTOs. */
+@Component
+<span class="fc" id="L18">public class GameDtoAdapter {</span>
+    public GameStateDto toGameDto(GameState state) {
+<span class="fc" id="L20">        return new GameStateDto(</span>
+<span class="fc" id="L21">                state.getGameId(),</span>
+<span class="fc" id="L22">                state.getMazeId(),</span>
+<span class="fc" id="L23">                state.getStatus(),</span>
+<span class="fc" id="L24">                position(state.getHeroPosition()),</span>
+<span class="fc" id="L25">                state.getLives(),</span>
+<span class="fc" id="L26">                state.getTurnCount(),</span>
+<span class="fc" id="L27">                state.getGemsCollected(),</span>
+<span class="fc" id="L28">                positions(state.getEnemies()),</span>
+<span class="fc" id="L29">                positions(state.getGems()),</span>
+<span class="fc" id="L30">                state.getElapsed());</span>
+    }
+
+    public HudDto toHudDto(HudSnapshot hud) {
+<span class="fc" id="L34">        return new HudDto(</span>
+<span class="fc" id="L35">                hud.lives(),</span>
+<span class="fc" id="L36">                hud.gemsCollected(),</span>
+<span class="fc" id="L37">                hud.turns(),</span>
+<span class="fc" id="L38">                position(hud.position()),</span>
+<span class="fc" id="L39">                hud.status(),</span>
+<span class="fc" id="L40">                hud.levelId(),</span>
+<span class="fc" id="L41">                hud.compass());</span>
+    }
+
+    public MazeSummaryDto toMazeDto(MazeSummaryDto summary) {
+<span class="nc" id="L45">        return summary;</span>
+    }
+
+    public TurnResultDto toTurnDto(TurnOutcome outcome, HudSnapshot hud) {
+<span class="fc" id="L49">        return new TurnResultDto(</span>
+<span class="fc" id="L50">                outcome.accepted(),</span>
+<span class="fc" id="L51">                outcome.rejection().name(),</span>
+<span class="fc" id="L52">                toMoveStateDto(outcome.state()),</span>
+<span class="fc" id="L53">                outcome.events().stream().map(this::toEventDto).toList(),</span>
+<span class="fc" id="L54">                toHudDto(hud));</span>
+    }
+
+    private MoveStateDto toMoveStateDto(GameState state) {
+<span class="fc" id="L58">        return new MoveStateDto(</span>
+<span class="fc" id="L59">                state.getStatus(),</span>
+<span class="fc" id="L60">                position(state.getHeroPosition()),</span>
+<span class="fc" id="L61">                state.getLives(),</span>
+<span class="fc" id="L62">                state.getTurnCount(),</span>
+<span class="fc" id="L63">                state.getGemsCollected(),</span>
+<span class="fc" id="L64">                positions(state.getEnemies()),</span>
+<span class="fc" id="L65">                positions(state.getGems()),</span>
+<span class="fc" id="L66">                state.getElapsed());</span>
+    }
+
+    public GameEventDto toEventDto(GameEvent event) {
+<span class="fc" id="L70">        Map&lt;String, Object&gt; data = new LinkedHashMap&lt;&gt;();</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        if (event instanceof HeroMoved e) {</span>
+<span class="nc" id="L72">            data.put(&quot;from&quot;, position(e.from()));</span>
+<span class="nc" id="L73">            data.put(&quot;to&quot;, position(e.to()));</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        } else if (event instanceof LifeLost e) data.put(&quot;remainingLives&quot;, e.remainingLives());</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">        else if (event instanceof EnemyDefeated e) {</span>
+<span class="fc" id="L76">            data.put(&quot;enemyIndex&quot;, e.enemyIndex());</span>
+<span class="fc" id="L77">            data.put(&quot;collisionPosition&quot;, position(e.collisionPosition()));</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            if (e.replacementPosition() != null)</span>
+<span class="fc" id="L79">                data.put(&quot;replacementPosition&quot;, position(e.replacementPosition()));</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">        } else if (event instanceof GemCollected e) {</span>
+<span class="nc" id="L81">            data.put(&quot;remainingLives&quot;, e.remainingLives());</span>
+<span class="nc" id="L82">            data.put(&quot;totalGemsCollected&quot;, e.totalGemsCollected());</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        } else if (event instanceof TeleportedThroughLoophole e) {</span>
+<span class="nc" id="L84">            data.put(&quot;from&quot;, position(e.from()));</span>
+<span class="nc" id="L85">            data.put(&quot;to&quot;, position(e.to()));</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">        } else if (event instanceof GameEnded e) data.put(&quot;status&quot;, e.status().name());</span>
+<span class="nc bnc" id="L87" title="All 2 branches missed.">        else if (event instanceof GemSpawned e) data.put(&quot;position&quot;, position(e.position()));</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">        else if (event instanceof TurnCompleted e) {</span>
+<span class="nc" id="L89">            data.put(&quot;turnNumber&quot;, e.turnNumber());</span>
+        }
+<span class="fc" id="L91">        return new GameEventDto(event.getClass().getSimpleName(), Map.copyOf(data));</span>
+    }
+
+    private PositionDto position(Position p) {
+<span class="fc" id="L95">        return new PositionDto(p.getX(), p.getY());</span>
+    }
+
+    private List&lt;PositionDto&gt; positions(List&lt;Position&gt; values) {
+<span class="fc" id="L99">        return values.stream().map(this::position).toList();</span>
+    }
+    public MazeLayoutDto toLayoutDto(Maze maze) {
+<span class="nc" id="L102">    List&lt;String&gt; rows = new java.util.ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">    for (Cell[] row : maze.getCells()) {</span>
+<span class="nc" id="L104">        StringBuilder sb = new StringBuilder();</span>
+<span class="nc bnc" id="L105" title="All 2 branches missed.">        for (Cell cell : row) {</span>
+<span class="nc bnc" id="L106" title="All 6 branches missed.">            sb.append(switch (cell.getCellType()) {</span>
+<span class="nc" id="L107">                case WALL -&gt; '#'; case FLOOR -&gt; '.'; case ENTRANCE -&gt; 'E';</span>
+<span class="nc" id="L108">                case EXIT -&gt; 'X'; case WELL -&gt; 'W'; case LOOPHOLE -&gt; 'P';</span>
+            });
+        }
+<span class="nc" id="L111">        rows.add(sb.toString());</span>
+    }
+<span class="nc" id="L113">    var portals = maze.getPortals().entrySet().stream()</span>
+<span class="nc" id="L114">            .map(e -&gt; new MazeLayoutDto.PortalDto(position(e.getKey()), position(e.getValue())))</span>
+<span class="nc" id="L115">            .toList();</span>
+<span class="nc" id="L116">    return new MazeLayoutDto(maze.getId(), maze.getWidth(), maze.getHeight(), rows,</span>
+<span class="nc" id="L117">            position(maze.getEntrance()), positions(maze.getExits()), portals);</span>
+}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

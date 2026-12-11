@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.domain.random.RandomSource;
+import com.alexu.cse223.labyrinth.domain.random.SeededRandomSource;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
@@ -70,6 +71,35 @@ class EnemyMovementStrategyTest {
                 new com.alexu.cse223.labyrinth.domain.random.SeededRandomSource(91));
         assertEquals(first, second);
         assertTrue(EnemyMovementUtils.getLegalNeighbors(a.getEnemies().get(0), a).contains(first));
+    }
+
+    @Test
+    void allStrategiesAreRepeatableOnTheSameSeededMaze() {
+        List<EnemyMovementStrategy> strategies = List.of(
+                new RandomWalkStrategy(), new GreedyChaseStrategy(), new ShortestPathChaseStrategy());
+
+        for (EnemyMovementStrategy strategy : strategies) {
+            GameSession firstSession = seededSession();
+            GameSession secondSession = seededSession();
+            Position first = strategy.nextPosition(
+                    firstSession.getEnemies().get(0), firstSession,
+                    new SeededRandomSource(firstSession.getSeed()));
+            Position second = strategy.nextPosition(
+                    secondSession.getEnemies().get(0), secondSession,
+                    new SeededRandomSource(secondSession.getSeed()));
+
+            assertEquals(first, second, strategy.getClass().getSimpleName() + " must be repeatable");
+            assertTrue(EnemyMovementUtils.getLegalNeighbors(
+                            firstSession.getEnemies().get(0), firstSession)
+                    .contains(first));
+        }
+    }
+
+    private static GameSession seededSession() {
+        Position enemy = new Position(3, 3);
+        Position hero = new Position(7, 7);
+        return new GameSession("seeded", openMaze(), new Hero(hero, 3),
+                List.of(new Enemy("e", enemy)), Set.of(), "HARD", 2026L);
     }
 
     private static GameSession dividedSession() {

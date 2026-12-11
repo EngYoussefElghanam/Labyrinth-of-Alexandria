@@ -16,6 +16,12 @@ import org.springframework.stereotype.Component;
 /** Maps domain and adapter read models to stable public JSON DTOs. */
 @Component
 public class GameDtoAdapter {
+    /** Creates a stateless DTO mapper. */
+    public GameDtoAdapter() {}
+    /** Converts a game snapshot to the public game response.
+     * @param state state to convert
+     * @return game response DTO
+     */
     public GameStateDto toGameDto(GameState state) {
         return new GameStateDto(
                 state.getGameId(),
@@ -30,6 +36,10 @@ public class GameDtoAdapter {
                 state.getElapsed());
     }
 
+    /** Converts HUD values to the public HUD response.
+     * @param hud HUD snapshot to convert
+     * @return HUD response DTO
+     */
     public HudDto toHudDto(HudSnapshot hud) {
         return new HudDto(
                 hud.lives(),
@@ -41,10 +51,19 @@ public class GameDtoAdapter {
                 hud.compass());
     }
 
+    /** Returns the maze summary DTO unchanged.
+     * @param summary maze summary to return
+     * @return the same summary DTO
+     */
     public MazeSummaryDto toMazeDto(MazeSummaryDto summary) {
         return summary;
     }
 
+    /** Combines a turn outcome with the current HUD response.
+     * @param outcome result of the attempted turn
+     * @param hud current HUD values
+     * @return turn response DTO
+     */
     public TurnResultDto toTurnDto(TurnOutcome outcome, HudSnapshot hud) {
         return new TurnResultDto(
                 outcome.accepted(),
@@ -66,6 +85,10 @@ public class GameDtoAdapter {
                 state.getElapsed());
     }
 
+    /** Converts a domain event to its JSON event shape.
+     * @param event event to convert
+     * @return event name and event data
+     */
     public GameEventDto toEventDto(GameEvent event) {
         Map<String, Object> data = new LinkedHashMap<>();
         if (event instanceof HeroMoved e) {
@@ -98,6 +121,10 @@ public class GameDtoAdapter {
     private List<PositionDto> positions(List<Position> values) {
         return values.stream().map(this::position).toList();
     }
+    /** Converts a maze to rows of display symbols and portal pairs.
+     * @param maze maze to convert
+     * @return layout response DTO
+     */
     public MazeLayoutDto toLayoutDto(Maze maze) {
     List<String> rows = new java.util.ArrayList<>();
     for (Cell[] row : maze.getCells()) {

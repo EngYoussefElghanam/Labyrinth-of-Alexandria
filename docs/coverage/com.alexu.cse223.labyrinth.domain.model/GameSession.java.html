@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameSession.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">The Labyrinth of Alexandria — Empty Skeleton</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">GameSession.java</span></div><h1>GameSession.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+// import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import lombok.Getter;
+
+@Getter
+public class GameSession {
+    private final UUID id;
+    private final String playerName;
+    private final Maze maze;
+    private final Hero hero;
+    private final List&lt;Enemy&gt; enemies;
+    private final Set&lt;Gem&gt; gems;
+    private final String levelId;
+    private final long seed;
+    private int turnCount;
+    private GameStatus status;
+    private final Instant startedAt;
+    private Instant endedAt;
+
+    public GameSession(
+<span class="fc" id="L30">            String playerName, Maze maze, Hero hero, List&lt;Enemy&gt; enemies, Set&lt;Gem&gt; gems, String levelId, long seed) {</span>
+<span class="pc bpc" id="L31" title="2 of 4 branches missed.">        if (playerName == null || playerName.isBlank())</span>
+<span class="nc" id="L32">            throw new IllegalArgumentException(&quot;playerName must not be null or blank&quot;);</span>
+
+<span class="pc bpc" id="L34" title="2 of 4 branches missed.">        if (levelId == null || levelId.isBlank())</span>
+<span class="nc" id="L35">            throw new IllegalArgumentException(&quot;levelId must not be null or blank&quot;);</span>
+
+<span class="fc" id="L37">        this.maze = Objects.requireNonNull(maze, &quot;maze must not be null&quot;);</span>
+<span class="fc" id="L38">        this.hero = Objects.requireNonNull(hero, &quot;hero must not be null&quot;);</span>
+<span class="fc" id="L39">        Objects.requireNonNull(enemies, &quot;enemies must not be null&quot;);</span>
+<span class="fc" id="L40">        Objects.requireNonNull(gems, &quot;gems must not be null&quot;);</span>
+
+<span class="fc" id="L42">        this.id = UUID.randomUUID();</span>
+<span class="fc" id="L43">        this.playerName = playerName;</span>
+<span class="fc" id="L44">        this.enemies = new ArrayList&lt;&gt;(enemies);</span>
+<span class="fc" id="L45">        this.gems = new HashSet&lt;&gt;(gems);</span>
+<span class="fc" id="L46">        this.levelId = levelId;</span>
+<span class="fc" id="L47">        this.seed = seed;</span>
+<span class="fc" id="L48">        this.turnCount = 0;</span>
+<span class="fc" id="L49">        this.status = GameStatus.IN_PROGRESS;</span>
+<span class="fc" id="L50">        this.startedAt = Instant.now();</span>
+<span class="fc" id="L51">    }</span>
+
+    public void increaseTurn() {
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        if (this.getStatus() == GameStatus.IN_PROGRESS) this.turnCount++;</span>
+<span class="fc" id="L55">    }</span>
+
+    /** Marks a running game terminal and freezes its elapsed time. */
+    public void finish(GameStatus result) {
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">        if (result != GameStatus.WON &amp;&amp; result != GameStatus.LOST)</span>
+<span class="nc" id="L60">            throw new IllegalArgumentException(&quot;Expected terminal status&quot;);</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (status != GameStatus.IN_PROGRESS) throw new IllegalStateException(&quot;Game already finished&quot;);</span>
+<span class="fc" id="L62">        status = result;</span>
+<span class="fc" id="L63">        endedAt = Instant.now();</span>
+<span class="fc" id="L64">    }</span>
+
+    public GameState snapshot() {
+<span class="fc" id="L67">        List&lt;Position&gt; enemyPositions = enemies.stream().map(Enemy::getPosition).toList();</span>
+
+<span class="fc" id="L69">        List&lt;Position&gt; gemPositions = gems.stream()</span>
+<span class="fc" id="L70">                .map(Gem::getPosition)</span>
+<span class="fc" id="L71">                .sorted(java.util.Comparator.comparingInt(Position::getY).thenComparingInt(Position::getX))</span>
+<span class="fc" id="L72">                .toList();</span>
+
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        Duration elapsed = Duration.between(startedAt, endedAt == null ? Instant.now() : endedAt);</span>
+
+<span class="fc" id="L76">        return new GameState(</span>
+                id,
+<span class="fc" id="L78">                maze.getId(),</span>
+                status,
+<span class="fc" id="L80">                hero.getPosition(),</span>
+<span class="fc" id="L81">                hero.getLives(),</span>
+                turnCount,
+<span class="fc" id="L83">                hero.getGemsCollected(),</span>
+                enemyPositions,
+                gemPositions,
+                elapsed);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

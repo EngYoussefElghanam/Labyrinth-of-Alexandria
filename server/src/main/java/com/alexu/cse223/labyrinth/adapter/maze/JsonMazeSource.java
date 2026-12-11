@@ -47,6 +47,12 @@ public class JsonMazeSource implements MazeSource {
         this.basePath = Objects.requireNonNull(basePath, "basePath must not be null");
     }
 
+    /** Loads and validates one maze resource.
+     * @param mazeId id used to find the maze JSON file
+     * @return parsed maze
+     * @throws IllegalArgumentException if the id or maze data is invalid
+     * @throws IllegalStateException if a resource cannot be read
+     */
     @Override
     public Maze load(String mazeId) {
         MazeSupport.validateMazeId(mazeId);
@@ -141,6 +147,10 @@ public class JsonMazeSource implements MazeSource {
         }
     }
 
+    /** Lists the mazes named in the resource catalogue.
+     * @return maze summaries in catalogue order
+     * @throws IllegalStateException if the catalogue is missing or invalid
+     */
     @Override
     public List<MazeSummaryDto> listAvailable() {
         String catalogPath = normalizeBasePath() + "index.json";
