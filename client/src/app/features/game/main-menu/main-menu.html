@@ -1,5 +1,6 @@
 <div class="main-menu">
 
+
     <section class="character-showcase">
 
         <div class="character-stage">
@@ -32,6 +33,7 @@
     </section>
 
 
+
     <!-- Bottom Configuration -->
     <section class="configuration-panel">
 
@@ -40,19 +42,28 @@
 
             <label>SELECT MAZE</label>
 
-            <button class="maze-preview-button" type="button" (click)="nextMaze()">
+            <div class="maze-carousel">
 
-                <span class="maze-preview-overlay">
+                <button class="maze-arrow" type="button" aria-label="Previous maze" (click)="previousMaze()">
+                    &#10094;
+                </button>
 
-                    <span class="maze-preview-name">{{ selectedMazeName() }}</span>
+                <button class="maze-preview-button" type="button" (click)="nextMaze()">
 
-                    <span class="maze-preview-hint">CHANGE MAZE</span>
 
-                </span>
 
-                <span class="maze-preview-arrow">&#10095;</span>
+                    <span class="maze-preview-overlay">
+                        <span class="maze-preview-name">{{ selectedMazeName() }}</span>
+                        <span class="maze-preview-hint">CHANGE MAZE</span>
+                    </span>
 
-            </button>
+                </button>
+
+                <button class="maze-arrow" type="button" aria-label="Next maze" (click)="nextMaze()">
+                    &#10095;
+                </button>
+
+            </div>
 
         </div>
 
@@ -68,13 +79,19 @@
             <div class="difficulty-options">
 
                 <button class="difficulty-button" type="button" [class.selected]="level() === 'EASY'"
-                    (click)="setLevel('EASY')">EASY</button>
+                    (click)="setLevel('EASY')">
+                    EASY
+                </button>
 
                 <button class="difficulty-button" type="button" [class.selected]="level() === 'MEDIUM'"
-                    (click)="setLevel('MEDIUM')">MEDIUM</button>
+                    (click)="setLevel('MEDIUM')">
+                    MEDIUM
+                </button>
 
                 <button class="difficulty-button" type="button" [class.selected]="level() === 'HARD'"
-                    (click)="setLevel('HARD')">HARD</button>
+                    (click)="setLevel('HARD')">
+                    HARD
+                </button>
 
             </div>
 

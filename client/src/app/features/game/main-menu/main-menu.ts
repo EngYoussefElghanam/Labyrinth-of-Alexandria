@@ -1,25 +1,31 @@
-
 import {
   Component,
   EventEmitter,
-  Output, OnInit, computed, inject, signal
+  OnInit,
+  Output,
+  computed,
+  inject,
+  signal
 } from '@angular/core';
-
-import { CharacterPreviewComponent } from '../character-preview/character-preview';
 import { firstValueFrom } from 'rxjs';
 import { GameApiService } from '../../../services/game-api-service';
-import { MazeSummaryDto } from '../../../models/game.models';
+import { LevelId, MazeSummaryDto } from '../../../models/game.models';
+
+import { CharacterPreviewComponent } from '../character-preview/character-preview';
+
 interface CharacterOption {
   name: string;
   description: string;
   modelPath: string;
 }
+
 /** Everything the player picked on the menu. */
 export interface GameSelection {
   modelPath: string;
   mazeId?: string;
-  levelId: 'EASY' | 'MEDIUM' | 'HARD';
+  levelId: LevelId;
 }
+
 @Component({
   selector: 'app-main-menu',
   standalone: true,
@@ -39,15 +45,17 @@ export class MainMenuComponent implements OnInit {
   /** Mazes offered by the server (GET /api/mazes). */
   readonly mazes = signal<MazeSummaryDto[]>([]);
   readonly mazeIndex = signal(0);
-  readonly level = signal<'EASY' | 'MEDIUM' | 'HARD'>('MEDIUM');
+  readonly level = signal<LevelId>('MEDIUM');
 
   readonly selectedMaze = computed(() => this.mazes()[this.mazeIndex()] ?? null);
 
   readonly selectedMazeName = computed(() => {
     const maze = this.selectedMaze();
-    if (!maze) return 'LOADING...';
+    if (!maze) return 'LOADING…';
     return MainMenuComponent.MAZE_NAMES[maze.id] ?? maze.id.replace(/[-_]/g, ' ').toUpperCase();
   });
+
+
 
   private static readonly MAZE_NAMES: Record<string, string> = {
     'alexandria-1': 'THE ANCIENT RUINS',
@@ -60,12 +68,19 @@ export class MainMenuComponent implements OnInit {
       .catch(() => this.mazes.set([]));
   }
 
+  /** Next maze; wraps from the last one back to the first. */
   nextMaze(): void {
     const count = this.mazes().length;
     if (count > 0) this.mazeIndex.update(i => (i + 1) % count);
   }
 
-  setLevel(level: 'EASY' | 'MEDIUM' | 'HARD'): void {
+  /** Previous maze; wraps from the first one to the last. */
+  previousMaze(): void {
+    const count = this.mazes().length;
+    if (count > 0) this.mazeIndex.update(i => (i - 1 + count) % count);
+  }
+
+  setLevel(level: LevelId): void {
     this.level.set(level);
   }
 

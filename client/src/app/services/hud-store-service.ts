@@ -27,7 +27,7 @@ export class HudStoreService {
     timeSpent: 0,
     turns: 0,
     livesRemaining: 3,
-    maxLives: 5,
+    maxLives: 3,
     position: { row: 0, col: 0 },
     level: 'MEDIUM',
     compass: 'N'

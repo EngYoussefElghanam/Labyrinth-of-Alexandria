@@ -16,9 +16,8 @@ import { HudComponent } from './hud/hud.component';
 import { PauseScreenComponent } from './pause-screen/pause-screen';
 import { HudStoreService } from '../../services/hud-store-service';
 import { GameControllerService } from '../../services/game-controller-service';
-
-type GameScreen = 'start' | 'intro' | 'menu' | 'game' | 'finish';
-@Component({
+import { ResultVideoComponent } from '../../finish-screen/result-video';
+type GameScreen = 'start' | 'intro' | 'menu' | 'game' | 'finish-video' | 'finish'; @Component({
   selector: 'app-game-page',
   standalone: true,
   imports: [
@@ -28,7 +27,9 @@ type GameScreen = 'start' | 'intro' | 'menu' | 'game' | 'finish';
     GameBoardComponent,
     HudComponent,
     PauseScreenComponent,
-    FinishScreenComponent
+    FinishScreenComponent,
+    ResultVideoComponent
+
 
   ],
   templateUrl: './game-page.component.html',
@@ -99,6 +100,12 @@ export class GamePageComponent {
   onGameFinished(status: 'WON' | 'LOST'): void {
     this.result.set(status === 'WON' ? 'WON' : 'GAME_OVER');
     this.stopAmbience();
+
+    // Play the win / game-over cinematic first; the stats screen follows it.
+    this.currentScreen.set('finish-video');
+  }
+
+  onResultVideoFinished(): void {
     this.currentScreen.set('finish');
   }
 

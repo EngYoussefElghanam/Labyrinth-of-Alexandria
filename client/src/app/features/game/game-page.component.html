@@ -35,7 +35,12 @@
   }
 
   }
-
+  <!-- Win / Game Over cinematic -->
+  @if (currentScreen() === 'finish-video') {
+  <app-result-video [src]="result() === 'WON' ? '/videos/win.mp4' : '/videos/game-over.mp4'"
+    (finished)="onResultVideoFinished()">
+  </app-result-video>
+  }
   <!-- Finish Screen -->
   @if (currentScreen() === 'finish') {
   <app-finish-screen [result]="result()" [stats]="{

@@ -114,8 +114,10 @@ Character Showcase
 }
 
 .character-details {
+    /* Fixed width: the arrows must not move when the name length changes. */
+    flex: 0 0 auto;
+    width: min(400px, 52vw);
     text-align: center;
-    min-width: 220px;
 }
 
 .character-details h2 {
@@ -124,8 +126,11 @@ Character Showcase
     color: #f2d394;
 
     font-family: Georgia, serif;
-    font-size: clamp(20px, 2vw, 28px);
+    font-size: clamp(16px, 1.8vw, 24px);
     letter-spacing: 4px;
+
+    /* Keep the name on one line so the block height never changes. */
+    white-space: nowrap;
 
     text-shadow: 0 3px 12px #000;
 }
@@ -143,6 +148,8 @@ Character Showcase
 /* Character Navigation Arrows */
 
 .nav-arrow {
+    /* Never shrink or grow: same size for every character name. */
+    flex: 0 0 42px;
     width: 42px;
     height: 42px;
 
@@ -217,10 +224,44 @@ Bottom Configuration Panel
 Maze Image Preview
 ================================= */
 
+.maze-carousel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.maze-arrow {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 0;
+
+    background: rgba(10, 20, 32, 0.55);
+    border: 1px solid rgba(218, 180, 105, 0.65);
+    border-radius: 50%;
+
+    color: #f0cf8a;
+    font-size: 14px;
+
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.maze-arrow:hover {
+    background: rgba(174, 124, 49, 0.65);
+    transform: scale(1.1);
+}
+
 .maze-preview-button {
     position: relative;
 
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     height: 76px;
 
     padding: 0;
@@ -255,9 +296,11 @@ Maze Image Preview
 
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
 
-    padding: 9px 35px 9px 12px;
+    padding: 9px 12px;
 
     background: linear-gradient(to top,
             rgba(5, 12, 22, 0.95),
@@ -278,17 +321,6 @@ Maze Image Preview
     color: #d5bd91;
     font-size: 8px;
     letter-spacing: 1.5px;
-}
-
-.maze-preview-arrow {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-
-    transform: translateY(-50%);
-
-    color: #f1ce88;
-    font-size: 18px;
 }
 
 .maze-preview-button:hover {
@@ -422,7 +454,12 @@ Responsive Design
     }
 
     .character-details {
-        min-width: 160px;
+        width: min(260px, 56vw);
+    }
+
+    .character-details h2 {
+        font-size: clamp(14px, 4vw, 18px);
+        letter-spacing: 2px;
     }
 
     .configuration-panel {
