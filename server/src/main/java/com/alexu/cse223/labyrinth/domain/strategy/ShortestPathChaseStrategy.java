@@ -15,7 +15,10 @@ public final class ShortestPathChaseStrategy implements EnemyMovementStrategy {
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
         EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);
-        return firstStepTowards(e, s, context.enemyPosition(), context.heroPosition(), context.maze());
+        Position step = firstStepTowards(e, s, context.enemyPosition(), context.heroPosition(), context.maze());
+        if (step != null) return step;
+        var legal = EnemyMovementUtils.getLegalNeighbors(e, s);
+        return legal.isEmpty() ? context.enemyPosition() : legal.get(rng.chooseIndex(legal.size()));
     }
 
     private static Position firstStepTowards(
@@ -49,7 +52,7 @@ public final class ShortestPathChaseStrategy implements EnemyMovementStrategy {
             }
         }
 
-        return start;
+        return null;
     }
 
     private static Position backtrackFirstStep(Position[][] parent, Position start, Position goal) {

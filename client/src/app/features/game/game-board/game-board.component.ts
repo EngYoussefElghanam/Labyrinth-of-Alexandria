@@ -18,7 +18,7 @@ import { GameSessionService } from '../../../services/game-session-service';
 import { CameraController } from './camera_controller';
 import { MazeBuilder } from './environment/maze_builder';
 import { LightingManager } from './environment/lighting_manager';
-import { MoveDirection, PositionDto } from '../../../models/game.models';
+import { EnemyDefeat, MoveDirection, PositionDto } from '../../../models/game.models';
 import { EntityRenderer } from './environment/entity_renderer';
 import {
   AlexandriaEnvironmentBuilder
@@ -47,6 +47,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
   @Output() gameFinished = new EventEmitter<'WON' | 'LOST'>();
 
   private finishedEmitted = false;
+  private finishTimer?: ReturnType<typeof setTimeout>;
 
   @ViewChild('rendererContainer')
   private rendererContainer!: ElementRef<HTMLDivElement>;
@@ -166,6 +167,8 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     this.entities = new EntityRenderer(dynamicGroup, this.session.layout()!, staticGroup);
     this.entities.init();
     this.entities.sync(state, true);
+    this.playerController.onDeathProgress = progress => this.entities.animateDefeat(progress);
+    this.playerController.onDeathFinished = () => this.entities.finishDefeat();
 
     // camera controller
     this.cameraController = new CameraController(
@@ -191,12 +194,12 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     const status = this.session.status();
 
-    if (status === 'IN_PROGRESS' || this.finishedEmitted) return;
+    if (status === 'IN_PROGRESS' || this.finishedEmitted || this.playerController.busy) return;
 
     this.finishedEmitted = true;
 
     // Short pause so the final step is visible before the screen changes.
-    setTimeout(() => this.gameFinished.emit(status), 600);
+    this.finishTimer = setTimeout(() => this.gameFinished.emit(status), 600);
   }
 
   /** Re-aligns the scene with the server state after a restart. */
@@ -206,10 +209,11 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     if (!state) return;
 
+    clearTimeout(this.finishTimer);
     this.finishedEmitted = false;
     this.timerAccumulator = 0;
     this.keyboardController?.clearInput();
-    this.playerController.snapTo(state.heroPosition.y, state.heroPosition.x);
+    this.playerController.reset(state.heroPosition.y, state.heroPosition.x);
     this.entities.sync(state, true);
   }
 
@@ -323,6 +327,8 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     col: number;
     finalRow: number;
     finalCol: number;
+    collisionPosition?: PositionDto;
+    terminal: boolean;
   } | null> {
 
     const result = await this.session.move(direction);
@@ -334,14 +340,24 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     const to = (moved?.data['to'] as PositionDto | undefined) ?? hero;
 
     const gameState = this.session.state();
-    if (gameState) this.entities.sync(gameState);
-    this.checkFinished();
+    const defeat = result.events.find(e => e.type === 'EnemyDefeated');
+    const collision = defeat?.data as unknown as EnemyDefeat | undefined;
+    if (gameState) {
+      if (collision) {
+        this.keyboardController.clearInput();
+        this.entities.syncDefeat(gameState, collision);
+      } else {
+        this.entities.sync(gameState);
+      }
+    }
     return {
       accepted: result.accepted,
       row: to.y,
       col: to.x,
       finalRow: hero.y,
-      finalCol: hero.x
+      finalCol: hero.x,
+      collisionPosition: collision?.collisionPosition,
+      terminal: result.state.status !== 'IN_PROGRESS'
     };
   }
 
@@ -395,6 +411,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
 
+    clearTimeout(this.finishTimer);
     cancelAnimationFrame(this.animationId);
 
     this.mazeBuilder?.dispose();

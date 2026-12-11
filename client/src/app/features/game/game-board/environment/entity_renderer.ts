@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { GameStateDto, MazeLayoutDto, PositionDto } from '../../../../models/game.models';
+import { EnemyDefeat, GameStateDto, MazeLayoutDto, PositionDto } from '../../../../models/game.models';
 
 interface Template {
     scene: THREE.Group;
@@ -31,6 +31,9 @@ export class EntityRenderer {
     private gemTemplate?: Template;
 
     private enemies: EnemyView[] = [];
+    private defeated?: { view: EnemyView; collision: EnemyDefeat };
+    private replacement?: EnemyView;
+    private defeatAnimating = false;
     private gems = new Map<string, THREE.Object3D>();
     private pending?: GameStateDto;
 
@@ -55,7 +58,7 @@ export class EntityRenderer {
 
         this.loadTemplate('/models/Gem.glb', (t) => {
             this.gemTemplate = t;
-            if (this.pending) this.sync(this.pending, true);
+            if (this.pending) this.syncGems(this.pending.gems);
         });
     }
 
@@ -152,6 +155,7 @@ export class EntityRenderer {
 
     /** Matches the 3D scene to the authoritative server state. */
     sync(state: GameStateDto, snap = false): void {
+        if (snap) this.finishDefeat();
         this.pending = state;
         this.syncEnemies(state.enemies, snap);
         this.syncGems(state.gems);
@@ -168,26 +172,7 @@ export class EntityRenderer {
         if (!template) return;
 
         while (this.enemies.length < positions.length) {
-            const root = new THREE.Group();
-            const model = cloneSkinned(template.scene) as THREE.Group;
-            this.fitToHeight(model, 1.5);
-            model.traverse((o) => { o.castShadow = true; });
-            root.add(model);
-
-            const view: EnemyView = { root, target: new THREE.Vector3(), moving: false };
-
-            if (template.animations.length) {
-                view.mixer = new THREE.AnimationMixer(model);
-                const walk = template.animations.find(c => c.name === 'Walk');
-                const idle = template.animations.find(c => c.name === 'Idle');
-                if (walk) view.walk = view.mixer.clipAction(walk);
-                if (idle) view.idle = view.mixer.clipAction(idle);
-                (view.idle ?? view.walk)?.play();
-            }
-
-            root.position.copy(this.world(positions[this.enemies.length]));
-            this.group.add(root);
-            this.enemies.push(view);
+            this.enemies.push(this.createEnemy(positions[this.enemies.length], template));
         }
 
         while (this.enemies.length > positions.length) {
@@ -200,6 +185,70 @@ export class EntityRenderer {
             view.target.copy(this.world(p));
             if (snap) view.root.position.copy(view.target);
         });
+    }
+
+    private createEnemy(position: PositionDto, template: Template): EnemyView {
+        const root = new THREE.Group();
+        const model = cloneSkinned(template.scene) as THREE.Group;
+        this.fitToHeight(model, 1.5);
+        model.traverse((o) => { o.castShadow = true; });
+        root.add(model);
+        const view: EnemyView = { root, target: new THREE.Vector3(), moving: false };
+        if (template.animations.length) {
+            view.mixer = new THREE.AnimationMixer(model);
+            const walk = template.animations.find(c => c.name === 'Walk');
+            const idle = template.animations.find(c => c.name === 'Idle');
+            if (walk) view.walk = view.mixer.clipAction(walk);
+            if (idle) view.idle = view.mixer.clipAction(idle);
+            (view.idle ?? view.walk)?.play();
+        }
+        root.position.copy(this.world(position));
+        view.target.copy(root.position);
+        this.group.add(root);
+        return view;
+    }
+
+    /** Reconcile survivors normally, but never animate the dead model to its replacement's cell. */
+    syncDefeat(state: GameStateDto, collision: EnemyDefeat): void {
+        this.finishDefeat();
+        this.pending = state;
+        const template = this.enemyTemplate;
+        if (!template || !this.enemies[collision.enemyIndex]) {
+            this.sync(state, true);
+            return;
+        }
+        const [view] = this.enemies.splice(collision.enemyIndex, 1);
+        view.target.copy(this.world(collision.collisionPosition));
+        this.defeated = { view, collision };
+        if (collision.replacementPosition) {
+            this.replacement = this.createEnemy(collision.replacementPosition, template);
+            this.replacement.root.visible = false;
+            this.enemies.splice(collision.enemyIndex, 0, this.replacement);
+        }
+        this.syncEnemies(state.enemies, false);
+        this.syncGems(state.gems);
+    }
+
+    animateDefeat(progress: number): void {
+        this.defeatAnimating = true;
+        if (!this.defeated) return;
+        const { view, collision } = this.defeated;
+        view.root.position.copy(this.world(collision.collisionPosition));
+        view.root.rotation.z = -Math.PI / 2 * progress;
+        view.root.scale.setScalar(Math.max(0.01, 1 - progress));
+    }
+
+    finishDefeat(): void {
+        this.defeatAnimating = false;
+        if (this.defeated) {
+            this.defeated.view.mixer?.stopAllAction();
+            this.group.remove(this.defeated.view.root);
+            this.defeated = undefined;
+        }
+        if (this.replacement) {
+            this.replacement.root.visible = true;
+            this.replacement = undefined;
+        }
     }
 
     private syncGems(positions: PositionDto[]): void {
@@ -240,7 +289,8 @@ export class EntityRenderer {
 
         const enemySpeed = 4;
 
-        for (const view of this.enemies) {
+        for (const view of [...this.enemies, ...(this.defeated ? [this.defeated.view] : [])]) {
+            if (view === this.replacement || (view === this.defeated?.view && this.defeatAnimating)) continue;
             const toTarget = view.target.clone().sub(view.root.position);
             const dist = toTarget.length();
             const moving = dist > 0.01;
@@ -282,5 +332,6 @@ export class EntityRenderer {
 
     dispose(): void {
         this.disposed = true;
+        this.finishDefeat();
     }
 }

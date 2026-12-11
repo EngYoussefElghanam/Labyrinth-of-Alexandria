@@ -72,7 +72,12 @@ public class GameDtoAdapter {
             data.put("from", position(e.from()));
             data.put("to", position(e.to()));
         } else if (event instanceof LifeLost e) data.put("remainingLives", e.remainingLives());
-        else if (event instanceof GemCollected e) {
+        else if (event instanceof EnemyDefeated e) {
+            data.put("enemyIndex", e.enemyIndex());
+            data.put("collisionPosition", position(e.collisionPosition()));
+            if (e.replacementPosition() != null)
+                data.put("replacementPosition", position(e.replacementPosition()));
+        } else if (event instanceof GemCollected e) {
             data.put("remainingLives", e.remainingLives());
             data.put("totalGemsCollected", e.totalGemsCollected());
         } else if (event instanceof TeleportedThroughLoophole e) {

@@ -5,8 +5,12 @@ import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.domain.random.RandomSource;
 import com.alexu.cse223.labyrinth.domain.random.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementUtils;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /** Executes turns for exactly one game. Keep one instance per session, including its RNG. */
@@ -68,12 +72,18 @@ public final class GameEngine {
         session.increaseTurn();
         hero.moveTo(target);
         events.add(new HeroMoved(from, target));
-        boolean lostLife = applyCellEffects(events);
+        Collision collision = new Collision();
+        boolean lostLife = applyCellEffects(events, collision);
         if (running()) {
             moveEnemies();
             // At most one life is lost per accepted turn, including respawn collisions.
-            if (!lostLife && enemyAt(hero.getPosition())) loseLife(events);
+            if (!lostLife && enemyAt(hero.getPosition())) {
+                defeatEnemyAt(hero.getPosition(), collision);
+                loseLife(events);
+            }
         }
+        // Replacement is installed only after all surviving enemies have moved.
+        respawnDefeatedEnemy(collision, events);
         if (running()) spawnGem(events);
         GameState state = session.snapshot();
         events.add(new TurnCompleted(state.getTurnCount(), state));
@@ -102,11 +112,12 @@ public final class GameEngine {
         return session.getEnemies().stream().anyMatch(e -> e.getPosition().equals(p));
     }
 
-    private boolean applyCellEffects(List<GameEvent> events) {
+    private boolean applyCellEffects(List<GameEvent> events, Collision collision) {
         Hero hero = session.getHero();
         Maze maze = session.getMaze();
         Position p = hero.getPosition();
         if (maze.cellAt(p).getCellType() == CellType.WELL || enemyAt(p)) {
+            if (enemyAt(p)) defeatEnemyAt(p, collision);
             loseLife(events);
             return true;
         }
@@ -119,6 +130,7 @@ public final class GameEngine {
             }
         }
         if (maze.cellAt(p).getCellType() == CellType.WELL || enemyAt(p)) {
+            if (enemyAt(p)) defeatEnemyAt(p, collision);
             loseLife(events);
             return true;
         }
@@ -138,6 +150,79 @@ public final class GameEngine {
         hero.moveTo(session.getMaze().getEntrance());
         events.add(new LifeLost(hero.getLives()));
         if (hero.getLives() == 0) finish(GameStatus.LOST, events);
+    }
+
+    /** A turn can contain at most one life loss and therefore one defeated enemy. */
+    private static final class Collision {
+        private Enemy enemy;
+        private int index;
+        private Position position;
+    }
+
+    private void defeatEnemyAt(Position position, Collision collision) {
+        List<Enemy> enemies = session.getEnemies();
+        for (int i = 0; i < enemies.size(); i++) {
+            if (enemies.get(i).getPosition().equals(position)) {
+                collision.index = i;
+                collision.enemy = enemies.remove(i);
+                collision.position = position;
+                return;
+            }
+        }
+    }
+
+    private void respawnDefeatedEnemy(Collision collision, List<GameEvent> events) {
+        if (collision.enemy == null) return;
+        Position spawn = running() ? chooseEnemySpawnPosition(collision.position) : null;
+        if (spawn != null) {
+            // Keep the survivor order (and client render slots) stable. The replacement
+            // is a new instance, and cannot move until the next accepted turn.
+            session.getEnemies().add(collision.index, new Enemy(
+                    collision.enemy.getId() + "-replacement-" + session.getTurnCount(), spawn));
+        }
+        events.add(new EnemyDefeated(collision.index, collision.position, spawn));
+    }
+
+    /** Pick a legal, unoccupied floor, preferring cells well away from the entrance.
+     * The farthest half of enemy-reachable candidates gives seeded variety without
+     * immediately placing the new enemy back next to the hero. If that component
+     * has no available floor, fall back to any legal floor (e.g. a portal-separated area).
+     */
+    Position chooseEnemySpawnPosition(Position killedAt) {
+        List<Position> eligible = new ArrayList<>();
+        Maze maze = session.getMaze();
+        Map<Position, Integer> distance = new HashMap<>();
+        ArrayDeque<Position> queue = new ArrayDeque<>();
+        distance.put(maze.getEntrance(), 0);
+        queue.add(maze.getEntrance());
+        while (!queue.isEmpty()) {
+            Position current = queue.remove();
+            for (Position next : EnemyMovementUtils.getNeighbors(current, maze)) {
+                if (!distance.containsKey(next)) {
+                    distance.put(next, distance.get(current) + 1);
+                    queue.add(next);
+                }
+            }
+        }
+        List<Position> reachable = new ArrayList<>();
+        for (int y = 0; y < maze.getHeight(); y++) {
+            for (int x = 0; x < maze.getWidth(); x++) {
+                Position candidate = new Position(y, x);
+                if (maze.cellAt(candidate).getCellType() == CellType.FLOOR
+                        && !candidate.equals(killedAt)
+                        && !candidate.equals(session.getHero().getPosition())
+                        && !enemyAt(candidate)
+                        && session.getGems().stream().noneMatch(g -> g.getPosition().equals(candidate))) {
+                    eligible.add(candidate);
+                    if (distance.containsKey(candidate)) reachable.add(candidate);
+                }
+            }
+        }
+        if (!reachable.isEmpty()) {
+            reachable.sort(java.util.Comparator.comparingInt((Position p) -> distance.get(p)).reversed());
+            return reachable.get(random.chooseIndex((reachable.size() + 1) / 2));
+        }
+        return eligible.isEmpty() ? null : eligible.get(random.chooseIndex(eligible.size()));
     }
 
     private void finish(GameStatus status, List<GameEvent> events) {

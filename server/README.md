@@ -11,4 +11,6 @@ This directory contains Maven configuration, a Spring Boot entry point, and empt
 
 No REST routes, rules, strategies, observers, loaders, repositories, or tests are implemented.
 
+After an enemy collision, its cell is excluded from replacement candidates so the replacement appears elsewhere. If no other unoccupied `FLOOR` cell is available, the enemy is removed without replacement and the game continues with one fewer enemy. Replacement spawns use the session's injected random stream and only consider unoccupied `FLOOR` cells.
+
 Run: `mvn spring-boot:run` (requires JDK 25 + Maven).

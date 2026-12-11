@@ -49,6 +49,40 @@ class EnemyMovementStrategyTest {
     }
 
     @Test
+    void hardUsesInjectedRandomFallbackWhenHeroIsUnreachable() {
+        Cell[][] cells = floorCells();
+        for (int x = 0; x < 8; x++) cells[2][x] = new Cell(new Position(2, x), CellType.WALL);
+        cells[7][7] = new Cell(new Position(7, 7), CellType.FLOOR);
+        cells[0][1] = new Cell(new Position(0, 1), CellType.EXIT);
+        Maze divided = new Maze("divided", 8, 8, cells, new Position(0, 0), List.of(new Position(0, 1)), Map.of());
+        GameSession session = new GameSession("test", divided, new Hero(new Position(3, 3), 3),
+                List.of(new Enemy("e", new Position(1, 3)), new Enemy("blocker", new Position(1, 2))), Set.of(), "HARD", 4);
+        assertEquals(new Position(0, 3), new ShortestPathChaseStrategy()
+                .nextPosition(session.getEnemies().get(0), session, FIRST));
+    }
+
+    @Test
+    void hardFallbackIsDeterministicForTheSameSeedAndAvoidsIllegalNeighbors() {
+        GameSession a = dividedSession(), b = dividedSession();
+        Position first = new ShortestPathChaseStrategy().nextPosition(a.getEnemies().get(0), a,
+                new com.alexu.cse223.labyrinth.domain.random.SeededRandomSource(91));
+        Position second = new ShortestPathChaseStrategy().nextPosition(b.getEnemies().get(0), b,
+                new com.alexu.cse223.labyrinth.domain.random.SeededRandomSource(91));
+        assertEquals(first, second);
+        assertTrue(EnemyMovementUtils.getLegalNeighbors(a.getEnemies().get(0), a).contains(first));
+    }
+
+    private static GameSession dividedSession() {
+        Cell[][] cells = floorCells();
+        for (int x = 0; x < 8; x++) cells[2][x] = new Cell(new Position(2, x), CellType.WALL);
+        cells[7][7] = new Cell(new Position(7, 7), CellType.FLOOR);
+        cells[0][1] = new Cell(new Position(0, 1), CellType.EXIT);
+        Maze divided = new Maze("divided", 8, 8, cells, new Position(0, 0), List.of(new Position(0, 1)), Map.of());
+        return new GameSession("test", divided, new Hero(new Position(3, 3), 3),
+                List.of(new Enemy("e", new Position(1, 3)), new Enemy("blocker", new Position(1, 2))), Set.of(), "HARD", 4);
+    }
+
+    @Test
     void allStrategiesStayInPlaceWhenTrapped() {
         Cell[][] cells = floorCells();
         Position origin = new Position(3, 3);

@@ -113,6 +113,134 @@ class GameEngineTest {
     }
 
     @Test
+    void heroCollisionRemovesOnlyContactedEnemyAndRespawnsReplacement() {
+        Enemy hit = new Enemy("hit", p(1, 0));
+        Enemy other = new Enemy("other", p(4, 4));
+        GameSession s = game(List.of(hit, other), Set.of());
+        TurnOutcome result = engine(s, STAY, 0, 0).playTurn(Direction.DOWN);
+        assertEquals(2, result.state().getLives());
+        assertEquals(p(0, 0), result.state().getHeroPosition());
+        assertEquals(2, s.getEnemies().size());
+        assertTrue(s.getEnemies().contains(other));
+        assertFalse(s.getEnemies().contains(hit));
+        Position replacement = s.getEnemies().stream().filter(e -> e != other).findFirst().orElseThrow().getPosition();
+        assertEquals(CellType.FLOOR, s.getMaze().cellAt(replacement).getCellType());
+        assertNotEquals(hit.getPosition(), replacement);
+        assertNotEquals(result.state().getHeroPosition(), replacement);
+        assertNotEquals(other.getPosition(), replacement);
+    }
+
+    @Test
+    void enemyMovingIntoHeroIsReplacedAndLastLifeStillEndsGame() {
+        Enemy attacker = new Enemy("attacker", p(2, 0));
+        Enemy other = new Enemy("other", p(4, 4));
+        GameSession s = game(List.of(attacker, other), Set.of());
+        TurnOutcome result = engine(s, (enemy, session, random) -> enemy == attacker ? p(1, 0) : enemy.getPosition(), 0, 0)
+                .playTurn(Direction.DOWN);
+        assertEquals(2, result.state().getLives());
+        assertEquals(p(0, 0), result.state().getHeroPosition());
+        assertEquals(2, s.getEnemies().size());
+        assertTrue(s.getEnemies().contains(other));
+        assertFalse(s.getEnemies().contains(attacker));
+        Position replacement = s.getEnemies().stream().filter(e -> e != other).findFirst().orElseThrow().getPosition();
+        assertNotEquals(p(1, 0), replacement);
+        assertEquals(CellType.FLOOR, s.getMaze().cellAt(replacement).getCellType());
+        assertNotEquals(result.state().getHeroPosition(), replacement);
+        assertNotEquals(other.getPosition(), replacement);
+
+        GameSession finalLife = game(List.of(new Enemy("last", p(1, 0))), Set.of());
+        finalLife.getHero().loseLives();
+        finalLife.getHero().loseLives();
+        TurnOutcome ended = engine(finalLife, STAY, 0, 0).playTurn(Direction.DOWN);
+        assertEquals(0, ended.state().getLives());
+        assertEquals(GameStatus.LOST, ended.state().getStatus());
+    }
+
+    @Test
+    void noFloorSpawnCellReturnsNoReplacementPositionSafely() {
+        Cell[][] cells = new Cell[8][8];
+        for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) cells[y][x] = new Cell(p(y, x), CellType.WALL);
+        cells[0][0] = new Cell(p(0, 0), CellType.ENTRANCE);
+        cells[1][0] = new Cell(p(1, 0), CellType.LOOPHOLE);
+        cells[5][5] = new Cell(p(5, 5), CellType.LOOPHOLE);
+        cells[5][6] = new Cell(p(5, 6), CellType.EXIT);
+        Maze maze = new Maze("no-spawn", 8, 8, cells, p(0, 0), List.of(p(5, 6)),
+                Map.of(p(1, 0), p(5, 5), p(5, 5), p(1, 0)));
+        GameSession s = new GameSession("Player", maze, new Hero(p(0, 0), 3), List.of(), Set.of(), "EASY", 42);
+        assertNull(engine(s, STAY, 0, 0).chooseEnemySpawnPosition(p(1, 0)));
+    }
+
+    @Test
+    void directClashPreservesSurvivorAndAddsReplacementAfterEnemyMovement() {
+        Enemy attacker = new Enemy("attacker", p(1, 0));
+        Enemy survivor = new Enemy("survivor", p(4, 4));
+        GameSession s = game(List.of(attacker, survivor), Set.of(new Gem(p(7, 7))));
+        List<Enemy> moved = new ArrayList<>();
+        TurnOutcome result = engine(s, (enemy, session, random) -> {
+            moved.add(enemy);
+            return enemy == survivor ? p(4, 5) : enemy.getPosition();
+        }, 0, 0).playTurn(Direction.DOWN);
+        assertEquals(List.of(survivor), moved);
+        assertSame(survivor, s.getEnemies().get(1));
+        assertEquals(p(4, 5), survivor.getPosition());
+        assertNotSame(attacker, s.getEnemies().get(0));
+        Position spawn = s.getEnemies().get(0).getPosition();
+        assertNotEquals(p(7, 7), spawn);
+        assertEquals(new EnemyDefeated(0, p(1, 0), spawn), result.events().stream()
+                .filter(EnemyDefeated.class::isInstance).findFirst().orElseThrow());
+        assertEquals(1L, result.events().stream().filter(LifeLost.class::isInstance).count());
+        assertEquals(p(0, 0), result.state().getHeroPosition());
+        assertEquals(2, result.state().getLives());
+    }
+
+    @Test
+    void movingAttackerIsReplacedAfterMovementAndRetainsItsSlot() {
+        Enemy survivor = new Enemy("survivor", p(6, 4));
+        Enemy attacker = new Enemy("attacker", p(3, 5));
+        GameSession s = game(List.of(survivor, attacker), Set.of());
+        s.getHero().moveTo(p(2, 4));
+        List<Enemy> moved = new ArrayList<>();
+        TurnOutcome result = engine(s, (enemy, session, random) -> {
+            moved.add(enemy);
+            return enemy == survivor ? p(6, 5) : p(3, 4);
+        }, 0, 0).playTurn(Direction.DOWN);
+        assertEquals(List.of(survivor, attacker), moved);
+        assertSame(survivor, s.getEnemies().get(0));
+        assertNotSame(attacker, s.getEnemies().get(1));
+        assertEquals(p(6, 5), survivor.getPosition());
+        assertEquals(new EnemyDefeated(1, p(3, 4), s.getEnemies().get(1).getPosition()), result.events().stream()
+                .filter(EnemyDefeated.class::isInstance).findFirst().orElseThrow());
+        assertEquals(2, result.state().getLives());
+    }
+
+    @Test
+    void terminalClashRemovesEnemyWithoutReplacement() {
+        Enemy survivor = new Enemy("survivor", p(4, 4));
+        Enemy attacker = new Enemy("attacker", p(1, 0));
+        GameSession s = game(List.of(attacker, survivor), Set.of());
+        s.getHero().loseLives();
+        s.getHero().loseLives();
+        TurnOutcome result = engine(s, STAY, 0, 0).playTurn(Direction.DOWN);
+        assertEquals(GameStatus.LOST, result.state().getStatus());
+        assertEquals(0, result.state().getLives());
+        assertEquals(List.of(survivor), s.getEnemies());
+        assertTrue(result.events().contains(new EnemyDefeated(0, p(1, 0), null)));
+    }
+
+    @Test
+    void wellCollisionDoesNotDefeatEnemy() {
+        Enemy survivor = new Enemy("survivor", p(4, 4));
+        GameSession s = game(List.of(survivor), Set.of());
+        GameEngine e = engine(s, STAY, 0, 0);
+        e.playTurn(Direction.DOWN);
+        TurnOutcome result = e.playTurn(Direction.RIGHT);
+        assertSame(survivor, s.getEnemies().get(0));
+        assertEquals(p(4, 4), survivor.getPosition());
+        assertTrue(result.events().stream().noneMatch(EnemyDefeated.class::isInstance));
+        assertEquals(2, result.state().getLives());
+    }
+
+    @Test
     void teleportCollisionAndRespawnCollisionCostOneLife() {
         GameSession s = game(List.of(new Enemy("a", p(5, 5)), new Enemy("b", p(0, 0))), Set.of());
         GameEngine e = engine(s, STAY, 0, 0);

@@ -114,6 +114,10 @@ The API base path is `/api`. It provides maze listing and game create/read/move/
 
 The backend is authoritative for movement and game rules. Coordinates use `x` as column and `y` as row, with `(0, 0)` in the top-left. Directions are `UP`, `DOWN`, `LEFT`, and `RIGHT`.
 
+### Enemy collisions (mutual defeat)
+
+When the hero and an enemy collide, the hero loses exactly one life and returns to the entrance. Only the contacted enemy is removed; surviving enemies keep their identity and normal movement strategy. If the game is still running, a replacement appears **after** the enemy movement phase in a free FLOOR cell selected by the session RNG, preferring cells far from the entrance by enemy-traversable BFS distance. The replacement cannot move until the next turn. If no eligible cell exists, no replacement is created for that collision; if the last life is lost, the game ends without a replacement. A well does not defeat an enemy. This rule applies equally to all difficulty levels. `EnemyDefeated` identifies the defeated pre-turn enemy slot, clash cell and optional replacement cell, so the client can animate the mutual defeat while preserving other enemy models. The remaining enemies are not reset or relocated; safe replacement placement is a heuristic, not a guarantee of a safe entrance or a winnable game.
+
 ## Useful files
 
 - [docs/api.md](docs/api.md) — REST request/response contract.

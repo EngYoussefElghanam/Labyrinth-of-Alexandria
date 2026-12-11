@@ -65,3 +65,10 @@ export interface MazeSummaryDto {
     width: number;
     height: number;
 }
+
+/** Server-confirmed mutual destruction; index refers to the pre-turn enemy list. */
+export interface EnemyDefeat {
+    enemyIndex: number;
+    collisionPosition: PositionDto;
+    replacementPosition?: PositionDto;
+}
