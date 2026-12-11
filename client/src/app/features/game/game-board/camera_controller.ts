@@ -89,7 +89,7 @@ export class CameraController {
         const center = this.getMazeCenter();
 
         const distance = this.mazeSize * 1.5;
-        const angle = THREE.MathUtils.degToRad(40);
+        const angle = THREE.MathUtils.degToRad(35);
 
         // Shift camera focus toward the tower (North)
         this.lookAtTarget.set(
