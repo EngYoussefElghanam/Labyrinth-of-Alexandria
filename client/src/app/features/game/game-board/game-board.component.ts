@@ -335,6 +335,9 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     if (!result) return null;
 
+    // Update HUD from the authoritative backend response.
+    this.hudStore.applyMoveResult(result);
+
     const hero = result.state.heroPosition;
     const moved = result.events.find(e => e.type === 'HeroMoved');
     const to = (moved?.data['to'] as PositionDto | undefined) ?? hero;

@@ -261,6 +261,70 @@
     pointer-events: none;
 }
 
+/* ================= POSITION ================= */
+
+.position-hud {
+    position: absolute;
+    bottom: 82px;
+    left: 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+
+    min-width: 135px;
+    padding: 10px 14px;
+
+    color: #f5d58f;
+
+    background: linear-gradient(145deg,
+            rgba(29, 35, 47, 0.94),
+            rgba(12, 20, 32, 0.94));
+
+    border: 1px solid #a77b3d;
+    border-radius: 7px;
+
+    box-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.45),
+        inset 0 0 8px rgba(190, 142, 65, 0.12);
+
+    pointer-events: none;
+}
+
+.position-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    color: #e7b957;
+}
+
+.position-value {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    font-family: Arial, sans-serif;
+    font-size: 25px;
+    font-weight: bold;
+    color: #f5d58f;
+    font-variant-numeric: tabular-nums;
+}
+
+.position-separator {
+    color: #a77b3d;
+}
+
+.position-coordinates {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: rgba(232, 211, 168, 0.65);
+}
+
 /* ================= COMPASS ================= */
 
 .compass {
@@ -486,6 +550,17 @@
     .compass-arrival small {
         font-size: 11px;
         letter-spacing: 2px;
+    }
+
+    .position-hud {
+        left: 9px;
+        bottom: 65px;
+        min-width: 110px;
+        padding: 7px 10px;
+    }
+
+    .position-value {
+        font-size: 21px;
     }
 
 }

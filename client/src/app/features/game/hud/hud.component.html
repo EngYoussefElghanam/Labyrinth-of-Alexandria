@@ -69,6 +69,24 @@
     <span>{{ formattedTime }}</span>
   </div>
 
+  <!-- ================= POSITION ================= -->
+
+  <div class="position-hud">
+    <div class="position-label">
+      <span class="info-icon">⌖</span>
+      <span>POSITION</span>
+    </div>
+
+    <div class="position-value">
+      <span>{{ hudStore.state().position.row }}</span>
+      <span class="position-separator">,</span>
+      <span>{{ hudStore.state().position.col }}</span>
+    </div>
+
+    <div class="position-coordinates">
+      ROW <span>·</span> COLUMN
+    </div>
+  </div>
   <!-- ================= LEVEL ================= -->
 
   <div class="level-hud">

@@ -1,6 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { GameStateDto, HudDto } from '../models/game.models';
-
+import { GameStateDto, HudDto, TurnResultDto } from '../models/game.models';
 export interface HudState {
   gemsCollected: number;
   timeSpent: number;
@@ -65,5 +64,20 @@ export class HudStoreService {
 
   reset(): void {
     this.state.set({ ...this.initialState });
+  }
+
+  applyMoveResult(result: TurnResultDto): void {
+    if (!result.accepted) return;
+
+    this.update({
+      livesRemaining: result.state.lives,
+      gemsCollected: result.state.gemsCollected,
+      turns: result.state.turnCount,
+      position: {
+        row: result.state.heroPosition.y,
+        col: result.state.heroPosition.x
+      },
+      compass: result.hud.compass
+    });
   }
 }
