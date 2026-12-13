@@ -32,7 +32,6 @@ public class HudProjector implements GameEventObserver {
         update(session.snapshot());
     }
 
-    /** Applies each event; the final snapshot also corrects the position after respawn. */
     /** Updates the HUD values affected by an event.
      * @param event event published by the game engine
      */
@@ -40,7 +39,7 @@ public class HudProjector implements GameEventObserver {
     public synchronized void onGameEvent(GameEvent event) {
         if (event instanceof LifeLost e) {
             remainingLives = e.remainingLives();
-            if (maze != null) position = maze.getEntrance();
+            if (maze != null && remainingLives > 0) position = maze.getEntrance();
         } else if (event instanceof GemCollected e) {
             remainingLives = e.remainingLives();
             totalGemsCollected = e.totalGemsCollected();

@@ -169,9 +169,13 @@ public final class GameEngine {
     private void loseLife(List<GameEvent> events) {
         Hero hero = session.getHero();
         hero.loseLives();
-        hero.moveTo(session.getMaze().getEntrance());
         events.add(new LifeLost(hero.getLives()));
-        if (hero.getLives() == 0) finish(GameStatus.LOST, events);
+        if (hero.getLives() == 0) {
+            // The final death ends the session at the collision cell.
+            finish(GameStatus.LOST, events);
+        } else {
+            hero.moveTo(session.getMaze().getEntrance());
+        }
     }
 
     /** A turn can contain at most one life loss and therefore one defeated enemy. */

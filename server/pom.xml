@@ -12,8 +12,8 @@
     <groupId>com.alexu.cse223</groupId>
     <artifactId>labyrinth-server</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>The Labyrinth of Alexandria — Empty Skeleton</name>
-    <description>Java 25 empty project structure for CSE 223</description>
+    <name>The Labyrinth of Alexandria</name>
+    <description>Turn-based maze game with a Spring Boot API and Angular client for CSE 223</description>
     <properties>
         <java.version>25</java.version>
         <maven.compiler.release>25</maven.compiler.release>
@@ -102,7 +102,7 @@
             </plugin>
         </plugins>
     </build>
-    <!-- Activate the 80% coverage profile once real tests have been added. -->
+    <!-- Enforce the project requirement of at least 85% server line coverage. -->
     <profiles>
         <profile>
             <id>coverage-enforce</id>
@@ -110,12 +110,12 @@
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <executions><execution>
-                    <id>require-80-percent</id>
+                    <id>require-85-percent</id>
                     <phase>verify</phase>
                     <goals><goal>check</goal></goals>
                     <configuration>
                         <rules><rule><element>BUNDLE</element><limits><limit>
-                            <counter>LINE</counter><value>COVEREDRATIO</value><minimum>0.80</minimum>
+                            <counter>LINE</counter><value>COVEREDRATIO</value><minimum>0.85</minimum>
                         </limit></limits></rule></rules>
                     </configuration>
                 </execution></executions>

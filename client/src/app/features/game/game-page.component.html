@@ -30,7 +30,7 @@
   <!-- Gameplay -->
   @if (currentScreen() === 'game') {
 
-  <app-game-board [modelPath]="selectedCharacterPath" (gameFinished)="onGameFinished($event)">
+  <app-game-board [modelPath]="selectedCharacterPath" [soundEnabled]="soundEnabled" (gameFinished)="onGameFinished($event)">
   </app-game-board>
 
   <app-hud (cameraChange)="onCameraChange()" (soundToggle)="onSoundToggle()" [soundEnabled]="soundEnabled">

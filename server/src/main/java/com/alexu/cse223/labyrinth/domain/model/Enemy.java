@@ -28,6 +28,7 @@ public class Enemy {
      * Updates this enemy's position after its movement strategy has selected a destination.
      *
      * @param newPosition destination assigned to the enemy
+     * @throws IllegalArgumentException if this enemy's current position is null
      */
     public void moveTo(Position newPosition) {
         if (position == null) throw new IllegalArgumentException("Position must not be null");

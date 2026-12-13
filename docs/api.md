@@ -71,4 +71,4 @@ Malformed JSON, invalid identifiers, and invalid directions return `400`. Restar
 
 - [Project overview, assumptions, and run instructions](../README.md)
 - [JaCoCo line-coverage report](coverage/index.html)
-- [Javadoc HTML](javadoc/index.html)
+- [Javadoc HTML](javadoc/apidocs/index.html)

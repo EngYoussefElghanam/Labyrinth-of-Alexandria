@@ -12,7 +12,14 @@ public final class RandomWalkStrategy implements EnemyMovementStrategy {
     public RandomWalkStrategy() {}
 
 
-    /** Chooses a uniformly indexed legal adjacent cell. */
+    /**
+     * Chooses a uniformly indexed legal adjacent cell, or stays in place when none is available.
+     *
+     * @param e enemy whose movement is being selected
+     * @param s current session and maze
+     * @param rng source used to choose among legal neighboring cells
+     * @return selected neighboring cell, or the enemy's current cell when trapped
+     */
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
         EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);

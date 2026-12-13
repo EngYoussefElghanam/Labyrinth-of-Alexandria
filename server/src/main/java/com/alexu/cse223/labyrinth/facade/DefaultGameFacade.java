@@ -210,6 +210,7 @@ public class DefaultGameFacade implements GameFacade {
     /** Loads a maze by its catalogue id.
      * @param mazeId maze id to load
      * @return validated maze definition
+     * @throws IllegalArgumentException if {@code mazeId} is null or blank
      * @throws MazeNotFoundException if the maze file is missing
      * @throws InvalidMazeException if the maze id or data is invalid
      */

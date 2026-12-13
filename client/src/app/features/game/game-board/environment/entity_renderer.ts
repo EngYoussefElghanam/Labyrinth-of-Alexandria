@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { FightAudio } from './fight-audio';
+import { getFightAssets } from './fight-assets';
 import { EnemyDefeat, GameStateDto, MazeLayoutDto, PositionDto } from '../../../../models/game.models';
 
 interface Template {
@@ -35,6 +37,22 @@ export class EntityRenderer {
     private defeated?: { view: EnemyView; collision: EnemyDefeat; visualOffset: THREE.Vector3 };
     private replacement?: EnemyView;
     private mummyFightClip?: THREE.AnimationClip;
+    private readonly duelTemplates = new Map<string, { template: Template; clip: THREE.AnimationClip }>();
+    private readonly fightAudio = new FightAudio();
+    private loadingFight = false;
+    private loadingEnemy = false;
+
+    /** Do not accept moves before the chosen fight and enemy model have settled. */
+    get readyForMoves(): boolean {
+        return !this.loadingFight && !this.loadingEnemy;
+    }
+
+    private sharedFight?: {
+        root: THREE.Group;
+        enemy: THREE.Group;
+        mixer: THREE.AnimationMixer;
+        action: THREE.AnimationAction;
+    };
     private defeatAnimating = false;
     private gems = new Map<string, THREE.Object3D>();
     private pending?: GameStateDto;
@@ -50,17 +68,26 @@ export class EntityRenderer {
     ) { }
 
     /** Builds the static markers and loads the enemy and gem models. */
-    init(): void {
+    init(heroModelPath = '/models/hero1.glb'): void {
         this.buildMarkers();
 
+        this.loadingEnemy = true;
         this.loadTemplate('/models/Mummy_Enemy.glb', (t) => {
             this.enemyTemplate = t;
             if (this.pending) this.sync(this.pending, true);
-        });
+            this.loadingEnemy = false;
+        }, () => { this.loadingEnemy = false; });
 
         this.loadTemplate('/models/fight/mummy-fight.glb', (t) => {
             this.mummyFightClip = t.animations.find(animation => animation.name === 'MummyFight');
         });
+
+        const assets = getFightAssets(heroModelPath);
+        if (assets) {
+            this.loadingFight = true;
+            this.loadSharedFight(heroModelPath, assets.models);
+            this.fightAudio.prepare(heroModelPath);
+        }
 
         this.loadTemplate('/models/Gem.glb', (t) => {
             this.gemTemplate = t;
@@ -68,14 +95,44 @@ export class EntityRenderer {
         });
     }
 
-    private loadTemplate(path: string, done: (t: Template) => void): void {
+    private loadSharedFight(heroModelPath: string, paths: readonly string[], index = 0): void {
+        if (this.disposed) return;
+        if (index >= paths.length) {
+            this.loadingFight = false;
+            console.warn(`No combined fight asset for ${heroModelPath}; using the existing death fallback.`);
+            return;
+        }
+        const next = () => this.loadSharedFight(heroModelPath, paths, index + 1);
+        this.loadTemplate(paths[index], (template) => {
+            const clip = template.animations.find(animation => animation.name === 'Fight' && animation.duration > 0);
+            // A standalone hero GLB may also contain a clip called Fight.
+            // Only accept the actual combined scene (both rigs).
+            if (!clip || !template.scene.getObjectByName('Hero_HeroRig') ||
+                !template.scene.getObjectByName('Mummy_MummyRig')) {
+                next();
+                return;
+            }
+            this.duelTemplates.set(heroModelPath, { template, clip });
+            this.loadingFight = false;
+        }, next);
+    }
+
+    setFightAudioAllowed(allowed: boolean): void {
+        this.fightAudio.setAllowed(allowed);
+    }
+
+    private loadTemplate(path: string, done: (t: Template) => void, failed?: () => void): void {
         this.loader.load(
             path,
             (gltf) => {
                 if (!this.disposed) done({ scene: gltf.scene, animations: gltf.animations });
             },
             undefined,
-            (error) => console.error(`Error loading ${path}:`, error)
+            (error) => {
+                if (this.disposed) return;
+                if (failed) failed();
+                else console.error(`Error loading ${path}:`, error);
+            }
         );
     }
 
@@ -235,15 +292,47 @@ export class EntityRenderer {
         this.syncGems(state.gems);
     }
 
-    /** Starts the generated mummy fight clip for a hero collision. */
-    startFight(heroForward: THREE.Vector3): boolean {
+    /** Starts a hero-specific shared duel, or the separate mummy animation for other heroes. */
+    startFight(
+        heroForward: THREE.Vector3,
+        heroModelPath: string,
+        allowLegacyFight: boolean
+    ): boolean | number {
         const defeated = this.defeated;
-        const clip = this.mummyFightClip;
         const view = defeated?.view;
-        if (!defeated || !clip || !view?.mixer) return false;
+        if (!defeated || !view) return false;
 
         const forward = heroForward.clone().setY(0).normalize();
         if (forward.lengthSq() < 0.001) return false;
+
+        const duel = this.duelTemplates.get(heroModelPath);
+        const sharedTemplate = duel?.template;
+        const sharedClip = duel?.clip;
+
+        if (sharedTemplate && sharedClip) {
+            this.finishFight();
+            const root = cloneSkinned(sharedTemplate.scene) as THREE.Group;
+            this.fitToHeight(root, 1.6);
+            root.position.copy(this.world(defeated.collision.collisionPosition));
+            root.rotation.y = Math.atan2(forward.x, forward.z);
+            root.traverse(object => { object.castShadow = true; });
+
+            const mixer = new THREE.AnimationMixer(root);
+            const action = mixer.clipAction(sharedClip);
+            action.reset().setLoop(THREE.LoopOnce, 1);
+            action.clampWhenFinished = true;
+            action.play();
+            mixer.update(0);
+
+            view.root.visible = false;
+            this.group.add(root);
+            this.sharedFight = { root, enemy: view.root, mixer, action };
+            this.fightAudio.start(heroModelPath);
+            return sharedClip.duration;
+        }
+
+        const clip = this.mummyFightClip;
+        if (!allowLegacyFight || !clip || !view.mixer) return false;
 
         const spacing = 0.38;
         defeated.visualOffset.copy(forward).multiplyScalar(spacing);
@@ -251,13 +340,23 @@ export class EntityRenderer {
         view.target.copy(view.root.position);
         view.root.rotation.y = Math.atan2(-forward.x, -forward.z);
         view.moving = false;
-        view.idle?.fadeOut(0.12);
-        view.walk?.fadeOut(0.12);
+        view.mixer.stopAllAction();
         view.fight = view.mixer.clipAction(clip);
         view.fight.reset().setLoop(THREE.LoopOnce, 1);
         view.fight.clampWhenFinished = true;
-        view.fight.fadeIn(0.12).play();
+        view.fight.setEffectiveWeight(1).play();
+        this.fightAudio.start(heroModelPath);
         return true;
+    }
+
+    /** Removes the shared duel scene without revealing either defeated model. */
+    finishFight(): void {
+        this.fightAudio.stop();
+        if (!this.sharedFight) return;
+        this.sharedFight.action.stop();
+        this.sharedFight.mixer.stopAllAction();
+        this.group.remove(this.sharedFight.root);
+        this.sharedFight = undefined;
     }
 
     animateDefeat(progress: number): void {
@@ -272,6 +371,7 @@ export class EntityRenderer {
 
     finishDefeat(): void {
         this.defeatAnimating = false;
+        this.finishFight();
         if (this.defeated) {
             this.defeated.view.mixer?.stopAllAction();
             this.group.remove(this.defeated.view.root);
@@ -318,11 +418,14 @@ export class EntityRenderer {
     /** Per-frame animation: enemies glide to their cell, gems spin, portals rotate. */
     update(delta: number): void {
         this.time += delta;
+        this.fightAudio.update(delta);
+        this.sharedFight?.mixer.update(delta);
 
         const enemySpeed = 4;
 
         for (const view of [...this.enemies, ...(this.defeated ? [this.defeated.view] : [])]) {
-            if (view === this.replacement || (view === this.defeated?.view && this.defeatAnimating)) continue;
+            if (view === this.replacement || view.root === this.sharedFight?.enemy ||
+                (view === this.defeated?.view && this.defeatAnimating)) continue;
             const toTarget = view.target.clone().sub(view.root.position);
             const dist = toTarget.length();
             const moving = dist > 0.01;
@@ -365,5 +468,6 @@ export class EntityRenderer {
     dispose(): void {
         this.disposed = true;
         this.finishDefeat();
+        this.fightAudio.dispose();
     }
 }

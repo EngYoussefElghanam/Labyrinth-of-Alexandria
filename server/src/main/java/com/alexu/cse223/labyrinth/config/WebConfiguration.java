@@ -10,10 +10,11 @@ public class WebConfiguration implements WebMvcConfigurer {
     /** Creates web settings for the application. */
     public WebConfiguration() {}
 
-    /*
-     * CORS -> Cross-Origin(Connection between more than one origin) Resource Sharing(Sharing data like api).
-     * Origin contain Protocol + Host + Port (http://localhost:4200)
-     * */
+    /**
+     * Registers the browser origins and HTTP methods allowed to call the REST API.
+     *
+     * @param registry MVC registry that receives the CORS mapping
+     */
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")

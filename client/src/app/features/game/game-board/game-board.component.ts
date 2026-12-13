@@ -42,6 +42,13 @@ import { AmphoraBuilder } from './environment/amphora-builder';
 export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
   @Input() modelPath = '/models/hero1.glb';
+  private fightSoundEnabled = true;
+
+  @Input() set soundEnabled(enabled: boolean) {
+    this.fightSoundEnabled = enabled;
+    this.entities?.setFightAudioAllowed(enabled && !this.gameController.isPaused());
+  }
+
 
   /** Emitted once the hero stops walking after the server ended the game. */
   @Output() gameFinished = new EventEmitter<'WON' | 'LOST'>();
@@ -165,11 +172,14 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     // Enemies, gems and special cells (exit, well, loophole, entrance)
     this.entities = new EntityRenderer(dynamicGroup, this.session.layout()!, staticGroup);
-    this.entities.init();
+    this.entities.setFightAudioAllowed(this.fightSoundEnabled && !this.gameController.isPaused());
+    this.entities.init(this.modelPath);
+    this.playerController.canRequestMove = () => this.entities.readyForMoves;
     this.entities.sync(state, true);
     this.playerController.onDeathProgress = progress => this.entities.animateDefeat(progress);
     this.playerController.onDeathFinished = () => this.entities.finishDefeat();
-    this.playerController.onFightStart = forward => this.entities.startFight(forward);
+    this.playerController.onFightStart = (forward, heroModelPath, allowLegacyFight) =>
+      this.entities.startFight(forward, heroModelPath, allowLegacyFight);
 
     // camera controller
     this.cameraController = new CameraController(
@@ -199,8 +209,9 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
     this.finishedEmitted = true;
 
-    // Short pause so the final step is visible before the screen changes.
-    this.finishTimer = setTimeout(() => this.gameFinished.emit(status), 600);
+    // Loss cinematic begins as soon as the death animation finishes.
+    // Keep the brief victory pause so the exit step is visible.
+    this.finishTimer = setTimeout(() => this.gameFinished.emit(status), status === 'LOST' ? 0 : 600);
   }
 
   /** Re-aligns the scene with the server state after a restart. */
@@ -269,6 +280,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     const delta = this.clock.getDelta();
 
     const paused = this.gameController.isPaused();
+    this.entities?.setFightAudioAllowed(this.fightSoundEnabled && !paused);
 
     if (paused) {
 
@@ -286,11 +298,10 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
 
       this.wasPaused = false;
 
-      // Update player movement and animations.
-      this.playerController?.update(delta);
-
-      // Update enemies, gems and portals.
+      // Advance the shared fight mixer before checking its completion in
+      // the player controller. A newly started fight starts at time zero.
       this.entities?.update(delta);
+      this.playerController?.update(delta);
 
       // Update environment animations.
       this.torchBuilder?.update(delta);
@@ -313,13 +324,15 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
       }
     }
 
+    // Apply camera visibility before rendering, even when paused.
+    this.cameraController?.update(delta);
+
     // Keep rendering even while paused.
     this.renderer.render(
       this.scene,
       this.camera
     );
 
-    this.cameraController?.update(delta);
   };
   /** Sends one move to the server and returns its authoritative destination. */
   private async handleMove(direction: MoveDirection): Promise<{
@@ -346,9 +359,14 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     const gameState = this.session.state();
     const defeat = result.events.find(e => e.type === 'EnemyDefeated');
     const collision = defeat?.data as unknown as EnemyDefeat | undefined;
+    const lifeLost = result.events.some(e => e.type === 'LifeLost');
+    const teleported = result.events.find(e => e.type === 'TeleportedThroughLoophole');
+    const landing = (teleported?.data['to'] as PositionDto | undefined) ?? to;
+    // Wells also trigger the death path, without an enemy fight.
+    const deathPosition = collision?.collisionPosition ?? (lifeLost ? landing : undefined);
+    if (deathPosition) this.keyboardController.clearInput();
     if (gameState) {
       if (collision) {
-        this.keyboardController.clearInput();
         this.entities.syncDefeat(gameState, collision);
       } else {
         this.entities.sync(gameState);
@@ -360,7 +378,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
       col: to.x,
       finalRow: hero.y,
       finalCol: hero.x,
-      collisionPosition: collision?.collisionPosition,
+      collisionPosition: deathPosition,
       terminal: result.state.status !== 'IN_PROGRESS'
     };
   }

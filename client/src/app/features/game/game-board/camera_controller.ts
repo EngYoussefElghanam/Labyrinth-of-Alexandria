@@ -55,8 +55,7 @@ export class CameraController {
             this.previousMode = mode;
         }
 
-        const player = this.playerController.player;
-        if (player) player.visible = mode !== 'first-person';
+        this.playerController.setCameraVisibility(mode !== 'first-person');
 
         switch (mode) {
 

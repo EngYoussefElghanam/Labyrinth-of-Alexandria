@@ -42,6 +42,14 @@ public class LegacyTextMazeAdapter implements MazeSource {
         this.basePath = Objects.requireNonNull(basePath, "basePath must not be null");
     }
 
+    /**
+     * Loads and validates a legacy text maze from the configured classpath directory.
+     *
+     * @param mazeId non-blank identifier used to locate the text resource
+     * @return validated maze parsed from the resource
+     * @throws IllegalArgumentException if the identifier is invalid or the resource is missing
+     * @throws IllegalStateException if the resource cannot be read
+     */
     @Override
     public Maze load(String mazeId) {
         MazeSupport.validateMazeId(mazeId);
@@ -68,6 +76,12 @@ public class LegacyTextMazeAdapter implements MazeSource {
         }
     }
 
+    /**
+     * Reports that legacy text resources do not provide a browsable maze catalogue.
+     *
+     * @return never returns because this adapter does not support catalogue listing
+     * @throws UnsupportedOperationException always because text resources cannot be enumerated
+     */
     @Override
     public List<MazeSummary> listAvailable() {
         throw new UnsupportedOperationException("Catalogue listing is not supported for legacy text mazes");

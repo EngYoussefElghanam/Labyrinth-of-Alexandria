@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { getFightAssets } from '../environment/fight-assets';
 import { MoveDirection, PositionDto } from '../../../../models/game.models';
 
 /**
@@ -12,9 +13,8 @@ export class PlayerController {
     private loader = new GLTFLoader();
 
     private static readonly FIGHT_ASSETS: Record<string, { path: string; clipName: string }> = {
-        '/models/hero1.glb': { path: '/models/fight/hero1-fight.glb', clipName: 'Fight' },
+        '/models/hero1.glb': { path: '/models/fight/hero1-fight.glb', clipName: 'HeroFight' },
         '/models/hero2.glb': { path: '/models/fight/hero2-fight.glb', clipName: 'Fight' },
-        '/models/hero3.glb': { path: '/models/fight/hero3-fight.glb', clipName: 'Fight' },
         '/models/hero4.glb': { path: '/models/fight/hero4-fight.glb', clipName: 'HeroFight' }
     };
 
@@ -51,6 +51,8 @@ export class PlayerController {
         visualOffset: THREE.Vector3;
     };
     private terminal = false;
+    private hiddenByDeath = false;
+    private cameraAllowsHero = true;
     private requestVersion = 0;
     private deathScale?: THREE.Vector3;
     private deathRotationZ = 0;
@@ -60,9 +62,14 @@ export class PlayerController {
         return this.isMoving || this.awaitingServer || !!this.death;
     }
 
+    canRequestMove?: () => boolean;
     onDeathProgress?: (progress: number) => void;
     onDeathFinished?: () => void;
-    onFightStart?: (forward: THREE.Vector3) => boolean;
+    onFightStart?: (
+        forward: THREE.Vector3,
+        heroModelPath: string,
+        allowLegacyFight: boolean
+    ) => boolean | number;
 
     // Keyboard direction
     heldDirection: {
@@ -119,6 +126,7 @@ export class PlayerController {
             this.player.scale.set(1, 1, 1);
 
             this.scene.add(this.player);
+            this.applyVisibility();
 
             this.mixer = new THREE.AnimationMixer(this.player);
 
@@ -140,6 +148,8 @@ export class PlayerController {
 
             if (fightAsset) {
                 this.loader.load(fightAsset.path, (fightGltf) => {
+                    // Combined assets must never bind their two rigs to the regular hero.
+                    if (fightGltf.scene.getObjectByName('Mummy_MummyRig')) return;
                     const clip = fightGltf.animations.find(animation => animation.name === fightAsset.clipName);
                     if (!clip || !this.mixer) return;
                     this.fightAction = this.mixer.clipAction(clip);
@@ -155,7 +165,19 @@ export class PlayerController {
             });
     }
 
+    /** Camera visibility must never override a fight or terminal death. */
+    setCameraVisibility(visible: boolean): void {
+        this.cameraAllowsHero = visible;
+        this.applyVisibility();
+    }
+
+    private applyVisibility(): void {
+        if (this.player) this.player.visible = this.cameraAllowsHero && !this.hiddenByDeath;
+    }
+
     playAnimation(name: string): void {
+
+        if (this.hiddenByDeath || this.death?.phase === 'fight') return;
 
         const nextAction = this.actions[name];
 
@@ -213,7 +235,7 @@ export class PlayerController {
      */
     movePlayer(rowOffset: number, colOffset: number): boolean {
 
-        if (this.busy || this.terminal || !this.player || !this.moveHandler) {
+        if (this.busy || this.terminal || !this.player || !this.moveHandler || this.canRequestMove?.() === false) {
             return false;
         }
 
@@ -288,11 +310,14 @@ export class PlayerController {
         this.requestVersion++;
         this.awaitingServer = false;
         this.terminal = false;
-        this.fightAction?.stop();
+        this.mixer?.stopAllAction();
+        this.currentAction = undefined;
         this.restoreDeathPose();
+        if (this.death) this.onDeathFinished?.();
         this.death = undefined;
+        this.hiddenByDeath = false;
         this.snapTo(row, col);
-        if (this.player) this.player.visible = true;
+        this.applyVisibility();
     }
 
     private restoreDeathPose(): void {
@@ -320,7 +345,28 @@ export class PlayerController {
                 Math.cos(this.targetRotationY)
             );
 
-            if (this.fightAction && this.onFightStart?.(forward)) {
+            const allowLegacyFight = !!this.fightAction;
+            const fight = (getFightAssets(this.modelPath) || allowLegacyFight)
+                ? this.onFightStart?.(forward, this.modelPath, allowLegacyFight)
+                : false;
+
+            if (typeof fight === 'number' && fight > 0) {
+                // The combined hero + mummy GLB supplies both characters and
+                // their synchronized fight animation. Stop and hide the regular
+                // hero while that scene is playing so its idle pose cannot show
+                // through as a second character.
+                this.mixer?.stopAllAction();
+                this.currentAction = undefined;
+                this.hiddenByDeath = true;
+                this.applyVisibility();
+                death.visualOffset.set(0, 0, 0);
+                death.phase = 'fight';
+                death.elapsed = 0;
+                death.fightDuration = fight;
+                return;
+            }
+
+            if (fight === true && this.fightAction) {
                 death.visualOffset.copy(forward).multiplyScalar(-0.38);
                 this.player.position.copy(collisionCenter).add(death.visualOffset);
                 this.playFightAnimation();
@@ -337,9 +383,10 @@ export class PlayerController {
             death.elapsed += delta;
             if (death.elapsed < death.fightDuration) return;
 
-            death.phase = 'fall';
-            death.elapsed = 0;
-            this.playAnimation('Idle');
+            // The shared fight animation already depicts the defeat. Do not
+            // reveal an idle hero or play a second fall animation afterward.
+            this.completeDeath(death.destination);
+            return;
         }
 
         if (!this.deathScale) {
@@ -355,21 +402,34 @@ export class PlayerController {
         this.player.scale.copy(this.deathScale).multiplyScalar(Math.max(0.01, 1 - progress));
         this.onDeathProgress?.(progress);
         if (progress >= 1) {
-            this.restoreDeathPose();
-            this.death = undefined;
-            this.snapTo(death.destination.y, death.destination.x);
-            if (this.terminal) this.player.visible = false;
-            this.onDeathFinished?.();
-            this.onArrived?.();
+            this.completeDeath(death.destination);
         }
+    }
+
+    private completeDeath(destination: PositionDto): void {
+        this.hiddenByDeath = true;
+        this.applyVisibility();
+        this.mixer?.stopAllAction();
+        this.currentAction = undefined;
+        this.restoreDeathPose();
+        this.death = undefined;
+        this.onDeathFinished?.();
+
+        if (!this.terminal) {
+            this.snapTo(destination.y, destination.x);
+            this.hiddenByDeath = false;
+            this.playAnimation('Idle');
+            this.applyVisibility();
+        }
+        this.onArrived?.();
     }
 
     private playFightAnimation(): void {
         if (!this.fightAction) return;
-        this.currentAction?.fadeOut(0.12);
+        this.mixer?.stopAllAction();
         this.fightAction.reset().setLoop(THREE.LoopOnce, 1);
         this.fightAction.clampWhenFinished = true;
-        this.fightAction.fadeIn(0.12).play();
+        this.fightAction.setEffectiveWeight(1).play();
         this.currentAction = this.fightAction;
     }
 

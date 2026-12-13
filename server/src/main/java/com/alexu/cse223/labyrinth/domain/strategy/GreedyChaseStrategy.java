@@ -38,7 +38,14 @@ public class GreedyChaseStrategy implements EnemyMovementStrategy {
         this.fallback = fallback;
     }
 
-    /** Chases by Manhattan distance inside the radius and otherwise uses the random fallback. */
+    /**
+     * Chases by Manhattan distance inside the sensing radius and otherwise uses the random fallback.
+     *
+     * @param e enemy whose movement is being selected
+     * @param s current session and maze
+     * @param rng source used for fallback movement
+     * @return selected next cell
+     */
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
         EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);

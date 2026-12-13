@@ -12,7 +12,7 @@ From the project root, run the whole application:
 make run
 ```
 
-The run script stops existing listeners on ports 4200 and 8080 before starting both application parts. The client is at `http://127.0.0.1:4200`; its development proxy sends API requests to the server. To build and verify the server, including the required 80% line-coverage check:
+The run script stops existing listeners on ports 4200 and 8080 before starting both application parts. The client is at `http://127.0.0.1:4200`; its development proxy sends API requests to the server. To build and verify the server, including the 85% line-coverage check:
 
 ```bash
 mvn -f server/pom.xml clean -Pcoverage-enforce verify
@@ -32,17 +32,17 @@ npm --prefix client ci && npm --prefix client run build
 - [UML guide](docs/uml/README.md)
 - [Presentation video guide](docs/video/README.md)
 - [REST API reference](docs/api.md)
-- [Use-case diagram](docs/uml/use-cases.puml)
-- [Start-game sequence](docs/uml/start-game-sequence.puml)
-- [Move and HUD sequence](docs/uml/move-sequence.puml)
-- [Generated Javadoc](docs/javadoc/index.html)
+- [Complete UML model (17 pages)](docs/uml/labyrinth-of-alexandria-uml.drawio)
+- [Architecture model (4 editable pages)](docs/uml/architecture.drawio)
+- [Combined UML and architecture PDF (21 pages)](docs/uml/labyrinth-of-alexandria-uml.pdf)
+- [Generated Javadoc](docs/javadoc/apidocs/index.html)
 - [JaCoCo coverage report](docs/coverage/index.html)
 - [Final report](docs/report.pdf) (add the completed report before submission)
 
 ## Assumptions and game rules
 
 - Maze coordinates are zero-based: `x` is the column and `y` is the row. The top-left cell is `(0, 0)`.
-- A game starts with three lives. Wells and enemy contact each cost one life and return the hero to the entrance. A gem grants one life up to a maximum of five.
+- A game starts with three lives. Wells and enemy contact each cost one life and return the hero to the entrance only if lives remain. On the final life, the hero stays at the death cell and the game ends without a respawn. Enemy contact also defeats the attacking guardian; a legal seeded replacement can appear after surviving enemies move, but never on a terminal turn. A gem grants one life up to a maximum of five.
 - The player wins by reaching any exit and loses when lives reach zero. Finished games reject further moves.
 - Loopholes are paired portals. Entering one teleports the hero to its partner without immediately triggering the destination portal again.
 - Gems spawn on free floor cells with probability 0.15 per accepted turn, with at most three on the board.

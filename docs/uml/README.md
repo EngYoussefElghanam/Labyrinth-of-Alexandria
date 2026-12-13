@@ -1,10 +1,9 @@
-# UML guide
+# UML and architecture diagrams
 
-The editable PlantUML diagrams in this directory describe the current system. For build instructions and project assumptions, see the [root README](../../README.md); for request and response details, see the [API reference](../api.md).
+The editable [UML model](labyrinth-of-alexandria-uml.drawio) has 17 pages covering use cases, the domain, game behavior, API contracts, Angular MVC, sequences, activity/state models, and a turn scenario.
 
-- [`use-cases.puml`](use-cases.puml) — player and game use cases.
-- [`start-game-sequence.puml`](start-game-sequence.puml) — creation request across the client, controller, facade, builder, and repository.
-- [`move-sequence.puml`](move-sequence.puml) — move processing, events, HUD projection, and response.
-- [`domain-classes.puml`](domain-classes.puml) — core domain model and relationships.
+The editable [architecture model](architecture.drawio) keeps four architecture views together on separate pages: high-level, medium-level, package/component, and deployment. Low-level diagrams are omitted.
 
-Keep these sources in sync with the implemented endpoint and domain behavior. Exported PDF or PNG renderings for the submission can be added beside the editable `.puml` files.
+The [combined PDF](labyrinth-of-alexandria-uml.pdf) exports all 21 pages: the UML model followed by the four architecture views.
+
+Keep these diagrams in sync with the implementation. For build assumptions see the [root README](../../README.md), and for request and response details see the [API reference](../api.md).

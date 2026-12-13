@@ -57,7 +57,7 @@ class GameEngineTest {
             e.playTurn(Direction.DOWN);
             TurnOutcome o = e.playTurn(Direction.RIGHT);
             assertEquals(2 - i, o.state().getLives());
-            assertEquals(p(0, 0), o.state().getHeroPosition());
+            assertEquals(i == 2 ? p(1, 1) : p(0, 0), o.state().getHeroPosition());
         }
         assertEquals(GameStatus.LOST, s.getStatus());
         assertEquals(6, s.getTurnCount());
@@ -154,6 +154,7 @@ class GameEngineTest {
         TurnOutcome ended = engine(finalLife, STAY, 0, 0).playTurn(Direction.DOWN);
         assertEquals(0, ended.state().getLives());
         assertEquals(GameStatus.LOST, ended.state().getStatus());
+        assertEquals(p(1, 0), ended.state().getHeroPosition());
     }
 
     @Test
@@ -224,7 +225,27 @@ class GameEngineTest {
         assertEquals(GameStatus.LOST, result.state().getStatus());
         assertEquals(0, result.state().getLives());
         assertEquals(List.of(survivor), s.getEnemies());
+        assertEquals(p(1, 0), result.state().getHeroPosition());
         assertTrue(result.events().contains(new EnemyDefeated(0, p(1, 0), null)));
+        HudProjector hud = new HudProjector(s);
+        result.events().forEach(hud::onGameEvent);
+        assertEquals(p(1, 0), hud.getPosition());
+    }
+
+    @Test
+    void finalLifeLostToMovingEnemyDoesNotRespawnHeroOrAttacker() {
+        Enemy attacker = new Enemy("attacker", p(3, 4));
+        GameSession s = game(List.of(attacker), Set.of());
+        s.getHero().moveTo(p(3, 2));
+        s.getHero().loseLives();
+        s.getHero().loseLives();
+        TurnOutcome result = engine(s, (enemy, session, random) -> p(3, 3), 0, 0)
+                .playTurn(Direction.RIGHT);
+        assertEquals(GameStatus.LOST, result.state().getStatus());
+        assertEquals(p(3, 3), result.state().getHeroPosition());
+        assertEquals(0, result.state().getLives());
+        assertTrue(s.getEnemies().isEmpty());
+        assertTrue(result.events().contains(new EnemyDefeated(0, p(3, 3), null)));
     }
 
     @Test

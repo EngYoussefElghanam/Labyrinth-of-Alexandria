@@ -1,7 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LegacyTextMazeAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">The Labyrinth of Alexandria — Empty Skeleton</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.adapter.maze</a> &gt; <span class="el_source">LegacyTextMazeAdapter.java</span></div><h1>LegacyTextMazeAdapter.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.adapter.maze;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LegacyTextMazeAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">The Labyrinth of Alexandria</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.adapter.maze</a> &gt; <span class="el_source">LegacyTextMazeAdapter.java</span></div><h1>LegacyTextMazeAdapter.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.adapter.maze;
 
 import com.alexu.cse223.labyrinth.adapter.maze.JsonMazeSource.MazeSupport;
-import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
 import com.alexu.cse223.labyrinth.domain.model.Cell;
 import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
@@ -30,8 +29,8 @@ public class LegacyTextMazeAdapter implements MazeSource {
      * {@code /mazes/}.
      */
     public LegacyTextMazeAdapter() {
-<span class="fc" id="L33">        this(&quot;/mazes/&quot;);</span>
-<span class="fc" id="L34">    }</span>
+<span class="fc" id="L32">        this(&quot;/mazes/&quot;);</span>
+<span class="fc" id="L33">    }</span>
 
     /**
      * Creates a {@code LegacyTextMazeAdapter} reading {@code .txt} mazes from a
@@ -39,39 +38,39 @@ public class LegacyTextMazeAdapter implements MazeSource {
      *
      * @param basePath non-null classpath directory prefix
      */
-<span class="fc" id="L42">    public LegacyTextMazeAdapter(String basePath) {</span>
-<span class="fc" id="L43">        this.basePath = Objects.requireNonNull(basePath, &quot;basePath must not be null&quot;);</span>
-<span class="fc" id="L44">    }</span>
+<span class="fc" id="L41">    public LegacyTextMazeAdapter(String basePath) {</span>
+<span class="fc" id="L42">        this.basePath = Objects.requireNonNull(basePath, &quot;basePath must not be null&quot;);</span>
+<span class="fc" id="L43">    }</span>
 
     @Override
     public Maze load(String mazeId) {
-<span class="nc" id="L48">        MazeSupport.validateMazeId(mazeId);</span>
-<span class="nc bnc" id="L49" title="All 2 branches missed.">        String prefix = basePath.endsWith(&quot;/&quot;) ? basePath : basePath + &quot;/&quot;;</span>
-<span class="nc" id="L50">        String resourcePath = prefix + mazeId + &quot;.txt&quot;;</span>
+<span class="nc" id="L47">        MazeSupport.validateMazeId(mazeId);</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        String prefix = basePath.endsWith(&quot;/&quot;) ? basePath : basePath + &quot;/&quot;;</span>
+<span class="nc" id="L49">        String resourcePath = prefix + mazeId + &quot;.txt&quot;;</span>
 
-<span class="nc" id="L52">        try (InputStream input = getClass().getResourceAsStream(resourcePath)) {</span>
-<span class="nc bnc" id="L53" title="All 2 branches missed.">            if (input == null) {</span>
-<span class="nc" id="L54">                throw new IllegalArgumentException(&quot;Legacy maze file not found: &quot; + resourcePath);</span>
+<span class="nc" id="L51">        try (InputStream input = getClass().getResourceAsStream(resourcePath)) {</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">            if (input == null) {</span>
+<span class="nc" id="L53">                throw new IllegalArgumentException(&quot;Legacy maze file not found: &quot; + resourcePath);</span>
             }
-<span class="nc" id="L56">            List&lt;String&gt; lines = new ArrayList&lt;&gt;();</span>
-<span class="nc" id="L57">            try (BufferedReader reader = new BufferedReader(</span>
+<span class="nc" id="L55">            List&lt;String&gt; lines = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L56">            try (BufferedReader reader = new BufferedReader(</span>
                     new InputStreamReader(input, StandardCharsets.UTF_8))) {
                 String line;
-<span class="nc bnc" id="L60" title="All 2 branches missed.">                while ((line = reader.readLine()) != null) {</span>
-<span class="nc bnc" id="L61" title="All 2 branches missed.">                    if (!line.isBlank()) {</span>
-<span class="nc" id="L62">                        lines.add(line);</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">                while ((line = reader.readLine()) != null) {</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">                    if (!line.isBlank()) {</span>
+<span class="nc" id="L61">                        lines.add(line);</span>
                     }
                 }
             }
-<span class="nc" id="L66">            return adapt(mazeId, lines);</span>
-<span class="nc" id="L67">        } catch (IOException e) {</span>
-<span class="nc" id="L68">            throw new IllegalStateException(&quot;Failed to read legacy maze: &quot; + mazeId, e);</span>
+<span class="nc" id="L65">            return adapt(mazeId, lines);</span>
+<span class="nc" id="L66">        } catch (IOException e) {</span>
+<span class="nc" id="L67">            throw new IllegalStateException(&quot;Failed to read legacy maze: &quot; + mazeId, e);</span>
         }
     }
 
     @Override
-    public List&lt;MazeSummaryDto&gt; listAvailable() {
-<span class="nc" id="L74">        throw new UnsupportedOperationException(&quot;Catalogue listing is not supported for legacy text mazes&quot;);</span>
+    public List&lt;MazeSummary&gt; listAvailable() {
+<span class="nc" id="L73">        throw new UnsupportedOperationException(&quot;Catalogue listing is not supported for legacy text mazes&quot;);</span>
     }
 
     /**
@@ -86,55 +85,55 @@ public class LegacyTextMazeAdapter implements MazeSource {
      *                                  violates rules
      */
     public Maze adapt(String mazeId, List&lt;String&gt; lines) {
-<span class="fc" id="L89">        MazeSupport.validateMazeId(mazeId);</span>
-<span class="fc" id="L90">        Objects.requireNonNull(lines, &quot;lines must not be null&quot;);</span>
-<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        if (lines.isEmpty()) {</span>
-<span class="nc" id="L92">            throw new IllegalArgumentException(&quot;lines must not be empty&quot;);</span>
+<span class="fc" id="L88">        MazeSupport.validateMazeId(mazeId);</span>
+<span class="fc" id="L89">        Objects.requireNonNull(lines, &quot;lines must not be null&quot;);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if (lines.isEmpty()) {</span>
+<span class="nc" id="L91">            throw new IllegalArgumentException(&quot;lines must not be empty&quot;);</span>
         }
 
-<span class="fc" id="L95">        int height = lines.size();</span>
-<span class="fc" id="L96">        int width = lines.get(0).length();</span>
-<span class="fc" id="L97">        Cell[][] cells = new Cell[height][width];</span>
-<span class="fc" id="L98">        Position entrance = null;</span>
-<span class="fc" id="L99">        List&lt;Position&gt; exits = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L100">        Map&lt;Position, Position&gt; portals = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L94">        int height = lines.size();</span>
+<span class="fc" id="L95">        int width = lines.get(0).length();</span>
+<span class="fc" id="L96">        Cell[][] cells = new Cell[height][width];</span>
+<span class="fc" id="L97">        Position entrance = null;</span>
+<span class="fc" id="L98">        List&lt;Position&gt; exits = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L99">        Map&lt;Position, Position&gt; portals = new HashMap&lt;&gt;();</span>
 
-<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (int y = 0; y &lt; height; y++) {</span>
-<span class="fc" id="L103">            String row = Objects.requireNonNull(lines.get(y), &quot;row must not be null&quot;);</span>
-<span class="pc bpc" id="L104" title="1 of 2 branches missed.">            if (row.length() != width) {</span>
-<span class="nc" id="L105">                throw new IllegalArgumentException(&quot;All rows must have equal width at row &quot; + y);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int y = 0; y &lt; height; y++) {</span>
+<span class="fc" id="L102">            String row = Objects.requireNonNull(lines.get(y), &quot;row must not be null&quot;);</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">            if (row.length() != width) {</span>
+<span class="nc" id="L104">                throw new IllegalArgumentException(&quot;All rows must have equal width at row &quot; + y);</span>
             }
 
-<span class="fc bfc" id="L108" title="All 2 branches covered.">            for (int x = 0; x &lt; width; x++) {</span>
-<span class="fc" id="L109">                char ch = row.charAt(x);</span>
-<span class="fc" id="L110">                Position pos = new Position(y, x);</span>
-<span class="fc" id="L111">                Cell cell = mapCharToCell(pos, ch);</span>
-<span class="fc" id="L112">                cells[y][x] = cell;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            for (int x = 0; x &lt; width; x++) {</span>
+<span class="fc" id="L108">                char ch = row.charAt(x);</span>
+<span class="fc" id="L109">                Position pos = new Position(y, x);</span>
+<span class="fc" id="L110">                Cell cell = mapCharToCell(pos, ch);</span>
+<span class="fc" id="L111">                cells[y][x] = cell;</span>
 
-<span class="fc bfc" id="L114" title="All 2 branches covered.">                if (cell.getCellType() == CellType.ENTRANCE) {</span>
-<span class="fc" id="L115">                    entrance = pos;</span>
-<span class="fc bfc" id="L116" title="All 2 branches covered.">                } else if (cell.getCellType() == CellType.EXIT) {</span>
-<span class="fc" id="L117">                    exits.add(pos);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">                if (cell.getCellType() == CellType.ENTRANCE) {</span>
+<span class="fc" id="L114">                    entrance = pos;</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">                } else if (cell.getCellType() == CellType.EXIT) {</span>
+<span class="fc" id="L116">                    exits.add(pos);</span>
                 }
             }
         }
 
-<span class="fc" id="L122">        Maze maze = new Maze(mazeId, width, height, cells, entrance, exits, portals);</span>
-<span class="fc" id="L123">        MazeSupport.validateAllExitsReachable(maze);</span>
-<span class="fc" id="L124">        return maze;</span>
+<span class="fc" id="L121">        Maze maze = new Maze(mazeId, width, height, cells, entrance, exits, portals);</span>
+<span class="fc" id="L122">        MazeSupport.validateAllExitsReachable(maze);</span>
+<span class="fc" id="L123">        return maze;</span>
     }
 
     private Cell mapCharToCell(Position pos, char ch) {
-<span class="pc bpc" id="L128" title="3 of 7 branches missed.">        CellType type = switch (ch) {</span>
-<span class="fc" id="L129">            case '#' -&gt; CellType.WALL;</span>
-<span class="fc" id="L130">            case 'E' -&gt; CellType.ENTRANCE;</span>
-<span class="fc" id="L131">            case 'X' -&gt; CellType.EXIT;</span>
-<span class="nc" id="L132">            case 'W' -&gt; CellType.WELL;</span>
-<span class="nc" id="L133">            case 'P', 'L' -&gt; CellType.LOOPHOLE;</span>
-<span class="fc" id="L134">            case '.' -&gt; CellType.FLOOR;</span>
-<span class="nc" id="L135">            default -&gt; throw new IllegalArgumentException(&quot;Unsupported legacy maze character: '&quot; + ch + &quot;'&quot;);</span>
-<span class="fc" id="L136">        };</span>
-<span class="fc" id="L137">        return new Cell(pos, type);</span>
+<span class="pc bpc" id="L127" title="3 of 7 branches missed.">        CellType type = switch (ch) {</span>
+<span class="fc" id="L128">            case '#' -&gt; CellType.WALL;</span>
+<span class="fc" id="L129">            case 'E' -&gt; CellType.ENTRANCE;</span>
+<span class="fc" id="L130">            case 'X' -&gt; CellType.EXIT;</span>
+<span class="nc" id="L131">            case 'W' -&gt; CellType.WELL;</span>
+<span class="nc" id="L132">            case 'P', 'L' -&gt; CellType.LOOPHOLE;</span>
+<span class="fc" id="L133">            case '.' -&gt; CellType.FLOOR;</span>
+<span class="nc" id="L134">            default -&gt; throw new IllegalArgumentException(&quot;Unsupported legacy maze character: '&quot; + ch + &quot;'&quot;);</span>
+<span class="fc" id="L135">        };</span>
+<span class="fc" id="L136">        return new Cell(pos, type);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

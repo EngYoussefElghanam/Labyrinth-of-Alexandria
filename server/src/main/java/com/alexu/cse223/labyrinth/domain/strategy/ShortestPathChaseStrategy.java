@@ -14,7 +14,15 @@ public final class ShortestPathChaseStrategy implements EnemyMovementStrategy {
     public ShortestPathChaseStrategy() {}
 
 
-    /** Uses BFS to choose the first step of a shortest legal path to the hero. */
+    /**
+     * Uses breadth-first search to choose the first step of a shortest legal path to the hero.
+     * If no path exists, chooses a legal neighbor at random or stays in place when trapped.
+     *
+     * @param e enemy whose movement is being selected
+     * @param s current session and maze
+     * @param rng source used if the hero cannot be reached
+     * @return selected next cell
+     */
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
         EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);
