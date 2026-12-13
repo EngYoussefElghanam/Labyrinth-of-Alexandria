@@ -14,17 +14,17 @@
 
   <!-- Server status message (connecting / error) -->
   @if (currentScreen() === 'menu' && (loading() || session.error())) {
-    @if (loading()) {
-    <div class="loading-card" role="status" aria-live="polite">
-      <span class="loading-mark" aria-hidden="true">𓂀</span>
-      <p class="loading-title">ENTERING THE LABYRINTH</p>
-      <p class="loading-message">Preparing the ancient passages…</p>
-      <p class="loading-fact-label">TEMPLE WISDOM</p>
-      <p class="loading-fact">{{ loadingFact() }}</p>
-    </div>
-    } @else {
-    <div class="server-status" role="status">{{ session.error() }}</div>
-    }
+  @if (loading()) {
+  <div class="loading-card" role="status" aria-live="polite">
+    <span class="loading-mark" aria-hidden="true">-</span>
+    <p class="loading-title">ENTERING THE LABYRINTH</p>
+    <p class="loading-message">Preparing the ancient passages…</p>
+    <p class="loading-fact-label">TEMPLE WISDOM</p>
+    <p class="loading-fact">{{ loadingFact() }}</p>
+  </div>
+  } @else {
+  <div class="server-status" role="status">{{ session.error() }}</div>
+  }
   }
 
   <!-- Gameplay -->
