@@ -370,22 +370,13 @@ Other current boundaries are in-memory storage, a straight-bearing compass, the 
 | Generated Javadoc | `docs/javadoc/` |
 | JaCoCo report | [docs/coverage/index.html](docs/coverage/index.html) |
 | Final project report | `docs/report.pdf` |
-| Presentation video | `docs/video/presentation.mp4` (or the final submitted video link) |
+| Presentation video | [docs/video/README.md](docs/video/README.md) |
 
 The UML folder contains the use-case model with include/extend relationships and the textual play-one-turn scenario, API sequence diagrams, class diagrams, architecture views, activity diagram and lifecycle state machine. Keep editable sources and PNG/PDF exports synchronized with the final implementation. The final report contains the design rationale, pattern table, coverage figure, assumptions and team contribution statement.
 
 ### Presentation video
 
-The presentation must be at most ten minutes, in MP4 format. All four team members present a part. The demo shows the submitted commit hash before gameplay, followed by a win, life loss, loophole, gem collection and difficulty change. Place the final video at [docs/video/presentation.mp4](docs/video/presentation.mp4), or replace this link with the actual submitted video URL once uploaded. The asset-free archive does not contain the final video.
-
-Before recording:
-
-```bash
-git rev-parse HEAD
-git status --short
-```
-
-The demonstrated code must match the submitted commit. Submit the repository link or `CSE223_Project_Team<NN>.zip` with the server, client and assets, generated Javadoc and coverage HTML, UML sources and exports, final report, README and video. The course report limit is 12 pages excluding diagrams.
+See the [presentation video page](docs/video/README.md) for the video link.
 
 ## References
 

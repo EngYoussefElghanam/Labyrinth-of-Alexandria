@@ -12,20 +12,6 @@ public class EnemyMovementUtils {
     /** Creates the movement helper. */
     public EnemyMovementUtils() {}
 
-    /** Returns the four cells next to a position without checking the maze.
-     * @param position starting cell
-     * @return adjacent positions, which may be outside the maze
-     */
-    public static List<Position> getNeighbors(Position position) {
-        List<Position> neighbors = new ArrayList<>();
-
-        for (Direction direction : Direction.values()) {
-            neighbors.add(position.translate(direction));
-        }
-
-        return neighbors;
-    }
-
     /** Returns adjacent cells inside the maze that enemies can enter.
      * @param position starting cell
      * @param maze maze that limits movement
