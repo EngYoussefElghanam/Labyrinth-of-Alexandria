@@ -2,43 +2,68 @@
 
 import lombok.Getter;
 
+/** Player character state, including lives and the number of collected gems. */
 @Getter
 public class Hero {
+    /** Current grid location. */
     private Position position;
+    /** Current lives, from zero through the fixed maximum. */
     private int lives;
+    /** Total gems collected during the game. */
     private int gemsCollected;
+    /** Maximum life count, fixed at five. */
     private final int maxNumOfLives;
 
-    /** Creates a hero with the supplied starting lives and the fixed five-life cap. */
-<span class="fc" id="L13">    public Hero(Position position, int startingLives) {</span>
-<span class="pc bpc" id="L14" title="3 of 6 branches missed.">        if (position == null || startingLives &lt;= 0 || startingLives &gt; 5) {</span>
-<span class="nc" id="L15">            throw new IllegalArgumentException(&quot;Invalid Data of Hero&quot;);</span>
+    /**
+     * Creates a hero with a valid starting position and between one and five lives.
+     *
+     * @param position starting grid location
+     * @param startingLives initial lives
+     * @throws IllegalArgumentException if the position is null or lives are outside 1–5
+     */
+<span class="fc" id="L24">    public Hero(Position position, int startingLives) {</span>
+<span class="pc bpc" id="L25" title="3 of 6 branches missed.">        if (position == null || startingLives &lt;= 0 || startingLives &gt; 5) {</span>
+<span class="nc" id="L26">            throw new IllegalArgumentException(&quot;Invalid Data of Hero&quot;);</span>
         }
 
-<span class="fc" id="L18">        this.position = position;</span>
-<span class="fc" id="L19">        this.lives = startingLives;</span>
-<span class="fc" id="L20">        this.maxNumOfLives = 5; // Starting lives and the game-wide life cap are distinct.</span>
-<span class="fc" id="L21">        this.gemsCollected = 0;</span>
-<span class="fc" id="L22">    }</span>
+<span class="fc" id="L29">        this.position = position;</span>
+<span class="fc" id="L30">        this.lives = startingLives;</span>
+<span class="fc" id="L31">        this.maxNumOfLives = 5; // Starting lives and the game-wide life cap are distinct.</span>
+<span class="fc" id="L32">        this.gemsCollected = 0;</span>
+<span class="fc" id="L33">    }</span>
 
+    /**
+     * Places the hero at a new non-null grid location.
+     *
+     * @param newPosition destination position
+     * @throws IllegalArgumentException if the destination is null
+     */
     public void moveTo(Position newPosition) {
-<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        if (newPosition == null) throw new IllegalArgumentException(&quot;Position must not  equal null&quot;);</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">        if (newPosition == null) throw new IllegalArgumentException(&quot;Position must not  equal null&quot;);</span>
 
-<span class="fc" id="L27">        this.position = newPosition;</span>
-<span class="fc" id="L28">    }</span>
+<span class="fc" id="L44">        this.position = newPosition;</span>
+<span class="fc" id="L45">    }</span>
 
+    /** Adds one life unless the five-life cap has already been reached. */
     public void gainLives() {
-<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (this.lives &lt; maxNumOfLives) this.lives++;</span>
-<span class="fc" id="L32">    }</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (this.lives &lt; maxNumOfLives) this.lives++;</span>
+<span class="fc" id="L50">    }</span>
 
+    /** Removes one life when at least one life remains. */
     public void loseLives() {
-<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        if (this.lives &gt; 0) this.lives--;</span>
-<span class="fc" id="L36">    }</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        if (this.lives &gt; 0) this.lives--;</span>
+<span class="fc" id="L55">    }</span>
 
+    /**
+     * Adds a positive number of collected gems to the score.
+     *
+     * @param numOfGems positive number of gems collected
+     * @throws IllegalArgumentException if the count is not positive
+     */
     public void gainGems(int numOfGems) {
-<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (numOfGems &lt;= 0) throw new IllegalArgumentException();</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (numOfGems &lt;= 0) throw new IllegalArgumentException();</span>
 
-<span class="fc" id="L41">        this.gemsCollected += numOfGems;</span>
-<span class="fc" id="L42">    }</span>
+<span class="fc" id="L66">        this.gemsCollected += numOfGems;</span>
+<span class="fc" id="L67">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -124,7 +124,7 @@ public class HudProjector implements GameEventObserver {
     }
 
     /** Returns all current HUD values in one snapshot.
-     * @return current HUD snapshot
+     * @return current HUD snapshotlistMazes
      */
     public synchronized HudSnapshot snapshot() {
         return new HudSnapshot(

@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.UUID;
 import lombok.Getter;
 
+/** Immutable snapshot returned to application and presentation layers. */
 @Getter
 public class GameState {
     private final UUID gameId;
@@ -19,6 +20,22 @@ public class GameState {
     private final List&lt;Position&gt; gems;
     private final Duration elapsed;
 
+    /**
+     * Creates a snapshot and copies both position lists so callers cannot mutate game state.
+     *
+     * @param gameId unique session identifier
+     * @param mazeId maze catalogue identifier
+     * @param status current game lifecycle status
+     * @param heroPosition hero coordinate
+     * @param lives remaining lives
+     * @param turnCount accepted turns completed
+     * @param gemsCollected total gems collected
+     * @param enemies current enemy coordinates
+     * @param gems current gem coordinates
+     * @param elapsed elapsed play duration
+     * @throws IllegalArgumentException if mazeId is blank or any count is negative
+     * @throws NullPointerException if a required object or collection is null
+     */
     public GameState(
             UUID gameId,
             String mazeId,
@@ -29,30 +46,30 @@ public class GameState {
             int gemsCollected,
             List&lt;Position&gt; enemies,
             List&lt;Position&gt; gems,
-<span class="fc" id="L32">            Duration elapsed) {</span>
+<span class="fc" id="L49">            Duration elapsed) {</span>
 
-<span class="fc" id="L34">        this.gameId = Objects.requireNonNull(gameId, &quot;gameId must not be null&quot;);</span>
-<span class="pc bpc" id="L35" title="2 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId must not be null or blank&quot;);</span>
+<span class="fc" id="L51">        this.gameId = Objects.requireNonNull(gameId, &quot;gameId must not be null&quot;);</span>
+<span class="pc bpc" id="L52" title="2 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId must not be null or blank&quot;);</span>
 
-<span class="fc" id="L37">        this.mazeId = mazeId;</span>
-<span class="fc" id="L38">        this.status = Objects.requireNonNull(status, &quot;status must not be null&quot;);</span>
-<span class="fc" id="L39">        this.heroPosition = Objects.requireNonNull(heroPosition, &quot;heroPosition must not be null&quot;);</span>
+<span class="fc" id="L54">        this.mazeId = mazeId;</span>
+<span class="fc" id="L55">        this.status = Objects.requireNonNull(status, &quot;status must not be null&quot;);</span>
+<span class="fc" id="L56">        this.heroPosition = Objects.requireNonNull(heroPosition, &quot;heroPosition must not be null&quot;);</span>
 
-<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        if (lives &lt; 0) throw new IllegalArgumentException(&quot;lives must not be negative&quot;);</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (lives &lt; 0) throw new IllegalArgumentException(&quot;lives must not be negative&quot;);</span>
 
-<span class="pc bpc" id="L43" title="1 of 2 branches missed.">        if (turnCount &lt; 0) throw new IllegalArgumentException(&quot;turnCount must not be negative&quot;);</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        if (turnCount &lt; 0) throw new IllegalArgumentException(&quot;turnCount must not be negative&quot;);</span>
 
-<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        if (gemsCollected &lt; 0) throw new IllegalArgumentException(&quot;gemsCollected must not be negative&quot;);</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        if (gemsCollected &lt; 0) throw new IllegalArgumentException(&quot;gemsCollected must not be negative&quot;);</span>
 
-<span class="fc" id="L47">        Objects.requireNonNull(enemies, &quot;enemies must not be null&quot;);</span>
-<span class="fc" id="L48">        Objects.requireNonNull(gems, &quot;gems must not be null&quot;);</span>
-<span class="fc" id="L49">        this.elapsed = Objects.requireNonNull(elapsed, &quot;elapsed must not be null&quot;);</span>
+<span class="fc" id="L64">        Objects.requireNonNull(enemies, &quot;enemies must not be null&quot;);</span>
+<span class="fc" id="L65">        Objects.requireNonNull(gems, &quot;gems must not be null&quot;);</span>
+<span class="fc" id="L66">        this.elapsed = Objects.requireNonNull(elapsed, &quot;elapsed must not be null&quot;);</span>
 
-<span class="fc" id="L51">        this.lives = lives;</span>
-<span class="fc" id="L52">        this.turnCount = turnCount;</span>
-<span class="fc" id="L53">        this.gemsCollected = gemsCollected;</span>
-<span class="fc" id="L54">        this.enemies = List.copyOf(enemies);</span>
-<span class="fc" id="L55">        this.gems = List.copyOf(gems);</span>
-<span class="fc" id="L56">    }</span>
+<span class="fc" id="L68">        this.lives = lives;</span>
+<span class="fc" id="L69">        this.turnCount = turnCount;</span>
+<span class="fc" id="L70">        this.gemsCollected = gemsCollected;</span>
+<span class="fc" id="L71">        this.enemies = List.copyOf(enemies);</span>
+<span class="fc" id="L72">        this.gems = List.copyOf(gems);</span>
+<span class="fc" id="L73">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

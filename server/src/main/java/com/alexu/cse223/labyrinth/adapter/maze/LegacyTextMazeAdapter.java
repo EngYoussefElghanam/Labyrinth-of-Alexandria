@@ -1,7 +1,6 @@
 package com.alexu.cse223.labyrinth.adapter.maze;
 
 import com.alexu.cse223.labyrinth.adapter.maze.JsonMazeSource.MazeSupport;
-import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
 import com.alexu.cse223.labyrinth.domain.model.Cell;
 import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
@@ -70,7 +69,7 @@ public class LegacyTextMazeAdapter implements MazeSource {
     }
 
     @Override
-    public List<MazeSummaryDto> listAvailable() {
+    public List<MazeSummary> listAvailable() {
         throw new UnsupportedOperationException("Catalogue listing is not supported for legacy text mazes");
     }
 

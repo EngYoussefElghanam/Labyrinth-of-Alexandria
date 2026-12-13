@@ -3,36 +3,64 @@
 import java.util.Objects;
 import lombok.*;
 
+/** Immutable, zero-based maze coordinate; x is the column and y is the row. */
 @Getter
 public class Position {
+    /** Row index, increasing downward. */
     private final int y;
+    /** Column index, increasing to the right. */
     private final int x;
 
-<span class="fc" id="L11">    public Position(int y, int x) {</span>
-<span class="fc bfc" id="L12" title="All 4 branches covered.">        if (x &lt; 0 || y &lt; 0) throw new IllegalArgumentException(&quot;Position coordinates must not be negative&quot;);</span>
-<span class="fc" id="L13">        this.x = x;</span>
-<span class="fc" id="L14">        this.y = y;</span>
-<span class="fc" id="L15">    }</span>
+    /**
+     * Creates a coordinate after rejecting negative row or column values.
+     *
+     * @param y zero-based row index
+     * @param x zero-based column index
+     * @throws IllegalArgumentException if either coordinate is negative
+     */
+<span class="fc" id="L21">    public Position(int y, int x) {</span>
+<span class="fc bfc" id="L22" title="All 4 branches covered.">        if (x &lt; 0 || y &lt; 0) throw new IllegalArgumentException(&quot;Position coordinates must not be negative&quot;);</span>
+<span class="fc" id="L23">        this.x = x;</span>
+<span class="fc" id="L24">        this.y = y;</span>
+<span class="fc" id="L25">    }</span>
 
+    /**
+     * Compares coordinates by row and column.
+     *
+     * @param otherPosition object to compare with this coordinate
+     * @return true when both coordinates have the same x and y values
+     */
     @Override
     public boolean equals(Object otherPosition) {
-<span class="fc bfc" id="L19" title="All 2 branches covered.">        if (this == otherPosition) return true;</span>
-<span class="pc bpc" id="L20" title="1 of 2 branches missed.">        if (!(otherPosition instanceof Position other)) return false;</span>
-<span class="fc bfc" id="L21" title="All 4 branches covered.">        return (other.x == this.x) &amp;&amp; (other.y == this.y);</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (this == otherPosition) return true;</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (!(otherPosition instanceof Position other)) return false;</span>
+<span class="fc bfc" id="L37" title="All 4 branches covered.">        return (other.x == this.x) &amp;&amp; (other.y == this.y);</span>
     }
 
+    /**
+     * Produces a hash consistent with coordinate equality.
+     *
+     * @return hash code derived from x and y
+     */
     @Override
     public int hashCode() {
-<span class="fc" id="L26">        return Objects.hash(this.x, this.y);</span>
+<span class="fc" id="L47">        return Objects.hash(this.x, this.y);</span>
     }
 
+    /**
+     * Returns the adjacent coordinate in the requested cardinal direction.
+     *
+     * @param directionMove direction to apply to this coordinate
+     * @return new coordinate one cell away
+     * @throws IllegalArgumentException if the direction is null or translation crosses the zero boundary
+     */
     public Position translate(Direction directionMove) {
-<span class="pc bpc" id="L30" title="1 of 2 branches missed.">        if (directionMove == null) throw new IllegalArgumentException(&quot;direction move must not be null&quot;);</span>
-<span class="fc bfc" id="L31" title="All 4 branches covered.">        return switch (directionMove) {</span>
-<span class="fc" id="L32">            case UP -&gt; new Position(y - 1, x);</span>
-<span class="fc" id="L33">            case DOWN -&gt; new Position(y + 1, x);</span>
-<span class="fc" id="L34">            case LEFT -&gt; new Position(y, x - 1);</span>
-<span class="fc" id="L35">            case RIGHT -&gt; new Position(y, x + 1);</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (directionMove == null) throw new IllegalArgumentException(&quot;direction move must not be null&quot;);</span>
+<span class="fc bfc" id="L59" title="All 4 branches covered.">        return switch (directionMove) {</span>
+<span class="fc" id="L60">            case UP -&gt; new Position(y - 1, x);</span>
+<span class="fc" id="L61">            case DOWN -&gt; new Position(y + 1, x);</span>
+<span class="fc" id="L62">            case LEFT -&gt; new Position(y, x - 1);</span>
+<span class="fc" id="L63">            case RIGHT -&gt; new Position(y, x + 1);</span>
         };
     }
 }

@@ -169,6 +169,7 @@ export class GameBoardComponent implements AfterViewInit, OnDestroy {
     this.entities.sync(state, true);
     this.playerController.onDeathProgress = progress => this.entities.animateDefeat(progress);
     this.playerController.onDeathFinished = () => this.entities.finishDefeat();
+    this.playerController.onFightStart = forward => this.entities.startFight(forward);
 
     // camera controller
     this.cameraController = new CameraController(

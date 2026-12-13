@@ -18,7 +18,7 @@ public class InMemoryGameRepository implements GameRepository {
      * @param registry registry used to store sessions
      * @throws NullPointerException if the registry is null
      */
-    public InMemoryGameRepository(GameRegistry registry) {
+    private InMemoryGameRepository(GameRegistry registry) {
         this.registry = Objects.requireNonNull(registry, "registry must not be null");
     }
 

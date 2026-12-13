@@ -10,7 +10,14 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 /** Converts application errors into a consistent JSON response body. */
 @RestControllerAdvice
-<span class="fc" id="L13">public class ApiExceptionHandler {</span>
+public class ApiExceptionHandler {
+    /** Creates the exception-to-HTTP response handler. */
+<span class="fc" id="L15">    public ApiExceptionHandler() {}</span>
+
+    /** Converts invalid input and rejected moves to a 400 response.
+     * @param error exception raised while handling the request
+     * @return JSON error response with status 400
+     */
     @ExceptionHandler({
         IllegalArgumentException.class,
         IllegalMoveException.class,
@@ -19,27 +26,39 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
         MethodArgumentTypeMismatchException.class
     })
     public ResponseEntity&lt;ApiErrorDto&gt; badRequest(Exception error) {
-<span class="fc" id="L22">        return response(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, error.getMessage());</span>
+<span class="fc" id="L29">        return response(HttpStatus.BAD_REQUEST, &quot;BAD_REQUEST&quot;, error.getMessage());</span>
     }
 
+    /** Converts a missing game to a 404 response.
+     * @param error missing-game exception
+     * @return JSON error response with status 404
+     */
     @ExceptionHandler(GameNotFoundException.class)
     public ResponseEntity&lt;ApiErrorDto&gt; notFound(GameNotFoundException error) {
-<span class="fc" id="L27">        return response(HttpStatus.NOT_FOUND, &quot;GAME_NOT_FOUND&quot;, error.getMessage());</span>
+<span class="fc" id="L38">        return response(HttpStatus.NOT_FOUND, &quot;GAME_NOT_FOUND&quot;, error.getMessage());</span>
     }
 
+    /** Converts a missing maze to a 404 response.
+     * @param error missing-maze exception
+     * @return JSON error response with status 404
+     */
     @ExceptionHandler(MazeNotFoundException.class)
     public ResponseEntity&lt;ApiErrorDto&gt; mazeNotFound(MazeNotFoundException error) {
-<span class="nc" id="L32">        return response(HttpStatus.NOT_FOUND, &quot;MAZE_NOT_FOUND&quot;, error.getMessage());</span>
+<span class="nc" id="L47">        return response(HttpStatus.NOT_FOUND, &quot;MAZE_NOT_FOUND&quot;, error.getMessage());</span>
     }
 
+    /** Converts a move after game completion to a 409 response.
+     * @param error finished-game exception
+     * @return JSON error response with status 409
+     */
     @ExceptionHandler(GameAlreadyFinishedException.class)
     public ResponseEntity&lt;ApiErrorDto&gt; conflict(GameAlreadyFinishedException error) {
-<span class="fc" id="L37">        return response(HttpStatus.CONFLICT, &quot;GAME_FINISHED&quot;, error.getMessage());</span>
+<span class="fc" id="L56">        return response(HttpStatus.CONFLICT, &quot;GAME_FINISHED&quot;, error.getMessage());</span>
     }
 
     private ResponseEntity&lt;ApiErrorDto&gt; response(HttpStatus status, String code, String message) {
-<span class="fc" id="L41">        return ResponseEntity.status(status)</span>
-<span class="pc bpc" id="L42" title="1 of 2 branches missed.">                .body(new ApiErrorDto(code, message == null ? status.getReasonPhrase() : message));</span>
+<span class="fc" id="L60">        return ResponseEntity.status(status)</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">                .body(new ApiErrorDto(code, message == null ? status.getReasonPhrase() : message));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

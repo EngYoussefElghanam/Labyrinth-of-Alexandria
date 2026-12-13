@@ -17,6 +17,7 @@ import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.domain.random.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.strategy.EnemyStrategyRegistry;
 import com.alexu.cse223.labyrinth.repository.GameRepository;
+import com.alexu.cse223.labyrinth.repository.GameRegistry;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
@@ -32,145 +33,206 @@ public class DefaultGameFacade implements GameFacade {
     private final MazeSource mazeSource;
     private final ObjectProvider&lt;GameSessionBuilder&gt; builders;
     private final EnemyStrategyRegistry strategies;
-<span class="fc" id="L35">    private final ConcurrentHashMap&lt;UUID, Runtime&gt; runtimes = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L36">    private final GameRegistry registry = GameRegistry.getInstance();</span>
+<span class="fc" id="L37">    private final ConcurrentHashMap&lt;UUID, Runtime&gt; runtimes = new ConcurrentHashMap&lt;&gt;();</span>
 
+    /** Connects the facade to maze loading, session building, storage, and strategies.
+     * @param repository stores active game sessions
+     * @param mazeSource loads maze definitions
+     * @param builders creates configured sessions
+     * @param strategies selects enemy movement by difficulty
+     */
     public DefaultGameFacade(
             GameRepository repository,
             MazeSource mazeSource,
             ObjectProvider&lt;GameSessionBuilder&gt; builders,
-<span class="fc" id="L41">            EnemyStrategyRegistry strategies) {</span>
-<span class="fc" id="L42">        this.repository = repository;</span>
-<span class="fc" id="L43">        this.mazeSource = mazeSource;</span>
-<span class="fc" id="L44">        this.builders = builders;</span>
-<span class="fc" id="L45">        this.strategies = strategies;</span>
-<span class="fc" id="L46">    }</span>
+<span class="fc" id="L49">            EnemyStrategyRegistry strategies) {</span>
+<span class="fc" id="L50">        this.repository = repository;</span>
+<span class="fc" id="L51">        this.mazeSource = mazeSource;</span>
+<span class="fc" id="L52">        this.builders = builders;</span>
+<span class="fc" id="L53">        this.strategies = strategies;</span>
+<span class="fc" id="L54">    }</span>
 
+    /** Starts a new game and returns its initial state.
+     * @param command maze, difficulty, player name, and optional seed
+     * @return initial game state
+     * @throws IllegalArgumentException if the command or its required values are invalid
+     * @throws InvalidMazeException if the maze data is invalid
+     * @throws MazeNotFoundException if the maze file is missing
+     */
     @Override
     public GameState startGame(StartGameCommand command) {
-<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (command == null) throw new IllegalArgumentException(&quot;Request is required&quot;);</span>
-<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        long seed = command.seed() == null ? ThreadLocalRandom.current().nextLong() : command.seed();</span>
-<span class="fc" id="L52">        GameSession session = createSession(command.mazeId(), command.playerName(), command.levelId(), seed);</span>
-<span class="fc" id="L53">        install(session);</span>
-<span class="fc" id="L54">        return session.snapshot();</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (command == null) throw new IllegalArgumentException(&quot;Request is required&quot;);</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        long seed = command.seed() == null ? ThreadLocalRandom.current().nextLong() : command.seed();</span>
+<span class="fc" id="L67">        GameSession session = createSession(command.mazeId(), command.playerName(), command.levelId(), seed);</span>
+<span class="fc" id="L68">        install(session);</span>
+<span class="fc" id="L69">        return session.snapshot();</span>
     }
 
+    /** Applies one move and returns the resulting turn.
+     * @param id id of the active game
+     * @param direction direction to move
+     * @return accepted turn outcome
+     * @throws GameNotFoundException if the game id is unknown
+     * @throws GameAlreadyFinishedException if the game has ended
+     * @throws IllegalMoveException if the move is rejected by the engine
+     * @throws IllegalArgumentException if the direction is null
+     */
     @Override
     public TurnOutcome move(UUID id, Direction direction) {
-<span class="fc" id="L59">        GameSession session = find(id);</span>
-<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        if (direction == null) throw new IllegalArgumentException(&quot;Direction is required&quot;);</span>
-<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (session.getStatus() != GameStatus.IN_PROGRESS) throw new GameAlreadyFinishedException();</span>
-<span class="fc" id="L62">        TurnOutcome result = runtime(id).engine.playTurn(direction);</span>
-<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (result.rejection() != TurnOutcome.Rejection.NONE)</span>
-<span class="fc" id="L64">            throw new IllegalMoveException(</span>
-<span class="fc" id="L65">                    &quot;Move rejected: &quot; + result.rejection().name());</span>
-<span class="fc" id="L66">        repository.save(session);</span>
-<span class="fc" id="L67">        return result;</span>
+<span class="fc" id="L83">        GameSession session = find(id);</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (direction == null) throw new IllegalArgumentException(&quot;Direction is required&quot;);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (session.getStatus() != GameStatus.IN_PROGRESS) throw new GameAlreadyFinishedException();</span>
+<span class="fc" id="L86">        TurnOutcome result = runtime(id).engine.playTurn(direction);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (result.rejection() != TurnOutcome.Rejection.NONE)</span>
+<span class="fc" id="L88">            throw new IllegalMoveException(</span>
+<span class="fc" id="L89">                    &quot;Move rejected: &quot; + result.rejection().name());</span>
+<span class="fc" id="L90">        repository.save(session);</span>
+<span class="fc" id="L91">        return result;</span>
     }
 
+    /** Returns a copy of the current game state.
+     * @param id id of the game
+     * @return current game state
+     * @throws GameNotFoundException if the game id is unknown
+     */
     @Override
     public GameState getGame(UUID id) {
-<span class="nc" id="L72">        return find(id).snapshot();</span>
+<span class="nc" id="L101">        return find(id).snapshot();</span>
     }
 
+    /** Returns the current HUD values for a game.
+     * @param id id of the game
+     * @return HUD snapshot
+     * @throws GameNotFoundException if the game id is unknown
+     */
     @Override
     public HudSnapshot getHud(UUID id) {
-<span class="fc" id="L77">        find(id);</span>
-<span class="fc" id="L78">        return runtime(id).hud.snapshot();</span>
+<span class="fc" id="L111">        find(id);</span>
+<span class="fc" id="L112">        return runtime(id).hud.snapshot();</span>
     }
 
+    /** Replaces a game with a fresh session using its original settings.
+     * @param id id of the game to restart
+     * @return initial state of the replacement game
+     * @throws GameNotFoundException if the game id is unknown
+     */
     @Override
     public GameState restart(UUID id) {
-<span class="fc" id="L83">        GameSession old = find(id);</span>
-<span class="fc" id="L84">        GameSession fresh = createSession(old.getMaze().getId(), old.getPlayerName(), old.getLevelId(), old.getSeed());</span>
-<span class="fc" id="L85">        repository.deleteById(id);</span>
-<span class="fc" id="L86">        runtimes.remove(id);</span>
-<span class="fc" id="L87">        install(fresh);</span>
-<span class="fc" id="L88">        return fresh.snapshot();</span>
+<span class="fc" id="L122">        GameSession old = find(id);</span>
+<span class="fc" id="L123">        GameSession fresh = createSession(old.getMaze().getId(), old.getPlayerName(), old.getLevelId(), old.getSeed());</span>
+<span class="fc" id="L124">        repository.deleteById(id);</span>
+<span class="fc" id="L125">        runtimes.remove(id);</span>
+<span class="fc" id="L126">        install(fresh);</span>
+<span class="fc" id="L127">        return fresh.snapshot();</span>
     }
 
+    /** Removes a game and its runtime data.
+     * @param id id of the game to delete
+     * @throws GameNotFoundException if the game id is unknown
+     */
     @Override
     public void delete(UUID id) {
-<span class="fc" id="L93">        find(id);</span>
-<span class="fc" id="L94">        repository.deleteById(id);</span>
-<span class="fc" id="L95">        runtimes.remove(id);</span>
-<span class="fc" id="L96">    }</span>
+<span class="fc" id="L136">        find(id);</span>
+<span class="fc" id="L137">        repository.deleteById(id);</span>
+<span class="fc" id="L138">        runtimes.remove(id);</span>
+<span class="fc" id="L139">    }</span>
 
+    /** Lists the mazes available to start.
+     * @return maze ids and dimensions
+     */
     @Override
     public List&lt;MazeSummaryDto&gt; listMazes() {
-<span class="fc" id="L100">        return mazeSource.listAvailable();</span>
+<span class="fc" id="L146">        return mazeSource.listAvailable();</span>
     }
 
     private GameSession find(UUID id) {
-<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (id == null) throw new IllegalArgumentException(&quot;Game id is required&quot;);</span>
-<span class="fc" id="L105">        return repository.findById(id).orElseThrow(() -&gt; new GameNotFoundException(id));</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (id == null) throw new IllegalArgumentException(&quot;Game id is required&quot;);</span>
+<span class="fc" id="L151">        return repository.findById(id).orElseThrow(() -&gt; new GameNotFoundException(id));</span>
     }
 
     private Runtime runtime(UUID id) {
-<span class="fc" id="L109">        Runtime found = runtimes.get(id);</span>
-<span class="pc bpc" id="L110" title="1 of 2 branches missed.">        if (found == null) throw new IllegalStateException(&quot;Runtime unavailable for game &quot; + id);</span>
-<span class="fc" id="L111">        return found;</span>
+<span class="fc" id="L155">        Runtime found = runtimes.get(id);</span>
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">        if (found == null) throw new IllegalStateException(&quot;Runtime unavailable for game &quot; + id);</span>
+<span class="fc" id="L157">        return found;</span>
     }
 
     private void install(GameSession session) {
-<span class="fc" id="L115">        InProcessGameEventPublisher publisher = new InProcessGameEventPublisher();</span>
-<span class="fc" id="L116">        HudProjector hud = new HudProjector(session);</span>
-<span class="fc" id="L117">        publisher.subscribe(hud);</span>
-<span class="fc" id="L118">        GameEngine engine = new GameEngine(session, strategies.resolve(session.getLevelId()), publisher, 0.15, 3);</span>
-<span class="fc" id="L119">        repository.save(session);</span>
-<span class="fc" id="L120">        runtimes.put(session.getId(), new Runtime(engine, hud));</span>
-<span class="fc" id="L121">    }</span>
+<span class="fc" id="L161">        InProcessGameEventPublisher publisher = new InProcessGameEventPublisher();</span>
+<span class="fc" id="L162">        HudProjector hud = new HudProjector(session);</span>
+<span class="fc" id="L163">        publisher.subscribe(hud);</span>
+<span class="fc" id="L164">        GameEngine engine = new GameEngine(session, strategies.resolve(session.getLevelId()), publisher, 0.15, 3);</span>
+<span class="fc" id="L165">        repository.save(session);</span>
+<span class="fc" id="L166">        runtimes.put(session.getId(), new Runtime(engine, hud));</span>
+<span class="fc" id="L167">    }</span>
 
     private GameSession createSession(String mazeId, String playerName, String levelId, long seed) {
-<span class="pc bpc" id="L124" title="1 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId is required&quot;);</span>
-<span class="pc bpc" id="L125" title="1 of 4 branches missed.">        if (levelId == null || levelId.isBlank()) throw new IllegalArgumentException(&quot;levelId is required&quot;);</span>
+<span class="pc bpc" id="L170" title="1 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId is required&quot;);</span>
+<span class="pc bpc" id="L171" title="1 of 4 branches missed.">        if (levelId == null || levelId.isBlank()) throw new IllegalArgumentException(&quot;levelId is required&quot;);</span>
         Maze maze;
         try {
-<span class="fc" id="L128">            maze = mazeSource.load(mazeId);</span>
-<span class="nc" id="L129">        } catch (NoSuchElementException e) {</span>
-<span class="nc" id="L130">            throw new InvalidMazeException(&quot;Unknown maze: &quot; + mazeId);</span>
-<span class="fc" id="L131">        } catch (IllegalArgumentException e) {</span>
-<span class="pc bpc" id="L132" title="1 of 4 branches missed.">            if (e.getMessage() != null &amp;&amp; e.getMessage().startsWith(&quot;Maze file not found:&quot;))</span>
-<span class="fc" id="L133">                throw new MazeNotFoundException(mazeId);</span>
-<span class="fc" id="L134">            throw new InvalidMazeException(e.getMessage());</span>
-<span class="fc" id="L135">        }</span>
+<span class="fc" id="L174">            maze = loadMaze(mazeId);</span>
+<span class="nc" id="L175">        } catch (NoSuchElementException e) {</span>
+<span class="nc" id="L176">            throw new InvalidMazeException(&quot;Unknown maze: &quot; + mazeId);</span>
+<span class="fc" id="L177">        } catch (IllegalArgumentException e) {</span>
+<span class="pc bpc" id="L178" title="1 of 4 branches missed.">            if (e.getMessage() != null &amp;&amp; e.getMessage().startsWith(&quot;Maze file not found:&quot;))</span>
+<span class="fc" id="L179">                throw new MazeNotFoundException(mazeId);</span>
+<span class="fc" id="L180">            throw new InvalidMazeException(e.getMessage());</span>
+<span class="fc" id="L181">        }</span>
         try {
-<span class="fc" id="L137">            List&lt;Position&gt; spawnCells = new java.util.ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L138" title="All 2 branches covered.">            for (int y = 0; y &lt; maze.getHeight(); y++)</span>
-<span class="fc bfc" id="L139" title="All 2 branches covered.">                for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
-<span class="fc" id="L140">                    Position p = new Position(y, x);</span>
-<span class="fc bfc" id="L141" title="All 2 branches covered.">                    if (maze.cellAt(p).getCellType() == CellType.FLOOR</span>
-<span class="pc bpc" id="L142" title="1 of 2 branches missed.">                            &amp;&amp; !p.equals(maze.getEntrance())</span>
-<span class="pc bpc" id="L143" title="1 of 2 branches missed.">                            &amp;&amp; !maze.getExits().contains(p)) spawnCells.add(p);</span>
+<span class="fc" id="L183">            List&lt;Position&gt; spawnCells = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">            for (int y = 0; y &lt; maze.getHeight(); y++)</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">                for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="fc" id="L186">                    Position p = new Position(y, x);</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">                    if (maze.cellAt(p).getCellType() == CellType.FLOOR</span>
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">                            &amp;&amp; !p.equals(maze.getEntrance())</span>
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">                            &amp;&amp; !maze.getExits().contains(p)) spawnCells.add(p);</span>
                 }
-<span class="fc" id="L145">            SeededRandomSource placementRandom = new SeededRandomSource(seed);</span>
-<span class="fc" id="L146">            List&lt;Position&gt; enemyPositions = new java.util.ArrayList&lt;&gt;();</span>
-<span class="fc" id="L147">            int enemyCount = Math.min(2, spawnCells.size());</span>
-<span class="fc bfc" id="L148" title="All 2 branches covered.">            for (int i = 0; i &lt; enemyCount; i++)</span>
-<span class="fc" id="L149">                enemyPositions.add(spawnCells.remove(placementRandom.chooseIndex(spawnCells.size())));</span>
-<span class="fc" id="L150">            return builders.getObject()</span>
-<span class="fc" id="L151">                    .withMaze(maze)</span>
-<span class="pc bpc" id="L152" title="2 of 4 branches missed.">                    .withPlayerName(playerName == null || playerName.isBlank() ? &quot;Player&quot; : playerName)</span>
-<span class="fc" id="L153">                    .withLevel(levelId)</span>
-<span class="fc" id="L154">                    .withSeed(seed)</span>
-<span class="fc" id="L155">                    .withEnemyPositions(enemyPositions)</span>
-<span class="fc" id="L156">                    .build();</span>
-<span class="nc" id="L157">        } catch (IllegalArgumentException e) {</span>
-<span class="nc" id="L158">            throw new IllegalArgumentException(e.getMessage(), e);</span>
+<span class="fc" id="L191">            SeededRandomSource placementRandom = new SeededRandomSource(seed);</span>
+<span class="fc" id="L192">            List&lt;Position&gt; enemyPositions = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc" id="L193">            int enemyCount = Math.min(2, spawnCells.size());</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">            for (int i = 0; i &lt; enemyCount; i++)</span>
+<span class="fc" id="L195">                enemyPositions.add(spawnCells.remove(placementRandom.chooseIndex(spawnCells.size())));</span>
+<span class="fc" id="L196">            return builders.getObject()</span>
+<span class="fc" id="L197">                    .withMaze(maze)</span>
+<span class="pc bpc" id="L198" title="2 of 4 branches missed.">                    .withPlayerName(playerName == null || playerName.isBlank() ? &quot;Player&quot; : playerName)</span>
+<span class="fc" id="L199">                    .withLevel(levelId)</span>
+<span class="fc" id="L200">                    .withSeed(seed)</span>
+<span class="fc" id="L201">                    .withEnemyPositions(enemyPositions)</span>
+<span class="fc" id="L202">                    .build();</span>
+<span class="nc" id="L203">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L204">            throw new IllegalArgumentException(e.getMessage(), e);</span>
         }
     }
 
-<span class="fc" id="L162">    private record Runtime(GameEngine engine, HudProjector hud) {} //youssef</span>
+<span class="fc" id="L208">    private record Runtime(GameEngine engine, HudProjector hud) {} //youssef</span>
 
+    /** Loads a maze by its catalogue id.
+     * @param mazeId maze id to load
+     * @return validated maze definition
+     * @throws MazeNotFoundException if the maze file is missing
+     * @throws InvalidMazeException if the maze id or data is invalid
+     */
     @Override
-public Maze getMaze(String mazeId) {
-<span class="pc bpc" id="L166" title="1 of 4 branches missed.">    if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId is required&quot;);</span>
+    public Maze getMaze(String mazeId) {
+<span class="pc bpc" id="L218" title="1 of 4 branches missed.">    if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId is required&quot;);</span>
     try {
-<span class="fc" id="L168">        return mazeSource.load(mazeId);</span>
-<span class="fc" id="L169">    } catch (IllegalArgumentException e) {</span>
-<span class="pc bpc" id="L170" title="2 of 4 branches missed.">        if (e.getMessage() != null &amp;&amp; e.getMessage().startsWith(&quot;Maze file not found:&quot;))</span>
-<span class="nc" id="L171">            throw new MazeNotFoundException(mazeId);</span>
-<span class="fc" id="L172">        throw new InvalidMazeException(e.getMessage());</span>
+<span class="fc" id="L220">        return loadMaze(mazeId);</span>
+<span class="fc" id="L221">    } catch (IllegalArgumentException e) {</span>
+<span class="pc bpc" id="L222" title="2 of 4 branches missed.">        if (e.getMessage() != null &amp;&amp; e.getMessage().startsWith(&quot;Maze file not found:&quot;))</span>
+<span class="nc" id="L223">            throw new MazeNotFoundException(mazeId);</span>
+<span class="fc" id="L224">        throw new InvalidMazeException(e.getMessage());</span>
     }
-}
+    }
+
+    /** Returns a cached maze from the shared catalogue, loading it on first use. */
+    private Maze loadMaze(String mazeId) {
+<span class="fc" id="L230">        Maze registered = registry.getMaze(mazeId);</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">        if (registered != null) return registered;</span>
+
+<span class="fc" id="L233">        Maze loaded = mazeSource.load(mazeId);</span>
+<span class="fc" id="L234">        registry.registerMaze(mazeId, loaded);</span>
+<span class="fc" id="L235">        return loaded;</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

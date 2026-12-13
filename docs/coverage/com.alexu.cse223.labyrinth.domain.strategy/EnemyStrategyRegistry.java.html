@@ -6,41 +6,63 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-<span class="fc" id="L9">public final class EnemyStrategyRegistry {</span>
+/** Strategy registry with case-insensitive level keys for runtime difficulty selection. */
+public final class EnemyStrategyRegistry {
     // The concurrentHashMap allows multiple thread
-<span class="fc" id="L11">    private final Map&lt;String, EnemyMovementStrategy&gt; byLevel = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L12">    private final Map&lt;String, EnemyMovementStrategy&gt; byLevel = new ConcurrentHashMap&lt;&gt;();</span>
 
-    /** Registers or replaces a strategy for a normalized level identifier. */
+    /** Creates an empty registry. */
+<span class="fc" id="L15">    public EnemyStrategyRegistry() {}</span>
+
+    /**
+     * Registers or replaces the strategy associated with a level identifier.
+     *
+     * @param levelId nonblank identifier; matching ignores case and surrounding spaces
+     * @param strategy movement implementation for that level
+     * @throws NullPointerException if strategy or levelId is null
+     * @throws IllegalArgumentException if levelId is blank
+     */
     public void register(String levelId, EnemyMovementStrategy strategy) {
-<span class="fc" id="L15">        Objects.requireNonNull(strategy, &quot;strategy&quot;);</span>
-<span class="fc" id="L16">        byLevel.put(normalize(levelId), strategy);</span>
-<span class="fc" id="L17">    }</span>
+<span class="fc" id="L26">        Objects.requireNonNull(strategy, &quot;strategy&quot;);</span>
+<span class="fc" id="L27">        byLevel.put(normalize(levelId), strategy);</span>
+<span class="fc" id="L28">    }</span>
 
-    /** Returns the strategy registered for a level, or throws if it is unknown. */
+    /**
+     * Looks up a strategy using a normalized level identifier.
+     *
+     * @param levelId difficulty identifier to resolve
+     * @return registered movement strategy
+     * @throws NullPointerException if levelId is null
+     * @throws IllegalArgumentException if levelId is blank or unregistered
+     */
     public EnemyMovementStrategy resolve(String levelId) {
-<span class="fc" id="L21">        EnemyMovementStrategy strategy = byLevel.get(normalize(levelId));</span>
+<span class="fc" id="L39">        EnemyMovementStrategy strategy = byLevel.get(normalize(levelId));</span>
 
-<span class="pc bpc" id="L23" title="1 of 2 branches missed.">        if (strategy == null) {</span>
-<span class="nc" id="L24">            throw new IllegalArgumentException(&quot;Unknown level: &quot; + levelId);</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        if (strategy == null) {</span>
+<span class="nc" id="L42">            throw new IllegalArgumentException(&quot;Unknown level: &quot; + levelId);</span>
         }
 
-<span class="fc" id="L27">        return strategy;</span>
+<span class="fc" id="L45">        return strategy;</span>
     }
 
-    /** Returns an immutable snapshot of registered level identifiers. */
+    /**
+     * Returns an immutable snapshot of normalized registered level identifiers.
+     *
+     * @return set of registered level names
+     */
     public Set&lt;String&gt; levels() {
         // Set copy of makes a copy of key that copy is immutable
-<span class="nc" id="L33">        return Set.copyOf(byLevel.keySet());</span>
+<span class="nc" id="L55">        return Set.copyOf(byLevel.keySet());</span>
     }
 
     private static String normalize(String levelId) {
-<span class="fc" id="L37">        Objects.requireNonNull(levelId, &quot;levelId&quot;);</span>
+<span class="fc" id="L59">        Objects.requireNonNull(levelId, &quot;levelId&quot;);</span>
 
-<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (levelId.isBlank()) {</span>
-<span class="nc" id="L40">            throw new IllegalArgumentException(&quot;Level id must not be blank&quot;);</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (levelId.isBlank()) {</span>
+<span class="nc" id="L62">            throw new IllegalArgumentException(&quot;Level id must not be blank&quot;);</span>
         }
 
-<span class="fc" id="L43">        return levelId.trim().toUpperCase(Locale.ROOT);</span>
+<span class="fc" id="L65">        return levelId.trim().toUpperCase(Locale.ROOT);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

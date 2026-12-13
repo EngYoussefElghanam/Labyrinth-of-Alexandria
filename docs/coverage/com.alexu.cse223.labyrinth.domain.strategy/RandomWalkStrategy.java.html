@@ -7,20 +7,23 @@ import com.alexu.cse223.labyrinth.domain.random.RandomSource;
 import java.util.List;
 
 /** Easy level: the enemy moves randomly to a legal neighbouring cell. */
-<span class="fc" id="L10">public final class RandomWalkStrategy implements EnemyMovementStrategy {</span>
+public final class RandomWalkStrategy implements EnemyMovementStrategy {
+    /** Creates a strategy that chooses a random legal neighboring cell. */
+<span class="fc" id="L12">    public RandomWalkStrategy() {}</span>
+
 
     /** Chooses a uniformly indexed legal adjacent cell. */
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
-<span class="fc" id="L15">        EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);</span>
-<span class="fc" id="L16">        Position enemyPosition = context.enemyPosition();</span>
-<span class="fc" id="L17">        List&lt;Position&gt; neighbors = EnemyMovementUtils.getLegalNeighbors(e, s);</span>
-<span class="fc bfc" id="L18" title="All 2 branches covered.">        if (neighbors.isEmpty()) {</span>
-<span class="fc" id="L19">            return enemyPosition;</span>
+<span class="fc" id="L18">        EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);</span>
+<span class="fc" id="L19">        Position enemyPosition = context.enemyPosition();</span>
+<span class="fc" id="L20">        List&lt;Position&gt; neighbors = EnemyMovementUtils.getLegalNeighbors(e, s);</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        if (neighbors.isEmpty()) {</span>
+<span class="fc" id="L22">            return enemyPosition;</span>
         }
 
-<span class="fc" id="L22">        int index = rng.chooseIndex(neighbors.size());</span>
-<span class="fc" id="L23">        return neighbors.get(index);</span>
+<span class="fc" id="L25">        int index = rng.chooseIndex(neighbors.size());</span>
+<span class="fc" id="L26">        return neighbors.get(index);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

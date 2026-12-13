@@ -2,11 +2,20 @@
 
 import com.alexu.cse223.labyrinth.domain.model.GameState;
 
-/** Last event of an accepted turn, carrying its authoritative snapshot. */
-<span class="fc" id="L6">public record TurnCompleted(int turnNumber, GameState state) implements GameEvent {</span>
-    /** Compatibility constructor for observers needing only a turn number. */
+/**
+ * Last event of an accepted turn, carrying its authoritative snapshot.
+ *
+ * @param turnNumber completed turn count
+ * @param state immutable state snapshot after this turn
+ */
+<span class="fc" id="L11">public record TurnCompleted(int turnNumber, GameState state) implements GameEvent {</span>
+    /**
+     * Creates a turn notification without an attached state snapshot.
+     *
+     * @param turnNumber completed turn count
+     */
     public TurnCompleted(int turnNumber) {
-<span class="fc" id="L9">        this(turnNumber, null);</span>
-<span class="fc" id="L10">    }</span>
+<span class="fc" id="L18">        this(turnNumber, null);</span>
+<span class="fc" id="L19">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

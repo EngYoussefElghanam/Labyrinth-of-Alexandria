@@ -8,6 +8,7 @@ import lombok.Getter;
 /** Medium enemy strategy. Chases the hero within the sensing radius; otherwise, moves randomly. */
 public class GreedyChaseStrategy implements EnemyMovementStrategy {
 
+    /** Default distance at which a Medium enemy notices the hero. */
     public static final int DEFAULT_SENSING_RADIUS = 5;
 
     @Getter
@@ -15,59 +16,61 @@ public class GreedyChaseStrategy implements EnemyMovementStrategy {
 
     private final EnemyMovementStrategy fallback;
 
+    /** Uses the default sensing radius.
+     */
     public GreedyChaseStrategy() {
-<span class="fc" id="L19">        this(DEFAULT_SENSING_RADIUS);</span>
-<span class="fc" id="L20">    }</span>
+<span class="fc" id="L22">        this(DEFAULT_SENSING_RADIUS);</span>
+<span class="fc" id="L23">    }</span>
 
-    /**
+    /** Creates a strategy with the given sensing radius.
      * @param sensingRadius maximum detection distance; must be non-negative
      */
     public GreedyChaseStrategy(int sensingRadius) {
-<span class="fc" id="L26">        this(sensingRadius, new RandomWalkStrategy());</span>
-<span class="fc" id="L27">    }</span>
+<span class="fc" id="L29">        this(sensingRadius, new RandomWalkStrategy());</span>
+<span class="fc" id="L30">    }</span>
 
     /** Creates a strategy with an explicit fallback for movement outside the sensing radius. */
-<span class="fc" id="L30">    GreedyChaseStrategy(int sensingRadius, EnemyMovementStrategy fallback) {</span>
-<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (sensingRadius &lt; 0) {</span>
-<span class="nc" id="L32">            throw new IllegalArgumentException(&quot;Sensing radius must be &gt;= 0&quot;);</span>
+<span class="fc" id="L33">    GreedyChaseStrategy(int sensingRadius, EnemyMovementStrategy fallback) {</span>
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">        if (sensingRadius &lt; 0) {</span>
+<span class="nc" id="L35">            throw new IllegalArgumentException(&quot;Sensing radius must be &gt;= 0&quot;);</span>
         }
-<span class="fc" id="L34">        this.sensingRadius = sensingRadius;</span>
-<span class="fc" id="L35">        this.fallback = fallback;</span>
-<span class="fc" id="L36">    }</span>
+<span class="fc" id="L37">        this.sensingRadius = sensingRadius;</span>
+<span class="fc" id="L38">        this.fallback = fallback;</span>
+<span class="fc" id="L39">    }</span>
 
     /** Chases by Manhattan distance inside the radius and otherwise uses the random fallback. */
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
-<span class="fc" id="L41">        EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);</span>
-<span class="fc" id="L42">        Position enemyPosition = context.enemyPosition();</span>
-<span class="fc" id="L43">        Position heroPosition = context.heroPosition();</span>
-<span class="fc" id="L44">        Maze maze = context.maze();</span>
+<span class="fc" id="L44">        EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);</span>
+<span class="fc" id="L45">        Position enemyPosition = context.enemyPosition();</span>
+<span class="fc" id="L46">        Position heroPosition = context.heroPosition();</span>
+<span class="fc" id="L47">        Maze maze = context.maze();</span>
 
-<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (manhattan(enemyPosition, heroPosition) &gt; sensingRadius) {</span>
-<span class="fc" id="L47">            return fallback.nextPosition(e, s, rng);</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (manhattan(enemyPosition, heroPosition) &gt; sensingRadius) {</span>
+<span class="fc" id="L50">            return fallback.nextPosition(e, s, rng);</span>
         }
 
-<span class="fc" id="L50">        List&lt;Position&gt; neighbors = EnemyMovementUtils.getLegalNeighbors(e, s);</span>
-<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (neighbors.isEmpty()) {</span>
-<span class="fc" id="L52">            return enemyPosition;</span>
+<span class="fc" id="L53">        List&lt;Position&gt; neighbors = EnemyMovementUtils.getLegalNeighbors(e, s);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (neighbors.isEmpty()) {</span>
+<span class="fc" id="L55">            return enemyPosition;</span>
         }
 
-<span class="fc" id="L55">        Position bestPosition = enemyPosition;</span>
-<span class="fc" id="L56">        int minDistance = Integer.MAX_VALUE;</span>
+<span class="fc" id="L58">        Position bestPosition = enemyPosition;</span>
+<span class="fc" id="L59">        int minDistance = Integer.MAX_VALUE;</span>
 
-<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (Position neighbor : neighbors) {</span>
-<span class="fc" id="L59">            int distance = manhattan(neighbor, heroPosition);</span>
-<span class="fc bfc" id="L60" title="All 2 branches covered.">            if (distance &lt; minDistance) {</span>
-<span class="fc" id="L61">                minDistance = distance;</span>
-<span class="fc" id="L62">                bestPosition = neighbor;</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (Position neighbor : neighbors) {</span>
+<span class="fc" id="L62">            int distance = manhattan(neighbor, heroPosition);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            if (distance &lt; minDistance) {</span>
+<span class="fc" id="L64">                minDistance = distance;</span>
+<span class="fc" id="L65">                bestPosition = neighbor;</span>
             }
-<span class="fc" id="L64">        }</span>
+<span class="fc" id="L67">        }</span>
 
-<span class="fc" id="L66">        return bestPosition;</span>
+<span class="fc" id="L69">        return bestPosition;</span>
     }
 
     private static int manhattan(Position a, Position b) {
-<span class="fc" id="L70">        return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY());</span>
+<span class="fc" id="L73">        return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

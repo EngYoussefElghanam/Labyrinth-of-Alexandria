@@ -2,13 +2,30 @@
 
 import java.util.List;
 
-<span class="nc" id="L5">public record MazeLayoutDto(</span>
+/**
+ * JSON maze layout, with each grid row represented by its cell symbols.
+ *
+ * @param id maze identifier
+ * @param width column count
+ * @param height row count
+ * @param grid row strings using the documented maze symbols
+ * @param entrance entrance coordinate
+ * @param exits exit coordinates
+ * @param portals paired loophole coordinates
+ */
+<span class="nc" id="L16">public record MazeLayoutDto(</span>
         String id, int width, int height,
         List&lt;String&gt; grid,          // # حائط . أرض E دخول X خروج W بئر P بوابة
         PositionDto entrance,
         List&lt;PositionDto&gt; exits,
         List&lt;PortalDto&gt; portals) {
 
-<span class="nc" id="L12">    public record PortalDto(PositionDto from, PositionDto to) {}</span>
+    /**
+     * One directed half of a bidirectional loophole pair.
+     *
+     * @param from source loophole
+     * @param to its paired destination
+     */
+<span class="nc" id="L29">    public record PortalDto(PositionDto from, PositionDto to) {}</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

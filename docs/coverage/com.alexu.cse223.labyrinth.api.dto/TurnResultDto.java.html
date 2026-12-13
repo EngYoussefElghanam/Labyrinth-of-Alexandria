@@ -3,5 +3,14 @@
 import java.util.List;
 
 /** Final state and ordered events for a move attempt. */
-<span class="fc" id="L6">public record TurnResultDto(boolean accepted, String rejection, MoveStateDto state, List&lt;GameEventDto&gt; events, HudDto hud) {}</span>
+/**
+ * Move response containing acceptance, resulting state, events, and HUD values.
+ *
+ * @param accepted whether the move consumed a turn
+ * @param rejection rejection code or NONE
+ * @param state resulting state
+ * @param events events published for the turn
+ * @param hud current HUD projection
+ */
+<span class="fc" id="L15">public record TurnResultDto(boolean accepted, String rejection, MoveStateDto state, List&lt;GameEventDto&gt; events, HudDto hud) {}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -5,24 +5,44 @@ import com.alexu.cse223.labyrinth.domain.model.GameState;
 import java.util.List;
 import java.util.Objects;
 
-/** Immutable result of an attempted move, including the final state and ordered events. */
+/**
+ * Immutable result of an attempted move, including the final state and ordered events.
+ *
+ * @param rejection reason for rejecting the move, or NONE when accepted
+ * @param state state after the attempt
+ * @param events ordered events published by an accepted turn
+ */
 public record TurnOutcome(Rejection rejection, GameState state, List&lt;GameEvent&gt; events) {
-<span class="fc" id="L10">    public enum Rejection {</span>
-<span class="fc" id="L11">        NONE,</span>
-<span class="fc" id="L12">        OUT_OF_BOUNDS,</span>
-<span class="fc" id="L13">        WALL,</span>
-<span class="fc" id="L14">        GAME_FINISHED</span>
+    /** Reasons a movement attempt can be rejected. */
+<span class="fc" id="L17">    public enum Rejection {</span>
+        /** The move was accepted. */
+<span class="fc" id="L19">        NONE,</span>
+        /** The destination was outside the maze. */
+<span class="fc" id="L21">        OUT_OF_BOUNDS,</span>
+        /** The destination was a wall. */
+<span class="fc" id="L23">        WALL,</span>
+        /** The game had already ended. */
+<span class="fc" id="L25">        GAME_FINISHED</span>
     }
 
-<span class="fc" id="L17">    public TurnOutcome {</span>
-<span class="fc" id="L18">        Objects.requireNonNull(rejection);</span>
-<span class="fc" id="L19">        Objects.requireNonNull(state);</span>
-<span class="fc" id="L20">        events = List.copyOf(events);</span>
-<span class="fc" id="L21">    }</span>
+    /**
+     * Copies event data and rejects incomplete outcomes.
+     *
+     * @throws NullPointerException if rejection or state is null
+     */
+<span class="fc" id="L33">    public TurnOutcome {</span>
+<span class="fc" id="L34">        Objects.requireNonNull(rejection);</span>
+<span class="fc" id="L35">        Objects.requireNonNull(state);</span>
+<span class="fc" id="L36">        events = List.copyOf(events);</span>
+<span class="fc" id="L37">    }</span>
 
-    /** Whether the attempt consumed a turn. */
+    /**
+     * Reports whether the move was accepted and consumed a turn.
+     *
+     * @return true when rejection is NONE
+     */
     public boolean accepted() {
-<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        return rejection == Rejection.NONE;</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        return rejection == Rejection.NONE;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

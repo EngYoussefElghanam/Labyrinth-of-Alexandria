@@ -14,37 +14,57 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Scope;
 
+/** Creates the maze, game storage, and movement strategy beans. */
 @Configuration
-<span class="nc" id="L18">public class InfrastructureConfiguration {</span>
+public class InfrastructureConfiguration {
 
+    /** Creates the Spring infrastructure configuration. */
+<span class="nc" id="L22">    public InfrastructureConfiguration() {}</span>
+
+    /** Creates the JSON-backed maze source.
+     * @return maze source that reads bundled maze files
+     */
     @Bean
     public MazeSource mazeSource() {
-<span class="nc" id="L22">        return new JsonMazeSource();</span>
+<span class="nc" id="L29">        return new JsonMazeSource();</span>
     }
 
+    /** Creates the enemy factory.
+     * @return factory for game enemies
+     */
     @Bean
     public EnemyFactory enemyFactory() {
-<span class="nc" id="L27">        return new EnemyFactory();</span>
+<span class="nc" id="L37">        return new EnemyFactory();</span>
     }
 
+    /** Creates a fresh builder for each game session.
+     * @param factory factory used to create enemies
+     * @return session builder
+     */
     @Bean
     @Scope(&quot;prototype&quot;)
     public GameSessionBuilder gameSessionBuilder(EnemyFactory factory) {
-<span class="nc" id="L33">        return new GameSessionBuilder(factory);</span>
+<span class="nc" id="L47">        return new GameSessionBuilder(factory);</span>
     }
 
+    /** Creates the in-memory game repository.
+     * @return repository for active sessions
+     */
     @Bean
     public GameRepository gameRepository() {
-<span class="nc" id="L38">        return new InMemoryGameRepository();</span>
+<span class="nc" id="L55">        return new InMemoryGameRepository();</span>
     }
 
+    /** Registers the movement strategy for each difficulty.
+     * @return registry containing Easy, Medium, and Hard strategies
+     */
     @Bean
     public EnemyStrategyRegistry enemyStrategyRegistry() {
-<span class="nc" id="L43">        EnemyStrategyRegistry registry = new EnemyStrategyRegistry();</span>
-<span class="nc" id="L44">        registry.register(&quot;EASY&quot;, new RandomWalkStrategy());</span>
-<span class="nc" id="L45">        registry.register(&quot;MEDIUM&quot;, new GreedyChaseStrategy());</span>
-<span class="nc" id="L46">        registry.register(&quot;HARD&quot;, new ShortestPathChaseStrategy());</span>
-<span class="nc" id="L47">        return registry;</span>
+<span class="nc" id="L63">        EnemyStrategyRegistry registry = new EnemyStrategyRegistry();</span>
+<span class="nc" id="L64">        registry.register(&quot;EASY&quot;, new RandomWalkStrategy());</span>
+<span class="nc" id="L65">        registry.register(&quot;MEDIUM&quot;, new GreedyChaseStrategy());</span>
+<span class="nc" id="L66">        registry.register(&quot;HARD&quot;, new ShortestPathChaseStrategy());</span>
+<span class="nc" id="L67">        return registry;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -2,22 +2,37 @@
 
 import lombok.Getter;
 
+/** A uniquely identified guardian with a mutable maze position. */
 @Getter
 public class Enemy {
+    /** Stable identifier used to distinguish this enemy from others. */
     private final String id;
+    /** Current grid position. */
     private Position position;
 
-<span class="fc" id="L10">    public Enemy(String id, Position position) {</span>
-<span class="pc bpc" id="L11" title="2 of 4 branches missed.">        if (id == null || position == null) throw new IllegalArgumentException(&quot;Position and id must not be null&quot;);</span>
+    /**
+     * Creates an enemy at the supplied position.
+     *
+     * @param id non-null identifier for this enemy
+     * @param position initial grid location
+     * @throws IllegalArgumentException if the identifier or position is null
+     */
+<span class="fc" id="L20">    public Enemy(String id, Position position) {</span>
+<span class="pc bpc" id="L21" title="2 of 4 branches missed.">        if (id == null || position == null) throw new IllegalArgumentException(&quot;Position and id must not be null&quot;);</span>
 
-<span class="fc" id="L13">        this.id = id;</span>
-<span class="fc" id="L14">        this.position = position;</span>
-<span class="fc" id="L15">    }</span>
+<span class="fc" id="L23">        this.id = id;</span>
+<span class="fc" id="L24">        this.position = position;</span>
+<span class="fc" id="L25">    }</span>
 
+    /**
+     * Updates this enemy's position after its movement strategy has selected a destination.
+     *
+     * @param newPosition destination assigned to the enemy
+     */
     public void moveTo(Position newPosition) {
-<span class="pc bpc" id="L18" title="1 of 2 branches missed.">        if (position == null) throw new IllegalArgumentException(&quot;Position must not be null&quot;);</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">        if (position == null) throw new IllegalArgumentException(&quot;Position must not be null&quot;);</span>
 
-<span class="fc" id="L20">        this.position = newPosition;</span>
-<span class="fc" id="L21">    }</span>
+<span class="fc" id="L35">        this.position = newPosition;</span>
+<span class="fc" id="L36">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

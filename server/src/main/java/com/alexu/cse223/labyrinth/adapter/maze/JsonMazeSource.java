@@ -1,6 +1,5 @@
 package com.alexu.cse223.labyrinth.adapter.maze;
 
-import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
 import com.alexu.cse223.labyrinth.domain.model.Cell;
 import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
@@ -152,7 +151,7 @@ public class JsonMazeSource implements MazeSource {
      * @throws IllegalStateException if the catalogue is missing or invalid
      */
     @Override
-    public List<MazeSummaryDto> listAvailable() {
+    public List<MazeSummary> listAvailable() {
         String catalogPath = normalizeBasePath() + "index.json";
         try (InputStream input = getClass().getResourceAsStream(catalogPath)) {
             if (input == null) {
@@ -163,14 +162,14 @@ public class JsonMazeSource implements MazeSource {
             if (!ids.isArray()) {
                 throw new IllegalStateException("Maze catalogue must contain a mazes array");
             }
-            List<MazeSummaryDto> summaries = new ArrayList<>();
+            List<MazeSummary> summaries = new ArrayList<>();
             Set<String> seen = new HashSet<>();
             for (JsonNode idNode : ids) {
                 if (!idNode.isTextual() || !seen.add(idNode.asText())) {
                     throw new IllegalStateException("Maze catalogue ids must be unique strings");
                 }
                 Maze maze = load(idNode.asText());
-                summaries.add(new MazeSummaryDto(maze.getId(), maze.getWidth(), maze.getHeight()));
+                summaries.add(new MazeSummary(maze.getId(), maze.getWidth(), maze.getHeight()));
             }
             return List.copyOf(summaries);
         } catch (IOException e) {

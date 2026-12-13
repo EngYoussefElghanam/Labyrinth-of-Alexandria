@@ -7,37 +7,58 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/** Stores game sessions and mazes for the running application. */
 public class GameRegistry {
-<span class="fc" id="L11">    private static final GameRegistry INSTANCE = new GameRegistry();</span>
+<span class="fc" id="L12">    private static final GameRegistry INSTANCE = new GameRegistry();</span>
 
-<span class="fc" id="L13">    private final ConcurrentHashMap&lt;UUID, GameSession&gt; sessions = new ConcurrentHashMap&lt;&gt;();</span>
-<span class="fc" id="L14">    private final ConcurrentHashMap&lt;String, Maze&gt; mazes = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L14">    private final ConcurrentHashMap&lt;UUID, GameSession&gt; sessions = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L15">    private final ConcurrentHashMap&lt;String, Maze&gt; mazes = new ConcurrentHashMap&lt;&gt;();</span>
 
-<span class="fc" id="L16">    private GameRegistry() {}</span>
+<span class="fc" id="L17">    private GameRegistry() {}</span>
 
+    /** Returns the shared registry used by the application.
+     * @return singleton registry
+     */
     public static GameRegistry getInstance() {
-<span class="fc" id="L19">        return INSTANCE;</span>
+<span class="fc" id="L23">        return INSTANCE;</span>
     }
 
+    /** Returns the map that stores active sessions by game id.
+     * @return shared session map
+     */
     public Map&lt;UUID, GameSession&gt; getSessions() {
-<span class="fc" id="L23">        return sessions;</span>
+<span class="fc" id="L30">        return sessions;</span>
     }
 
+    /** Returns the map that stores mazes by maze id.
+     * @return shared maze map
+     */
     public Map&lt;String, Maze&gt; getMazes() {
-<span class="fc" id="L27">        return mazes;</span>
+<span class="fc" id="L37">        return mazes;</span>
     }
 
+    /** Stores a maze under its catalogue id.
+     * @param mazeId non-blank maze id
+     * @param maze maze to store
+     * @throws IllegalArgumentException if the id is blank
+     * @throws NullPointerException if the maze is null
+     */
     public void registerMaze(String mazeId, Maze maze) {
-<span class="nc bnc" id="L31" title="All 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId must not be null or blank&quot;);</span>
+<span class="pc bpc" id="L47" title="2 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId must not be null or blank&quot;);</span>
 
-<span class="nc" id="L33">        Objects.requireNonNull(maze, &quot;maze must not be null&quot;);</span>
-<span class="nc" id="L34">        mazes.put(mazeId, maze);</span>
-<span class="nc" id="L35">    }</span>
+<span class="fc" id="L49">        Objects.requireNonNull(maze, &quot;maze must not be null&quot;);</span>
+<span class="fc" id="L50">        mazes.put(mazeId, maze);</span>
+<span class="fc" id="L51">    }</span>
 
+    /** Finds a maze by id.
+     * @param mazeId non-blank maze id
+     * @return the maze, or {@code null} if it is not registered
+     * @throws IllegalArgumentException if the id is blank
+     */
     public Maze getMaze(String mazeId) {
-<span class="nc bnc" id="L38" title="All 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId must not be null or blank&quot;);</span>
+<span class="pc bpc" id="L59" title="2 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId must not be null or blank&quot;);</span>
 
-<span class="nc" id="L40">        return mazes.get(mazeId);</span>
+<span class="fc" id="L61">        return mazes.get(mazeId);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

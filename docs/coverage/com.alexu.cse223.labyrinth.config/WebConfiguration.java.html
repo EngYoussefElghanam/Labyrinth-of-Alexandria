@@ -6,7 +6,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /** Web settings for the REST API. */
 @Configuration
-<span class="fc" id="L9">public class WebConfiguration implements WebMvcConfigurer {</span>
+public class WebConfiguration implements WebMvcConfigurer {
+    /** Creates web settings for the application. */
+<span class="fc" id="L11">    public WebConfiguration() {}</span>
 
     /*
      * CORS -&gt; Cross-Origin(Connection between more than one origin) Resource Sharing(Sharing data like api).
@@ -14,9 +16,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
      * */
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-<span class="fc" id="L17">        registry.addMapping(&quot;/api/**&quot;)</span>
-<span class="fc" id="L18">                .allowedOrigins(&quot;http://localhost:4200&quot;, &quot;http://127.0.0.1:4200&quot;)</span>
-<span class="fc" id="L19">                .allowedMethods(&quot;GET&quot;, &quot;POST&quot;, &quot;DELETE&quot;);</span>
-<span class="fc" id="L20">    }</span>
+<span class="fc" id="L19">        registry.addMapping(&quot;/api/**&quot;)</span>
+<span class="fc" id="L20">                .allowedOrigins(&quot;http://localhost:4200&quot;, &quot;http://127.0.0.1:4200&quot;)</span>
+<span class="fc" id="L21">                .allowedMethods(&quot;GET&quot;, &quot;POST&quot;, &quot;DELETE&quot;);</span>
+<span class="fc" id="L22">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

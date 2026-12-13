@@ -1,145 +1,268 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JsonMazeSource.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">The Labyrinth of Alexandria — Empty Skeleton</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.adapter.maze</a> &gt; <span class="el_source">JsonMazeSource.java</span></div><h1>JsonMazeSource.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.adapter.maze;
 
 import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
-import com.alexu.cse223.labyrinth.domain.model.*;
+import com.alexu.cse223.labyrinth.domain.model.Cell;
+import com.alexu.cse223.labyrinth.domain.model.CellType;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.HashSet;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Queue;
+import java.util.Set;
 
+/**
+ * Loads {@link Maze} instances from JSON files on the classpath and implements
+ * {@link MazeSource}.
+ */
 public class JsonMazeSource implements MazeSource {
-<span class="fc" id="L17">    private final ObjectMapper objectMapper = new ObjectMapper();</span>
+
+<span class="fc" id="L28">    private static final int[][] DIRS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };</span>
+
+<span class="fc" id="L30">    private final ObjectMapper objectMapper = new ObjectMapper();</span>
     private final String basePath;
 
+    /**
+     * Creates a {@code JsonMazeSource} using the default {@code /mazes/} classpath
+     * directory.
+     */
     public JsonMazeSource() {
-<span class="fc" id="L21">        this(&quot;/mazes/&quot;);</span>
-<span class="fc" id="L22">    }</span>
+<span class="fc" id="L38">        this(&quot;/mazes/&quot;);</span>
+<span class="fc" id="L39">    }</span>
 
-<span class="fc" id="L24">    public JsonMazeSource(String basePath) {</span>
-<span class="fc" id="L25">        this.basePath = Objects.requireNonNull(basePath, &quot;basePath must not be null&quot;);</span>
-<span class="fc" id="L26">    }</span>
+    /**
+     * Creates a {@code JsonMazeSource} using a custom classpath directory prefix.
+     *
+     * @param basePath non-null classpath prefix (for example {@code /mazes/})
+     */
+<span class="fc" id="L46">    public JsonMazeSource(String basePath) {</span>
+<span class="fc" id="L47">        this.basePath = Objects.requireNonNull(basePath, &quot;basePath must not be null&quot;);</span>
+<span class="fc" id="L48">    }</span>
 
+    /** Loads and validates one maze resource.
+     * @param mazeId id used to find the maze JSON file
+     * @return parsed maze
+     * @throws IllegalArgumentException if the id or maze data is invalid
+     * @throws IllegalStateException if a resource cannot be read
+     */
     @Override
     public Maze load(String mazeId) {
-<span class="pc bpc" id="L30" title="2 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId must not be null or blank&quot;);</span>
-<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (!mazeId.matches(&quot;[A-Za-z0-9_-]+&quot;)) throw new IllegalArgumentException(&quot;Invalid maze id: &quot; + mazeId);</span>
+<span class="fc" id="L58">        MazeSupport.validateMazeId(mazeId);</span>
 
-<span class="fc" id="L33">        String resourcePath = basePath + mazeId + &quot;.json&quot;;</span>
-<span class="fc" id="L34">        try (InputStream input = getClass().getResourceAsStream(resourcePath)) {</span>
-<span class="fc bfc" id="L35" title="All 2 branches covered.">            if (input == null) throw new IllegalArgumentException(&quot;Maze file not found: &quot; + resourcePath);</span>
+<span class="fc" id="L60">        String resourcePath = normalizeBasePath() + mazeId + &quot;.json&quot;;</span>
+<span class="fc" id="L61">        try (InputStream input = getClass().getResourceAsStream(resourcePath)) {</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (input == null) {</span>
+<span class="fc" id="L63">                throw new IllegalArgumentException(&quot;Maze file not found: &quot; + resourcePath);</span>
+            }
 
-<span class="fc" id="L37">            JsonNode root = objectMapper.readTree(input);</span>
-<span class="fc" id="L38">            String id = root.path(&quot;id&quot;).asText(mazeId);</span>
-<span class="pc bpc" id="L39" title="1 of 2 branches missed.">            if (!mazeId.equals(id)) throw new IllegalArgumentException(&quot;Maze id must match its resource filename: &quot; + mazeId);</span>
-<span class="fc" id="L40">            int width = requiredInteger(root, &quot;width&quot;);</span>
-<span class="fc" id="L41">            int height = requiredInteger(root, &quot;height&quot;);</span>
-<span class="pc bpc" id="L42" title="4 of 8 branches missed.">            if (width &lt; 8 || width &gt; 40 || height &lt; 8 || height &gt; 40)</span>
-<span class="nc" id="L43">                throw new IllegalArgumentException(&quot;Maze width and height must each be between 8 and 40&quot;);</span>
-<span class="fc" id="L44">            JsonNode gridNode = root.path(&quot;grid&quot;);</span>
-<span class="pc bpc" id="L45" title="2 of 4 branches missed.">            if (!gridNode.isArray() || gridNode.size() != height)</span>
-<span class="nc" id="L46">                throw new IllegalArgumentException(&quot;Grid row count must equal maze height&quot;);</span>
-<span class="fc" id="L47">            Cell[][] cells = new Cell[height][width];</span>
-<span class="fc" id="L48">            Position entrance = null;</span>
-<span class="fc" id="L49">            List&lt;Position&gt; exits = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L50">            Map&lt;Position, Position&gt; portals = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L66">            JsonNode root = objectMapper.readTree(input);</span>
+<span class="fc" id="L67">            String id = root.path(&quot;id&quot;).asText(mazeId);</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">            if (!mazeId.equals(id)) {</span>
+<span class="nc" id="L69">                throw new IllegalArgumentException(&quot;Maze id must match its resource filename: &quot; + mazeId);</span>
+            }
 
-<span class="fc bfc" id="L52" title="All 2 branches covered.">            for (int y = 0; y &lt; height; y++) {</span>
-<span class="fc" id="L53">                JsonNode rowNode = gridNode.get(y);</span>
-<span class="pc bpc" id="L54" title="1 of 2 branches missed.">                if (rowNode.isTextual()) {</span>
-<span class="fc" id="L55">                    String row = rowNode.asText();</span>
-<span class="fc bfc" id="L56" title="All 2 branches covered.">                    if (row.length() != width)</span>
-<span class="fc" id="L57">                        throw new IllegalArgumentException(&quot;Grid row &quot; + y + &quot; must contain exactly &quot; + width + &quot; cells&quot;);</span>
-<span class="fc bfc" id="L58" title="All 2 branches covered.">                    for (int x = 0; x &lt; width; x++) {</span>
-<span class="fc" id="L59">                        Position pos = new Position(y, x);</span>
-<span class="fc" id="L60">                        String symbol = String.valueOf(row.charAt(x));</span>
-<span class="fc" id="L61">                        cells[y][x] = mapSymbolToCell(pos, symbol);</span>
-<span class="fc bfc" id="L62" title="All 2 branches covered.">                        if (&quot;E&quot;.equals(symbol)) entrance = pos;</span>
-<span class="fc bfc" id="L63" title="All 2 branches covered.">                        else if (&quot;X&quot;.equals(symbol)) exits.add(pos);</span>
+<span class="fc" id="L72">            int width = requiredInteger(root, &quot;width&quot;);</span>
+<span class="fc" id="L73">            int height = requiredInteger(root, &quot;height&quot;);</span>
+
+<span class="fc" id="L75">            JsonNode gridNode = root.path(&quot;grid&quot;);</span>
+<span class="pc bpc" id="L76" title="2 of 4 branches missed.">            if (!gridNode.isArray() || gridNode.size() != height) {</span>
+<span class="nc" id="L77">                throw new IllegalArgumentException(&quot;Grid row count must equal maze height&quot;);</span>
+            }
+
+<span class="fc" id="L80">            Cell[][] cells = new Cell[height][width];</span>
+<span class="fc" id="L81">            Position entrance = null;</span>
+<span class="fc" id="L82">            List&lt;Position&gt; exits = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L83">            Map&lt;Position, Position&gt; portals = new HashMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            for (int y = 0; y &lt; height; y++) {</span>
+<span class="fc" id="L86">                JsonNode rowNode = gridNode.get(y);</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                if (rowNode.isTextual()) {</span>
+<span class="fc" id="L88">                    String row = rowNode.asText();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                    if (row.length() != width) {</span>
+<span class="fc" id="L90">                        throw new IllegalArgumentException(&quot;Grid row &quot; + y + &quot; must contain &quot; + width + &quot; cells&quot;);</span>
                     }
-<span class="fc" id="L65">                    continue;</span>
-                }
-<span class="nc bnc" id="L67" title="All 4 branches missed.">                if (!rowNode.isArray() || rowNode.size() != width)</span>
-<span class="nc" id="L68">                    throw new IllegalArgumentException(&quot;Grid row &quot; + y + &quot; must contain exactly &quot; + width + &quot; cells&quot;);</span>
-<span class="nc bnc" id="L69" title="All 2 branches missed.">                for (int x = 0; x &lt; width; x++) {</span>
-<span class="nc" id="L70">                    JsonNode cellNode = rowNode.get(x);</span>
-<span class="nc bnc" id="L71" title="All 2 branches missed.">                    if (!cellNode.isTextual()) throw new IllegalArgumentException(&quot;Grid cells must be strings&quot;);</span>
-<span class="nc" id="L72">                    String symbol = cellNode.asText();</span>
-<span class="nc" id="L73">                    Position pos = new Position(y, x);</span>
-<span class="nc" id="L74">                    cells[y][x] = mapSymbolToCell(pos, symbol);</span>
-
-<span class="nc bnc" id="L76" title="All 4 branches missed.">                    if (&quot;E&quot;.equals(symbol) || &quot;ENTRANCE&quot;.equalsIgnoreCase(symbol)) entrance = pos;</span>
-<span class="nc bnc" id="L77" title="All 4 branches missed.">                    else if (&quot;X&quot;.equals(symbol) || &quot;EXIT&quot;.equalsIgnoreCase(symbol)) exits.add(pos);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">                    for (int x = 0; x &lt; width; x++) {</span>
+<span class="fc" id="L93">                        Position pos = new Position(y, x);</span>
+<span class="fc" id="L94">                        String symbol = String.valueOf(row.charAt(x));</span>
+<span class="fc" id="L95">                        Cell cell = mapSymbolToCell(pos, symbol);</span>
+<span class="fc" id="L96">                        cells[y][x] = cell;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">                        if (cell.getCellType() == CellType.ENTRANCE) {</span>
+<span class="fc" id="L98">                            entrance = pos;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                        } else if (cell.getCellType() == CellType.EXIT) {</span>
+<span class="fc" id="L100">                            exits.add(pos);</span>
+                        }
+                    }
+<span class="pc bnc" id="L103" title="All 4 branches missed.">                } else if (rowNode.isArray() &amp;&amp; rowNode.size() == width) {</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">                    for (int x = 0; x &lt; width; x++) {</span>
+<span class="nc" id="L105">                        JsonNode cellNode = rowNode.get(x);</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">                        if (!cellNode.isTextual()) {</span>
+<span class="nc" id="L107">                            throw new IllegalArgumentException(&quot;Grid cells must be strings&quot;);</span>
+                        }
+<span class="nc" id="L109">                        String symbol = cellNode.asText();</span>
+<span class="nc" id="L110">                        Position pos = new Position(y, x);</span>
+<span class="nc" id="L111">                        Cell cell = mapSymbolToCell(pos, symbol);</span>
+<span class="nc" id="L112">                        cells[y][x] = cell;</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">                        if (cell.getCellType() == CellType.ENTRANCE) {</span>
+<span class="nc" id="L114">                            entrance = pos;</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">                        } else if (cell.getCellType() == CellType.EXIT) {</span>
+<span class="nc" id="L116">                            exits.add(pos);</span>
+                        }
+                    }
+                } else {
+<span class="nc" id="L120">                    throw new IllegalArgumentException(&quot;Grid row &quot; + y + &quot; must contain &quot; + width + &quot; cells&quot;);</span>
                 }
             }
 
-<span class="fc" id="L81">            JsonNode portalsNode = root.path(&quot;portals&quot;);</span>
-<span class="pc bpc" id="L82" title="2 of 4 branches missed.">            if (!portalsNode.isMissingNode() &amp;&amp; !portalsNode.isArray())</span>
-<span class="nc" id="L83">                throw new IllegalArgumentException(&quot;Portals must be an array when provided&quot;);</span>
-<span class="pc bpc" id="L84" title="1 of 2 branches missed.">            if (portalsNode.isArray()) {</span>
-<span class="fc bfc" id="L85" title="All 2 branches covered.">                for (JsonNode p : portalsNode) {</span>
-<span class="fc" id="L86">                    Position from = new Position(requiredInteger(p, &quot;fromY&quot;), requiredInteger(p, &quot;fromX&quot;));</span>
-<span class="fc" id="L87">                    Position to = new Position(requiredInteger(p, &quot;toY&quot;), requiredInteger(p, &quot;toX&quot;));</span>
-<span class="pc bpc" id="L88" title="1 of 2 branches missed.">                    if (portals.putIfAbsent(from, to) != null)</span>
-<span class="nc" id="L89">                        throw new IllegalArgumentException(&quot;A loophole cannot have multiple portal destinations&quot;);</span>
-<span class="fc" id="L90">                }</span>
+<span class="fc" id="L124">            JsonNode portalsNode = root.path(&quot;portals&quot;);</span>
+<span class="pc bpc" id="L125" title="2 of 4 branches missed.">            if (!portalsNode.isMissingNode() &amp;&amp; !portalsNode.isNull()) {</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">                if (!portalsNode.isArray()) {</span>
+<span class="nc" id="L127">                    throw new IllegalArgumentException(&quot;Portals must be an array when provided&quot;);</span>
+                }
+<span class="fc bfc" id="L129" title="All 2 branches covered.">                for (JsonNode p : portalsNode) {</span>
+<span class="fc" id="L130">                    Position from = new Position(requiredInteger(p, &quot;fromY&quot;), requiredInteger(p, &quot;fromX&quot;));</span>
+<span class="fc" id="L131">                    Position to = new Position(requiredInteger(p, &quot;toY&quot;), requiredInteger(p, &quot;toX&quot;));</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">                    if (portals.putIfAbsent(from, to) != null) {</span>
+<span class="nc" id="L133">                        throw new IllegalArgumentException(&quot;A loophole cannot have multiple portal destinations&quot;);</span>
+                    }
+<span class="fc" id="L135">                }</span>
             }
 
-<span class="fc" id="L93">            return new Maze(id, width, height, cells, entrance, exits, portals);</span>
-<span class="fc" id="L94">        } catch (IllegalArgumentException e) {</span>
-<span class="fc" id="L95">            throw e;</span>
-<span class="nc" id="L96">        } catch (IllegalStateException e) {</span>
-<span class="nc" id="L97">            throw new IllegalArgumentException(&quot;Invalid maze data in &quot; + resourcePath + &quot;: &quot; + e.getMessage(), e);</span>
-<span class="nc" id="L98">        } catch (IOException e) {</span>
-<span class="nc" id="L99">            throw new IllegalStateException(&quot;Failed to load maze from JSON: &quot; + mazeId, e);</span>
+<span class="fc" id="L138">            Maze maze = new Maze(id, width, height, cells, entrance, exits, portals);</span>
+<span class="fc" id="L139">            MazeSupport.validateAllExitsReachable(maze);</span>
+<span class="fc" id="L140">            return maze;</span>
+<span class="fc" id="L141">        } catch (IllegalArgumentException e) {</span>
+<span class="fc" id="L142">            throw e;</span>
+<span class="nc" id="L143">        } catch (IllegalStateException e) {</span>
+<span class="nc" id="L144">            throw new IllegalArgumentException(&quot;Invalid maze in &quot; + resourcePath + &quot;: &quot; + e.getMessage(), e);</span>
+<span class="nc" id="L145">        } catch (IOException e) {</span>
+<span class="nc" id="L146">            throw new IllegalStateException(&quot;Failed to load maze from JSON: &quot; + mazeId, e);</span>
         }
     }
 
+    /** Lists the mazes named in the resource catalogue.
+     * @return maze summaries in catalogue order
+     * @throws IllegalStateException if the catalogue is missing or invalid
+     */
     @Override
     public List&lt;MazeSummaryDto&gt; listAvailable() {
-<span class="fc" id="L105">        String catalogPath = basePath + &quot;index.json&quot;;</span>
-<span class="fc" id="L106">        try (InputStream input = getClass().getResourceAsStream(catalogPath)) {</span>
-<span class="pc bpc" id="L107" title="1 of 2 branches missed.">            if (input == null) throw new IllegalStateException(&quot;Maze catalogue not found: &quot; + catalogPath);</span>
-<span class="fc" id="L108">            JsonNode root = objectMapper.readTree(input);</span>
-<span class="fc" id="L109">            JsonNode ids = root.path(&quot;mazes&quot;);</span>
-<span class="pc bpc" id="L110" title="1 of 2 branches missed.">            if (!ids.isArray()) throw new IllegalStateException(&quot;Maze catalogue must contain a mazes array&quot;);</span>
-<span class="fc" id="L111">            List&lt;MazeSummaryDto&gt; summaries = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L112">            HashSet&lt;String&gt; seen = new HashSet&lt;&gt;();</span>
-<span class="fc bfc" id="L113" title="All 2 branches covered.">            for (JsonNode idNode : ids) {</span>
-<span class="pc bpc" id="L114" title="2 of 4 branches missed.">                if (!idNode.isTextual() || !seen.add(idNode.asText()))</span>
-<span class="nc" id="L115">                    throw new IllegalStateException(&quot;Maze catalogue ids must be unique strings&quot;);</span>
-<span class="fc" id="L116">                Maze maze = load(idNode.asText());</span>
-<span class="fc" id="L117">                summaries.add(new MazeSummaryDto(maze.getId(), maze.getWidth(), maze.getHeight()));</span>
-<span class="fc" id="L118">            }</span>
-<span class="fc" id="L119">            return List.copyOf(summaries);</span>
-<span class="nc" id="L120">        } catch (IOException e) {</span>
-<span class="nc" id="L121">            throw new IllegalStateException(&quot;Failed to load maze catalogue&quot;, e);</span>
+<span class="fc" id="L156">        String catalogPath = normalizeBasePath() + &quot;index.json&quot;;</span>
+<span class="fc" id="L157">        try (InputStream input = getClass().getResourceAsStream(catalogPath)) {</span>
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">            if (input == null) {</span>
+<span class="nc" id="L159">                throw new IllegalStateException(&quot;Maze catalogue not found: &quot; + catalogPath);</span>
+            }
+<span class="fc" id="L161">            JsonNode root = objectMapper.readTree(input);</span>
+<span class="fc" id="L162">            JsonNode ids = root.path(&quot;mazes&quot;);</span>
+<span class="pc bpc" id="L163" title="1 of 2 branches missed.">            if (!ids.isArray()) {</span>
+<span class="nc" id="L164">                throw new IllegalStateException(&quot;Maze catalogue must contain a mazes array&quot;);</span>
+            }
+<span class="fc" id="L166">            List&lt;MazeSummaryDto&gt; summaries = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L167">            Set&lt;String&gt; seen = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            for (JsonNode idNode : ids) {</span>
+<span class="pc bpc" id="L169" title="2 of 4 branches missed.">                if (!idNode.isTextual() || !seen.add(idNode.asText())) {</span>
+<span class="nc" id="L170">                    throw new IllegalStateException(&quot;Maze catalogue ids must be unique strings&quot;);</span>
+                }
+<span class="fc" id="L172">                Maze maze = load(idNode.asText());</span>
+<span class="fc" id="L173">                summaries.add(new MazeSummaryDto(maze.getId(), maze.getWidth(), maze.getHeight()));</span>
+<span class="fc" id="L174">            }</span>
+<span class="fc" id="L175">            return List.copyOf(summaries);</span>
+<span class="nc" id="L176">        } catch (IOException e) {</span>
+<span class="nc" id="L177">            throw new IllegalStateException(&quot;Failed to load maze catalogue&quot;, e);</span>
         }
+    }
+
+    private String normalizeBasePath() {
+<span class="pc bpc" id="L182" title="1 of 2 branches missed.">        return basePath.endsWith(&quot;/&quot;) ? basePath : basePath + &quot;/&quot;;</span>
     }
 
     private Cell mapSymbolToCell(Position pos, String symbol) {
-<span class="pc bpc" id="L126" title="1 of 7 branches missed.">        CellType type = switch (symbol) {</span>
-<span class="fc" id="L127">            case &quot;#&quot;, &quot;WALL&quot; -&gt; CellType.WALL;</span>
-<span class="fc" id="L128">            case &quot;E&quot;, &quot;ENTRANCE&quot; -&gt; CellType.ENTRANCE;</span>
-<span class="fc" id="L129">            case &quot;X&quot;, &quot;EXIT&quot; -&gt; CellType.EXIT;</span>
-<span class="fc" id="L130">            case &quot;W&quot;, &quot;WELL&quot; -&gt; CellType.WELL;</span>
-<span class="fc" id="L131">            case &quot;P&quot;, &quot;L&quot;, &quot;LOOPHOLE&quot; -&gt; CellType.LOOPHOLE;</span>
-<span class="fc" id="L132">            case &quot;.&quot;, &quot;FLOOR&quot; -&gt; CellType.FLOOR;</span>
-<span class="nc" id="L133">            default -&gt; throw new IllegalArgumentException(&quot;Unknown maze symbol: &quot; + symbol);</span>
+<span class="pc bpc" id="L186" title="1 of 7 branches missed.">        CellType type = switch (symbol) {</span>
+<span class="fc" id="L187">            case &quot;#&quot;, &quot;WALL&quot; -&gt; CellType.WALL;</span>
+<span class="fc" id="L188">            case &quot;E&quot;, &quot;ENTRANCE&quot; -&gt; CellType.ENTRANCE;</span>
+<span class="fc" id="L189">            case &quot;X&quot;, &quot;EXIT&quot; -&gt; CellType.EXIT;</span>
+<span class="fc" id="L190">            case &quot;W&quot;, &quot;WELL&quot; -&gt; CellType.WELL;</span>
+<span class="fc" id="L191">            case &quot;P&quot;, &quot;L&quot;, &quot;LOOPHOLE&quot; -&gt; CellType.LOOPHOLE;</span>
+<span class="fc" id="L192">            case &quot;.&quot;, &quot;FLOOR&quot; -&gt; CellType.FLOOR;</span>
+<span class="nc" id="L193">            default -&gt; throw new IllegalArgumentException(&quot;Unknown maze symbol: &quot; + symbol);</span>
         };
-<span class="fc" id="L135">        return new Cell(pos, type);</span>
+<span class="fc" id="L195">        return new Cell(pos, type);</span>
     }
 
     private int requiredInteger(JsonNode node, String field) {
-<span class="fc" id="L139">        JsonNode value = node.path(field);</span>
-<span class="pc bpc" id="L140" title="2 of 4 branches missed.">        if (!value.isIntegralNumber() || !value.canConvertToInt())</span>
-<span class="nc" id="L141">            throw new IllegalArgumentException(&quot;Maze field '&quot; + field + &quot;' must be an integer&quot;);</span>
-<span class="fc" id="L142">        return value.intValue();</span>
+<span class="fc" id="L199">        JsonNode value = node.path(field);</span>
+<span class="pc bpc" id="L200" title="2 of 4 branches missed.">        if (!value.isIntegralNumber() || !value.canConvertToInt()) {</span>
+<span class="nc" id="L201">            throw new IllegalArgumentException(&quot;Maze field '&quot; + field + &quot;' must be an integer&quot;);</span>
+        }
+<span class="fc" id="L203">        return value.intValue();</span>
+    }
+
+    /**
+     * Shared adapter helpers for identifier validation and reachability checks.
+     */
+    static final class MazeSupport {
+
+        private MazeSupport() {
+        }
+
+        static void validateMazeId(String mazeId) {
+<span class="pc bpc" id="L215" title="2 of 6 branches missed.">            if (mazeId == null || mazeId.isBlank() || !mazeId.matches(&quot;[A-Za-z0-9_-]+&quot;)) {</span>
+<span class="fc" id="L216">                throw new IllegalArgumentException(&quot;Invalid maze id: &quot; + mazeId);</span>
+            }
+<span class="fc" id="L218">        }</span>
+
+        /**
+         * Verifies that every exit in {@code maze} is reachable from its entrance
+         * through walkable cells (including {@code WELL} and {@code LOOPHOLE} cells)
+         * and portals.
+         */
+        static void validateAllExitsReachable(Maze maze) {
+<span class="fc" id="L226">            int width = maze.getWidth();</span>
+<span class="fc" id="L227">            int height = maze.getHeight();</span>
+<span class="fc" id="L228">            Position entrance = maze.getEntrance();</span>
+
+<span class="fc" id="L230">            boolean[][] visited = new boolean[height][width];</span>
+<span class="fc" id="L231">            Queue&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
+
+<span class="fc" id="L233">            visited[entrance.getY()][entrance.getX()] = true;</span>
+<span class="fc" id="L234">            queue.add(entrance);</span>
+
+<span class="fc bfc" id="L236" title="All 2 branches covered.">            while (!queue.isEmpty()) {</span>
+<span class="fc" id="L237">                Position current = queue.poll();</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">                for (int[] d : DIRS) {</span>
+<span class="fc" id="L239">                    int ny = current.getY() + d[0];</span>
+<span class="fc" id="L240">                    int nx = current.getX() + d[1];</span>
+<span class="pc bpc" id="L241" title="4 of 10 branches missed.">                    if (ny &gt;= 0 &amp;&amp; ny &lt; height &amp;&amp; nx &gt;= 0 &amp;&amp; nx &lt; width &amp;&amp; !visited[ny][nx]) {</span>
+<span class="fc" id="L242">                        Position next = new Position(ny, nx);</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">                        if (maze.cellAt(next).isWalkable()) {</span>
+<span class="fc" id="L244">                            visited[ny][nx] = true;</span>
+<span class="fc" id="L245">                            queue.add(next);</span>
+                        }
+                    }
+                }
+<span class="fc" id="L249">                Position paired = maze.pairedPortal(current);</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">                if (paired != null</span>
+<span class="pc bpc" id="L251" title="2 of 4 branches missed.">                        &amp;&amp; paired.getY() &gt;= 0 &amp;&amp; paired.getY() &lt; height</span>
+<span class="pc bpc" id="L252" title="2 of 4 branches missed.">                        &amp;&amp; paired.getX() &gt;= 0 &amp;&amp; paired.getX() &lt; width</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">                        &amp;&amp; !visited[paired.getY()][paired.getX()]</span>
+<span class="pc bpc" id="L254" title="1 of 2 branches missed.">                        &amp;&amp; maze.cellAt(paired).isWalkable()) {</span>
+<span class="fc" id="L255">                    visited[paired.getY()][paired.getX()] = true;</span>
+<span class="fc" id="L256">                    queue.add(paired);</span>
+                }
+<span class="fc" id="L258">            }</span>
+
+<span class="fc bfc" id="L260" title="All 2 branches covered.">            for (Position exit : maze.getExits()) {</span>
+<span class="pc bpc" id="L261" title="1 of 2 branches missed.">                if (!visited[exit.getY()][exit.getX()]) {</span>
+<span class="nc" id="L262">                    throw new IllegalArgumentException(&quot;Exit at &quot; + exit + &quot; is not reachable from ENTRANCE&quot;);</span>
+                }
+<span class="fc" id="L264">            }</span>
+<span class="fc" id="L265">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

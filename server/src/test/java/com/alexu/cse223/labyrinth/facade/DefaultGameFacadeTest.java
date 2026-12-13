@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.alexu.cse223.labyrinth.adapter.maze.MazeSource;
-import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
+import com.alexu.cse223.labyrinth.adapter.maze.MazeSummary;
 import com.alexu.cse223.labyrinth.api.error.GameAlreadyFinishedException;
 import com.alexu.cse223.labyrinth.api.error.GameNotFoundException;
 import com.alexu.cse223.labyrinth.api.error.IllegalMoveException;
@@ -56,7 +56,7 @@ class DefaultGameFacadeTest {
 
     @Test
     void returnsMazeCatalogueFromSource() {
-        List<MazeSummaryDto> mazes = List.of(new MazeSummaryDto("maze-a", 8, 8));
+        List<MazeSummary> mazes = List.of(new MazeSummary("maze-a", 8, 8));
         when(mazeSource.listAvailable()).thenReturn(mazes);
         assertEquals(mazes, facade.listMazes());
     }

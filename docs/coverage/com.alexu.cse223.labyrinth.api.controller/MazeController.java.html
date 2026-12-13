@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Read-only HTTP endpoints for maze catalogue entries and layouts. */
 @RestController
 @RequestMapping(&quot;/api/mazes&quot;)
 public class MazeController {
@@ -17,18 +18,36 @@ public class MazeController {
     private final GameFacade facade;
     private final GameDtoAdapter adapter;
 
-<span class="nc" id="L20">    public MazeController(GameFacade facade, GameDtoAdapter adapter) {</span>
-<span class="nc" id="L21">        this.facade = facade;</span>
-<span class="nc" id="L22">        this.adapter = adapter;</span>
-<span class="nc" id="L23">    }</span>
+    /**
+     * Connects maze read operations to response DTO mapping.
+     *
+     * @param facade application facade that supplies validated mazes
+     * @param adapter mapper for public maze response shapes
+     */
+<span class="nc" id="L27">    public MazeController(GameFacade facade, GameDtoAdapter adapter) {</span>
+<span class="nc" id="L28">        this.facade = facade;</span>
+<span class="nc" id="L29">        this.adapter = adapter;</span>
+<span class="nc" id="L30">    }</span>
 
+    /**
+     * Lists available mazes in catalogue order.
+     *
+     * @return maze identifiers and dimensions
+     */
     @GetMapping
     public List&lt;MazeSummaryDto&gt; listMazes() { // stream
-<span class="nc" id="L27">        return facade.listMazes().stream().map(adapter::toMazeDto).toList();</span>
+<span class="nc" id="L39">        return facade.listMazes().stream().map(adapter::toMazeDto).toList();</span>
     }
+    /**
+     * Returns the grid and portal layout for one maze.
+     *
+     * @param id maze catalogue identifier
+     * @return maze dimensions, grid, entrance, exits, and portal pairs
+     * @throws com.alexu.cse223.labyrinth.api.error.MazeNotFoundException if the id is unknown
+     */
     @GetMapping(&quot;/{id}&quot;)
 public MazeLayoutDto getMaze(@PathVariable String id) {
-<span class="nc" id="L31">    return adapter.toLayoutDto(facade.getMaze(id));</span>
+<span class="nc" id="L50">    return adapter.toLayoutDto(facade.getMaze(id));</span>
 }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -3,5 +3,11 @@
 import java.util.Map;
 
 /** JSON-safe event name and event-specific fields. */
-<span class="fc" id="L6">public record GameEventDto(String type, Map&lt;String, Object&gt; data) {}</span>
+/**
+ * Serialized domain event included in a move response.
+ *
+ * @param type event class name
+ * @param data event-specific JSON values
+ */
+<span class="fc" id="L12">public record GameEventDto(String type, Map&lt;String, Object&gt; data) {}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

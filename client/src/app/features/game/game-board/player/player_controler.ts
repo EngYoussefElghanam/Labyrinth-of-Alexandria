@@ -11,11 +11,19 @@ export class PlayerController {
 
     private loader = new GLTFLoader();
 
+    private static readonly FIGHT_ASSETS: Record<string, { path: string; clipName: string }> = {
+        '/models/hero1.glb': { path: '/models/fight/hero1-fight.glb', clipName: 'Fight' },
+        '/models/hero2.glb': { path: '/models/fight/hero2-fight.glb', clipName: 'Fight' },
+        '/models/hero3.glb': { path: '/models/fight/hero3-fight.glb', clipName: 'Fight' },
+        '/models/hero4.glb': { path: '/models/fight/hero4-fight.glb', clipName: 'HeroFight' }
+    };
+
     private mixer?: THREE.AnimationMixer;
 
     private actions: Record<string, THREE.AnimationAction> = {};
 
     private currentAction?: THREE.AnimationAction;
+    private fightAction?: THREE.AnimationAction;
 
     // Speed in world units per second (one cell = cellSize units).
     movementSpeed = 4;
@@ -34,7 +42,14 @@ export class PlayerController {
 
     /** True while a move request is in flight to the server. */
     private awaitingServer = false;
-    private death?: { at: PositionDto; destination: PositionDto; elapsed: number };
+    private death?: {
+        at: PositionDto;
+        destination: PositionDto;
+        elapsed: number;
+        phase: 'approach' | 'fight' | 'fall';
+        fightDuration: number;
+        visualOffset: THREE.Vector3;
+    };
     private terminal = false;
     private requestVersion = 0;
     private deathScale?: THREE.Vector3;
@@ -47,6 +62,7 @@ export class PlayerController {
 
     onDeathProgress?: (progress: number) => void;
     onDeathFinished?: () => void;
+    onFightStart?: (forward: THREE.Vector3) => boolean;
 
     // Keyboard direction
     heldDirection: {
@@ -119,6 +135,18 @@ export class PlayerController {
             });
 
             this.playAnimation('Idle');
+
+            const fightAsset = PlayerController.FIGHT_ASSETS[this.modelPath];
+
+            if (fightAsset) {
+                this.loader.load(fightAsset.path, (fightGltf) => {
+                    const clip = fightGltf.animations.find(animation => animation.name === fightAsset.clipName);
+                    if (!clip || !this.mixer) return;
+                    this.fightAction = this.mixer.clipAction(clip);
+                    this.fightAction.setLoop(THREE.LoopOnce, 1);
+                    this.fightAction.clampWhenFinished = true;
+                }, undefined, error => console.error('Error loading hero fight animation:', error));
+            }
 
         },
             undefined,
@@ -227,7 +255,10 @@ export class PlayerController {
                 this.death = {
                     at: result.collisionPosition,
                     destination: { x: result.finalCol, y: result.finalRow },
-                    elapsed: 0
+                    elapsed: 0,
+                    phase: 'approach',
+                    fightDuration: 0,
+                    visualOffset: new THREE.Vector3()
                 };
                 this.walkTo(result.row, result.col);
                 return;
@@ -257,6 +288,7 @@ export class PlayerController {
         this.requestVersion++;
         this.awaitingServer = false;
         this.terminal = false;
+        this.fightAction?.stop();
         this.restoreDeathPose();
         this.death = undefined;
         this.snapTo(row, col);
@@ -273,8 +305,46 @@ export class PlayerController {
 
     private updateDeath(delta: number): void {
         const death = this.death!;
+
+        if (death.phase === 'approach') {
+            const collisionCenter = new THREE.Vector3(
+                death.at.x * this.cellSize,
+                0,
+                death.at.y * this.cellSize
+            );
+            this.player.position.copy(collisionCenter);
+
+            const forward = new THREE.Vector3(
+                Math.sin(this.targetRotationY),
+                0,
+                Math.cos(this.targetRotationY)
+            );
+
+            if (this.fightAction && this.onFightStart?.(forward)) {
+                death.visualOffset.copy(forward).multiplyScalar(-0.38);
+                this.player.position.copy(collisionCenter).add(death.visualOffset);
+                this.playFightAnimation();
+                death.phase = 'fight';
+                death.elapsed = 0;
+                death.fightDuration = this.fightAction.getClip().duration;
+                return;
+            }
+
+            death.phase = 'fall';
+        }
+
+        if (death.phase === 'fight') {
+            death.elapsed += delta;
+            if (death.elapsed < death.fightDuration) return;
+
+            death.phase = 'fall';
+            death.elapsed = 0;
+            this.playAnimation('Idle');
+        }
+
         if (!this.deathScale) {
-            this.player.position.set(death.at.x * this.cellSize, 0, death.at.y * this.cellSize);
+            this.player.position.set(death.at.x * this.cellSize, 0, death.at.y * this.cellSize)
+                .add(death.visualOffset);
             this.deathScale = this.player.scale.clone();
             this.deathRotationZ = this.player.rotation.z;
             this.playAnimation('Idle');
@@ -292,6 +362,15 @@ export class PlayerController {
             this.onDeathFinished?.();
             this.onArrived?.();
         }
+    }
+
+    private playFightAnimation(): void {
+        if (!this.fightAction) return;
+        this.currentAction?.fadeOut(0.12);
+        this.fightAction.reset().setLoop(THREE.LoopOnce, 1);
+        this.fightAction.clampWhenFinished = true;
+        this.fightAction.fadeIn(0.12).play();
+        this.currentAction = this.fightAction;
     }
 
     /**

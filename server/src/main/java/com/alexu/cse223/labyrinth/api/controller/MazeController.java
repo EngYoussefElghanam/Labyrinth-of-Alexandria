@@ -46,7 +46,7 @@ public class MazeController {
      * @throws com.alexu.cse223.labyrinth.api.error.MazeNotFoundException if the id is unknown
      */
     @GetMapping("/{id}")
-public MazeLayoutDto getMaze(@PathVariable String id) {
+    public MazeLayoutDto getMaze(@PathVariable String id) {
     return adapter.toLayoutDto(facade.getMaze(id));
 }
 }

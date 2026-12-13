@@ -2,5 +2,11 @@
 
 import com.alexu.cse223.labyrinth.domain.model.Position;
 
-<span class="fc" id="L5">public record TeleportedThroughLoophole(Position from, Position to) implements GameEvent {}</span>
+/**
+ * Event published when the hero is transported between paired loopholes.
+ *
+ * @param from portal entered by the hero
+ * @param to paired destination portal
+ */
+<span class="fc" id="L11">public record TeleportedThroughLoophole(Position from, Position to) implements GameEvent {}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

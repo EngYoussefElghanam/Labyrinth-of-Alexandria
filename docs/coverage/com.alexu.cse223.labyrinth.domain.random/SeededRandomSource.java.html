@@ -6,19 +6,35 @@ import java.util.Random;
 public class SeededRandomSource implements RandomSource {
     private final Random generator;
 
-    /** Initializes the stream exactly once with a game seed. */
-<span class="fc" id="L10">    public SeededRandomSource(long seed) {</span>
-<span class="fc" id="L11">        this.generator = new Random(seed);</span>
-<span class="fc" id="L12">    }</span>
+    /**
+     * Initializes the stream exactly once with a game seed.
+     *
+     * @param seed initial value used to create the repeatable sequence
+     */
+<span class="fc" id="L14">    public SeededRandomSource(long seed) {</span>
+<span class="fc" id="L15">        this.generator = new Random(seed);</span>
+<span class="fc" id="L16">    }</span>
 
+    /**
+     * Draws the next value from the sequence.
+     *
+     * @return value in the half-open interval [0, 1)
+     */
     @Override
     public double getRandom() {
-<span class="fc" id="L16">        return generator.nextDouble();</span>
+<span class="fc" id="L25">        return generator.nextDouble();</span>
     }
 
+    /**
+     * Chooses one index from a positive number of options.
+     *
+     * @param options number of available choices
+     * @return index in the range [0, options)
+     * @throws IllegalArgumentException if options is not positive
+     */
     @Override
     public int chooseIndex(int options) {
-<span class="fc" id="L21">        return generator.nextInt(options);</span>
+<span class="fc" id="L37">        return generator.nextInt(options);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

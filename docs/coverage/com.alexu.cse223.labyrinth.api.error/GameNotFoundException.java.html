@@ -4,8 +4,11 @@ import java.util.UUID;
 
 /** Raised when a game identifier is not present in the repository. */
 public class GameNotFoundException extends RuntimeException {
+    /** Creates an error for a missing game id.
+     * @param id id that was not found
+     */
     public GameNotFoundException(UUID id) {
-<span class="fc" id="L8">        super(&quot;Game not found: &quot; + id);</span>
-<span class="fc" id="L9">    }</span>
+<span class="fc" id="L11">        super(&quot;Game not found: &quot; + id);</span>
+<span class="fc" id="L12">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

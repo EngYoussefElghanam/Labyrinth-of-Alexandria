@@ -14,6 +14,7 @@ interface EnemyView {
     target: THREE.Vector3;
     walk?: THREE.AnimationAction;
     idle?: THREE.AnimationAction;
+    fight?: THREE.AnimationAction;
     moving: boolean;
 }
 
@@ -31,8 +32,9 @@ export class EntityRenderer {
     private gemTemplate?: Template;
 
     private enemies: EnemyView[] = [];
-    private defeated?: { view: EnemyView; collision: EnemyDefeat };
+    private defeated?: { view: EnemyView; collision: EnemyDefeat; visualOffset: THREE.Vector3 };
     private replacement?: EnemyView;
+    private mummyFightClip?: THREE.AnimationClip;
     private defeatAnimating = false;
     private gems = new Map<string, THREE.Object3D>();
     private pending?: GameStateDto;
@@ -54,6 +56,10 @@ export class EntityRenderer {
         this.loadTemplate('/models/Mummy_Enemy.glb', (t) => {
             this.enemyTemplate = t;
             if (this.pending) this.sync(this.pending, true);
+        });
+
+        this.loadTemplate('/models/fight/mummy-fight.glb', (t) => {
+            this.mummyFightClip = t.animations.find(animation => animation.name === 'MummyFight');
         });
 
         this.loadTemplate('/models/Gem.glb', (t) => {
@@ -219,7 +225,7 @@ export class EntityRenderer {
         }
         const [view] = this.enemies.splice(collision.enemyIndex, 1);
         view.target.copy(this.world(collision.collisionPosition));
-        this.defeated = { view, collision };
+        this.defeated = { view, collision, visualOffset: new THREE.Vector3() };
         if (collision.replacementPosition) {
             this.replacement = this.createEnemy(collision.replacementPosition, template);
             this.replacement.root.visible = false;
@@ -229,11 +235,37 @@ export class EntityRenderer {
         this.syncGems(state.gems);
     }
 
+    /** Starts the generated mummy fight clip for a hero collision. */
+    startFight(heroForward: THREE.Vector3): boolean {
+        const defeated = this.defeated;
+        const clip = this.mummyFightClip;
+        const view = defeated?.view;
+        if (!defeated || !clip || !view?.mixer) return false;
+
+        const forward = heroForward.clone().setY(0).normalize();
+        if (forward.lengthSq() < 0.001) return false;
+
+        const spacing = 0.38;
+        defeated.visualOffset.copy(forward).multiplyScalar(spacing);
+        view.root.position.copy(this.world(defeated.collision.collisionPosition)).add(defeated.visualOffset);
+        view.target.copy(view.root.position);
+        view.root.rotation.y = Math.atan2(-forward.x, -forward.z);
+        view.moving = false;
+        view.idle?.fadeOut(0.12);
+        view.walk?.fadeOut(0.12);
+        view.fight = view.mixer.clipAction(clip);
+        view.fight.reset().setLoop(THREE.LoopOnce, 1);
+        view.fight.clampWhenFinished = true;
+        view.fight.fadeIn(0.12).play();
+        return true;
+    }
+
     animateDefeat(progress: number): void {
         this.defeatAnimating = true;
-        if (!this.defeated) return;
-        const { view, collision } = this.defeated;
-        view.root.position.copy(this.world(collision.collisionPosition));
+        const defeated = this.defeated;
+        if (!defeated) return;
+        const { view, collision } = defeated;
+        view.root.position.copy(this.world(collision.collisionPosition)).add(defeated.visualOffset);
         view.root.rotation.z = -Math.PI / 2 * progress;
         view.root.scale.setScalar(Math.max(0.01, 1 - progress));
     }
@@ -309,7 +341,7 @@ export class EntityRenderer {
             }
 
             // Switch between Idle and Walk only when the state changes.
-            if (view.walk && view.idle && moving !== view.moving) {
+            if (!view.fight && view.walk && view.idle && moving !== view.moving) {
                 view.moving = moving;
                 const next = moving ? view.walk : view.idle;
                 const prev = moving ? view.idle : view.walk;

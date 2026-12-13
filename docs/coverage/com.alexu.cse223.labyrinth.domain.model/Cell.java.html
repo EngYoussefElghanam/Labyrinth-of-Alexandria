@@ -2,21 +2,36 @@
 
 import lombok.*;
 
+/** One positioned tile in a maze grid. */
 @Getter
 public class Cell {
+    /** Grid location of this tile, using row as y and column as x. */
     private final Position position;
+    /** Rule-bearing kind of tile. */
     private final CellType cellType;
 
-<span class="fc" id="L10">    public Cell(Position position, CellType cellType) {</span>
-<span class="pc bpc" id="L11" title="2 of 4 branches missed.">        if (position == null || cellType == null)</span>
-<span class="nc" id="L12">            throw new IllegalArgumentException(&quot;Position and CellType must not be null&quot;);</span>
+    /**
+     * Creates a tile at a non-null position with a non-null type.
+     *
+     * @param position row and column occupied by the tile
+     * @param cellType kind of terrain represented by the tile
+     * @throws IllegalArgumentException if either argument is null
+     */
+<span class="fc" id="L20">    public Cell(Position position, CellType cellType) {</span>
+<span class="pc bpc" id="L21" title="2 of 4 branches missed.">        if (position == null || cellType == null)</span>
+<span class="nc" id="L22">            throw new IllegalArgumentException(&quot;Position and CellType must not be null&quot;);</span>
 
-<span class="fc" id="L14">        this.position = position;</span>
-<span class="fc" id="L15">        this.cellType = cellType;</span>
-<span class="fc" id="L16">    }</span>
+<span class="fc" id="L24">        this.position = position;</span>
+<span class="fc" id="L25">        this.cellType = cellType;</span>
+<span class="fc" id="L26">    }</span>
 
+    /**
+     * Reports whether a hero may enter this tile; all defined terrain except a wall is walkable.
+     *
+     * @return true unless this tile is a wall
+     */
     public boolean isWalkable() {
-<span class="pc bpc" id="L19" title="1 of 4 branches missed.">        return cellType != null &amp;&amp; cellType != CellType.WALL;</span>
+<span class="pc bpc" id="L34" title="1 of 4 branches missed.">        return cellType != null &amp;&amp; cellType != CellType.WALL;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -35,3 +35,61 @@ body {
     text-align: center;
     max-width: min(90vw, 560px);
 }
+
+.loading-card {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    background: rgba(8, 7, 6, 0.78);
+    color: #f8e2ac;
+    text-align: center;
+}
+
+.loading-mark {
+    color: #e3ad4d;
+    font-size: 48px;
+    line-height: 1;
+    text-shadow: 0 0 22px rgba(227, 173, 77, 0.55);
+    animation: loading-glow 1.4s ease-in-out infinite alternate;
+}
+
+.loading-title {
+    margin: 20px 0 6px;
+    color: #f1c76e;
+    font-family: Georgia, serif;
+    font-size: clamp(17px, 2.5vw, 24px);
+    letter-spacing: 2px;
+}
+
+.loading-message {
+    margin: 0;
+    color: #e8d9bd;
+    font-size: 14px;
+}
+
+.loading-fact-label {
+    margin: 36px 0 8px;
+    color: #d49c3e;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.loading-fact {
+    max-width: min(90vw, 520px);
+    margin: 0;
+    color: #fff1d3;
+    font-family: Georgia, serif;
+    font-size: clamp(15px, 2vw, 19px);
+    line-height: 1.55;
+}
+
+@keyframes loading-glow {
+    from { opacity: 0.7; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1.04); }
+}

@@ -8,33 +8,62 @@ import java.util.List;
 public class GemSpawner {
     private final RandomSource randomSource;
 
-    /** Uses the same random source as the engine. */
-<span class="fc" id="L12">    public GemSpawner(RandomSource sourceForGame) {</span>
-<span class="fc" id="L13">        this.randomSource = sourceForGame;</span>
-<span class="fc" id="L14">    }</span>
+    /**
+     * Uses the random source already owned by the game engine.
+     *
+     * @param sourceForGame random stream shared with the engine
+     */
+<span class="fc" id="L16">    public GemSpawner(RandomSource sourceForGame) {</span>
+<span class="fc" id="L17">        this.randomSource = sourceForGame;</span>
+<span class="fc" id="L18">    }</span>
 
-    /** Draws a uniform random value and compares it with p. */
+    /**
+     * Draws a uniform value and compares it with the requested probability.
+     *
+     * @param spawnProbability spawn threshold in the interval [0, 1]
+     * @return true when the random value is below the threshold
+     */
     public boolean passesSpawnChance(double spawnProbability) {
-<span class="fc bfc" id="L18" title="All 2 branches covered.">        return spawnProbability &gt; randomSource.getRandom();</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        return spawnProbability &gt; randomSource.getRandom();</span>
     }
 
-    /** Checks the maximum simultaneous gem count. */
+    /**
+     * Checks whether another gem fits under the configured board limit.
+     *
+     * @param gemsOnBoard number currently present
+     * @param gemLimit maximum allowed number
+     * @return true when the current count is below the limit
+     */
     public boolean hasRoomForGem(int gemsOnBoard, int gemLimit) {
-<span class="fc bfc" id="L23" title="All 2 branches covered.">        return (gemsOnBoard &lt; gemLimit);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        return (gemsOnBoard &lt; gemLimit);</span>
     }
 
-    /** Short-circuits capacity and availability before drawing randomness. */
+    /**
+     * Checks capacity and candidate availability before drawing the spawn chance.
+     *
+     * @param gemsOnBoard number of gems currently present
+     * @param gemLimit maximum simultaneous gems
+     * @param spawnProbability probability threshold for a spawn
+     * @param eligiblePositions free floor cells where a gem may appear
+     * @return true when all conditions pass and a spawn should be attempted
+     */
     public boolean shouldAttemptSpawn(
             int gemsOnBoard, int gemLimit, double spawnProbability, List&lt;Position&gt; eligiblePositions) {
-<span class="fc bfc" id="L29" title="All 2 branches covered.">        return hasRoomForGem(gemsOnBoard, gemLimit)</span>
-<span class="fc bfc" id="L30" title="All 2 branches covered.">                &amp;&amp; !eligiblePositions.isEmpty()</span>
-<span class="fc bfc" id="L31" title="All 2 branches covered.">                &amp;&amp; passesSpawnChance(spawnProbability);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        return hasRoomForGem(gemsOnBoard, gemLimit)</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">                &amp;&amp; !eligiblePositions.isEmpty()</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                &amp;&amp; passesSpawnChance(spawnProbability);</span>
     }
 
-    /** Uniformly selects a position from a nonempty candidate list. */
+    /**
+     * Uniformly selects a position from the supplied candidates.
+     *
+     * @param eligiblePositions nonempty list of spawnable cells
+     * @return selected cell
+     * @throws IllegalArgumentException if no candidates are available
+     */
     public Position chooseSpawnPosition(List&lt;Position&gt; eligiblePositions) {
-<span class="fc" id="L36">        int chosenIndex = randomSource.chooseIndex(eligiblePositions.size());</span>
-<span class="fc" id="L37">        return eligiblePositions.get(chosenIndex);</span>
+<span class="fc" id="L65">        int chosenIndex = randomSource.chooseIndex(eligiblePositions.size());</span>
+<span class="fc" id="L66">        return eligiblePositions.get(chosenIndex);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

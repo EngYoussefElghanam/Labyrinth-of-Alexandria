@@ -30,7 +30,7 @@ Catalogue entries have `id`, `width`, and `height`. A maze layout also contains 
 POST /api/games
 Content-Type: application/json
 
-{"mazeId":"alexandria-1","levelId":"MEDIUM","playerName":"Ada","seed":42}
+{"mazeId":"karnak-the-sun-court","levelId":"MEDIUM","playerName":"Ada","seed":42}
 ```
 
 `mazeId` and `levelId` are required. Supported levels are `EASY`, `MEDIUM`, and `HARD`. `playerName` defaults to `Player`; omit `seed` to have the server choose one. The server uses the seed for repeatable enemy placement and game randomness.

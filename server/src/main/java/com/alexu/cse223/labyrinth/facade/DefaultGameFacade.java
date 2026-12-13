@@ -3,7 +3,7 @@ package com.alexu.cse223.labyrinth.facade;
 import com.alexu.cse223.labyrinth.adapter.hud.HudProjector;
 import com.alexu.cse223.labyrinth.adapter.hud.HudSnapshot;
 import com.alexu.cse223.labyrinth.adapter.maze.MazeSource;
-import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
+import com.alexu.cse223.labyrinth.adapter.maze.MazeSummary;
 import com.alexu.cse223.labyrinth.api.error.GameAlreadyFinishedException;
 import com.alexu.cse223.labyrinth.api.error.GameNotFoundException;
 import com.alexu.cse223.labyrinth.api.error.IllegalMoveException;
@@ -17,6 +17,7 @@ import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.domain.random.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.strategy.EnemyStrategyRegistry;
 import com.alexu.cse223.labyrinth.repository.GameRepository;
+import com.alexu.cse223.labyrinth.repository.GameRegistry;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
@@ -32,6 +33,7 @@ public class DefaultGameFacade implements GameFacade {
     private final MazeSource mazeSource;
     private final ObjectProvider<GameSessionBuilder> builders;
     private final EnemyStrategyRegistry strategies;
+    private final GameRegistry registry = GameRegistry.getInstance();
     private final ConcurrentHashMap<UUID, Runtime> runtimes = new ConcurrentHashMap<>();
 
     /** Connects the facade to maze loading, session building, storage, and strategies.
@@ -140,7 +142,7 @@ public class DefaultGameFacade implements GameFacade {
      * @return maze ids and dimensions
      */
     @Override
-    public List<MazeSummaryDto> listMazes() {
+    public List<MazeSummary> listMazes() {
         return mazeSource.listAvailable();
     }
 
@@ -169,7 +171,7 @@ public class DefaultGameFacade implements GameFacade {
         if (levelId == null || levelId.isBlank()) throw new IllegalArgumentException("levelId is required");
         Maze maze;
         try {
-            maze = mazeSource.load(mazeId);
+            maze = loadMaze(mazeId);
         } catch (NoSuchElementException e) {
             throw new InvalidMazeException("Unknown maze: " + mazeId);
         } catch (IllegalArgumentException e) {
@@ -215,11 +217,21 @@ public class DefaultGameFacade implements GameFacade {
     public Maze getMaze(String mazeId) {
     if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException("mazeId is required");
     try {
-        return mazeSource.load(mazeId);
+        return loadMaze(mazeId);
     } catch (IllegalArgumentException e) {
         if (e.getMessage() != null && e.getMessage().startsWith("Maze file not found:"))
             throw new MazeNotFoundException(mazeId);
         throw new InvalidMazeException(e.getMessage());
     }
+    }
+
+    /** Returns a cached maze from the shared catalogue, loading it on first use. */
+    private Maze loadMaze(String mazeId) {
+        Maze registered = registry.getMaze(mazeId);
+        if (registered != null) return registered;
+
+        Maze loaded = mazeSource.load(mazeId);
+        registry.registerMaze(mazeId, loaded);
+        return loaded;
     }
 }

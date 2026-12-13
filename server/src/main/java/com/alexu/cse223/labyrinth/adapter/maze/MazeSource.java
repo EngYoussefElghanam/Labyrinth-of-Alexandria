@@ -1,6 +1,5 @@
 package com.alexu.cse223.labyrinth.adapter.maze;
 
-import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import java.util.List;
 
@@ -26,9 +25,9 @@ public interface MazeSource {
     /**
      * Lists summary metadata for all available mazes.
      *
-     * @return immutable list of {@link MazeSummaryDto} entries
+     * @return immutable list of {@link MazeSummary} entries
      * @throws IllegalStateException if the catalogue cannot be read or contains
      *                               invalid entries
      */
-    List<MazeSummaryDto> listAvailable();
+    List<MazeSummary> listAvailable();
 }

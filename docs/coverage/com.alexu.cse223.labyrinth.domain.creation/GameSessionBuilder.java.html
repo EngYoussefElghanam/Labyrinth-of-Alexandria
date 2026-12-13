@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+/** Builds a game session from maze, player, and difficulty settings. */
 public class GameSessionBuilder {
     private static final int DEFAULT_MAX_LIVES = 3;
 
@@ -14,66 +15,103 @@ public class GameSessionBuilder {
     private Maze maze;
     private long seed;
     private String levelId;
-<span class="fc" id="L17">    private String playerName = &quot;Player&quot;;</span>
-<span class="fc" id="L18">    private int maxLives = DEFAULT_MAX_LIVES;</span>
-<span class="fc" id="L19">    private List&lt;Position&gt; enemyPositions = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L20">    private Set&lt;Gem&gt; gems = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L18">    private String playerName = &quot;Player&quot;;</span>
+<span class="fc" id="L19">    private int maxLives = DEFAULT_MAX_LIVES;</span>
+<span class="fc" id="L20">    private List&lt;Position&gt; enemyPositions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L21">    private Set&lt;Gem&gt; gems = new HashSet&lt;&gt;();</span>
 
-<span class="fc" id="L22">    public GameSessionBuilder(EnemyFactory enemyFactory) {</span>
-<span class="fc" id="L23">        this.enemyFactory = Objects.requireNonNull(enemyFactory, &quot;enemyFactory must not be null&quot;);</span>
-<span class="fc" id="L24">    }</span>
+    /** Creates a builder that uses the given enemy factory.
+     * @param enemyFactory factory used to create enemies
+     * @throws NullPointerException if the factory is null
+     */
+<span class="fc" id="L27">    public GameSessionBuilder(EnemyFactory enemyFactory) {</span>
+<span class="fc" id="L28">        this.enemyFactory = Objects.requireNonNull(enemyFactory, &quot;enemyFactory must not be null&quot;);</span>
+<span class="fc" id="L29">    }</span>
 
+    /** Sets the maze used by the new session.
+     * @param maze maze to use
+     * @return this builder
+     */
     public GameSessionBuilder withMaze(Maze maze) {
-<span class="fc" id="L27">        this.maze = maze;</span>
-<span class="fc" id="L28">        return this;</span>
+<span class="fc" id="L36">        this.maze = maze;</span>
+<span class="fc" id="L37">        return this;</span>
     }
 
+    /** Sets the random seed used for the session.
+     * @param seed seed value
+     * @return this builder
+     */
     public GameSessionBuilder withSeed(long seed) {
-<span class="fc" id="L32">        this.seed = seed;</span>
-<span class="fc" id="L33">        return this;</span>
+<span class="fc" id="L45">        this.seed = seed;</span>
+<span class="fc" id="L46">        return this;</span>
     }
 
+    /** Sets the difficulty id used for enemy movement.
+     * @param levelId difficulty id
+     * @return this builder
+     */
     public GameSessionBuilder withLevel(String levelId) {
-<span class="fc" id="L37">        this.levelId = levelId;</span>
-<span class="fc" id="L38">        return this;</span>
+<span class="fc" id="L54">        this.levelId = levelId;</span>
+<span class="fc" id="L55">        return this;</span>
     }
 
+    /** Sets the name shown for the player.
+     * @param playerName player name
+     * @return this builder
+     */
     public GameSessionBuilder withPlayerName(String playerName) {
-<span class="fc" id="L42">        this.playerName = playerName;</span>
-<span class="fc" id="L43">        return this;</span>
+<span class="fc" id="L63">        this.playerName = playerName;</span>
+<span class="fc" id="L64">        return this;</span>
     }
 
+    /** Sets the starting and maximum lives for the hero.
+     * @param maxLives number of lives
+     * @return this builder
+     */
     public GameSessionBuilder withMaxLives(int maxLives) {
-<span class="nc" id="L47">        this.maxLives = maxLives;</span>
-<span class="nc" id="L48">        return this;</span>
+<span class="nc" id="L72">        this.maxLives = maxLives;</span>
+<span class="nc" id="L73">        return this;</span>
     }
 
+    /** Sets the initial enemy positions.
+     * @param enemyPositions positions to use; null means no enemies
+     * @return this builder
+     */
     public GameSessionBuilder withEnemyPositions(List&lt;Position&gt; enemyPositions) {
-<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        this.enemyPositions = enemyPositions == null ? new ArrayList&lt;&gt;() : new ArrayList&lt;&gt;(enemyPositions);</span>
-<span class="fc" id="L53">        return this;</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        this.enemyPositions = enemyPositions == null ? new ArrayList&lt;&gt;() : new ArrayList&lt;&gt;(enemyPositions);</span>
+<span class="fc" id="L82">        return this;</span>
     }
 
+    /** Sets the gems placed in the new session.
+     * @param gems gems to use; null means no gems
+     * @return this builder
+     */
     public GameSessionBuilder withGems(Set&lt;Gem&gt; gems) {
-<span class="nc bnc" id="L57" title="All 2 branches missed.">        this.gems = gems == null ? new HashSet&lt;&gt;() : new HashSet&lt;&gt;(gems);</span>
-<span class="nc" id="L58">        return this;</span>
+<span class="nc bnc" id="L90" title="All 2 branches missed.">        this.gems = gems == null ? new HashSet&lt;&gt;() : new HashSet&lt;&gt;(gems);</span>
+<span class="nc" id="L91">        return this;</span>
     }
 
+    /** Creates a session from the values set on this builder.
+     * @return new game session
+     * @throws NullPointerException if no maze was set
+     * @throws IllegalArgumentException if required settings are invalid
+     */
     public GameSession build() {
-<span class="fc" id="L62">        Objects.requireNonNull(maze, &quot;maze must not be null&quot;);</span>
-<span class="pc bpc" id="L63" title="2 of 4 branches missed.">        if (levelId == null || levelId.isBlank())</span>
-<span class="nc" id="L64">            throw new IllegalArgumentException(&quot;levelId must not be null or blank&quot;);</span>
+<span class="fc" id="L100">        Objects.requireNonNull(maze, &quot;maze must not be null&quot;);</span>
+<span class="pc bpc" id="L101" title="2 of 4 branches missed.">        if (levelId == null || levelId.isBlank())</span>
+<span class="nc" id="L102">            throw new IllegalArgumentException(&quot;levelId must not be null or blank&quot;);</span>
 
-<span class="pc bpc" id="L66" title="2 of 4 branches missed.">        if (playerName == null || playerName.isBlank())</span>
-<span class="nc" id="L67">            throw new IllegalArgumentException(&quot;playerName must not be null or blank&quot;);</span>
+<span class="pc bpc" id="L104" title="2 of 4 branches missed.">        if (playerName == null || playerName.isBlank())</span>
+<span class="nc" id="L105">            throw new IllegalArgumentException(&quot;playerName must not be null or blank&quot;);</span>
 
-<span class="fc" id="L69">        Hero hero = new Hero(maze.getEntrance(), maxLives);</span>
+<span class="fc" id="L107">        Hero hero = new Hero(maze.getEntrance(), maxLives);</span>
 
-<span class="fc" id="L71">        List&lt;Enemy&gt; enemies = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (Position pos : enemyPositions) {</span>
-<span class="fc" id="L73">            enemies.add(enemyFactory.create(pos));</span>
-<span class="fc" id="L74">        }</span>
+<span class="fc" id="L109">        List&lt;Enemy&gt; enemies = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        for (Position pos : enemyPositions) {</span>
+<span class="fc" id="L111">            enemies.add(enemyFactory.create(pos));</span>
+<span class="fc" id="L112">        }</span>
 
-<span class="fc" id="L76">        return new GameSession(playerName, maze, hero, enemies, gems, levelId, seed);</span>
+<span class="fc" id="L114">        return new GameSession(playerName, maze, hero, enemies, gems, levelId, seed);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -2,8 +2,11 @@
 
 /** Raised when the requested maze identifier is not in the catalogue. */
 public class MazeNotFoundException extends RuntimeException {
+    /** Creates an error for a maze id that has no resource.
+     * @param mazeId id that was not found
+     */
     public MazeNotFoundException(String mazeId) {
-<span class="fc" id="L6">        super(&quot;Maze not found: &quot; + mazeId);</span>
-<span class="fc" id="L7">    }</span>
+<span class="fc" id="L9">        super(&quot;Maze not found: &quot; + mazeId);</span>
+<span class="fc" id="L10">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

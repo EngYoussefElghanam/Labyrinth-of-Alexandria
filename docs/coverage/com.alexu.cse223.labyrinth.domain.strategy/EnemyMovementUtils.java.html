@@ -7,47 +7,72 @@ import com.alexu.cse223.labyrinth.domain.model.Maze;
 import java.util.ArrayList;
 import java.util.List;
 
-// I have changed the modifier of class from private to public
-<span class="nc" id="L11">public class EnemyMovementUtils {</span>
-    public static List&lt;Position&gt; getNeighbors(Position position) {
-<span class="nc" id="L13">        List&lt;Position&gt; neighbors = new ArrayList&lt;&gt;();</span>
+/** Finds adjacent cells that enemies can use while moving through a maze. */
+public class EnemyMovementUtils {
+    /** Creates the movement helper. */
+<span class="nc" id="L13">    public EnemyMovementUtils() {}</span>
 
-<span class="nc bnc" id="L15" title="All 2 branches missed.">        for (Direction direction : Direction.values()) {</span>
-<span class="nc" id="L16">            neighbors.add(position.translate(direction));</span>
+    /** Returns the four cells next to a position without checking the maze.
+     * @param position starting cell
+     * @return adjacent positions, which may be outside the maze
+     */
+    public static List&lt;Position&gt; getNeighbors(Position position) {
+<span class="nc" id="L20">        List&lt;Position&gt; neighbors = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L22" title="All 2 branches missed.">        for (Direction direction : Direction.values()) {</span>
+<span class="nc" id="L23">            neighbors.add(position.translate(direction));</span>
         }
 
-<span class="nc" id="L19">        return neighbors;</span>
+<span class="nc" id="L26">        return neighbors;</span>
     }
 
-    /** Returns in-bounds neighbours on enemy-traversable terrain. */
+    /** Returns adjacent cells inside the maze that enemies can enter.
+     * @param position starting cell
+     * @param maze maze that limits movement
+     * @return in-bounds cells other than walls, wells, and portals
+     */
     public static List&lt;Position&gt; getNeighbors(Position position, Maze maze) {
-<span class="fc" id="L24">        List&lt;Position&gt; neighbors = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L25" title="All 2 branches covered.">        for (Direction direction : Direction.values()) {</span>
+<span class="fc" id="L35">        List&lt;Position&gt; neighbors = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        for (Direction direction : Direction.values()) {</span>
             Position candidate;
             try {
-<span class="fc" id="L28">                candidate = position.translate(direction);</span>
-<span class="fc" id="L29">            } catch (IllegalArgumentException outside) {</span>
-<span class="fc" id="L30">                continue;</span>
-<span class="fc" id="L31">            }</span>
-<span class="fc bfc" id="L32" title="All 4 branches covered.">            if (candidate.getX() &gt;= maze.getWidth() || candidate.getY() &gt;= maze.getHeight()) continue;</span>
-<span class="fc" id="L33">            CellType type = maze.cellAt(candidate).getCellType();</span>
-<span class="fc bfc" id="L34" title="All 6 branches covered.">            if (type != CellType.WALL &amp;&amp; type != CellType.WELL &amp;&amp; type != CellType.LOOPHOLE) neighbors.add(candidate);</span>
+<span class="fc" id="L39">                candidate = position.translate(direction);</span>
+<span class="fc" id="L40">            } catch (IllegalArgumentException outside) {</span>
+<span class="fc" id="L41">                continue;</span>
+<span class="fc" id="L42">            }</span>
+<span class="fc bfc" id="L43" title="All 4 branches covered.">            if (candidate.getX() &gt;= maze.getWidth() || candidate.getY() &gt;= maze.getHeight()) continue;</span>
+<span class="fc" id="L44">            CellType type = maze.cellAt(candidate).getCellType();</span>
+<span class="fc bfc" id="L45" title="All 6 branches covered.">            if (type != CellType.WALL &amp;&amp; type != CellType.WELL &amp;&amp; type != CellType.LOOPHOLE) neighbors.add(candidate);</span>
         }
-<span class="fc" id="L36">        return neighbors;</span>
+<span class="fc" id="L47">        return neighbors;</span>
     }
 
-    /** Legal destinations exclude cells currently occupied by any enemy. */
+    /** Returns legal adjacent cells not occupied by another enemy.
+     * @param moving enemy choosing a destination
+     * @param session current game state
+     * @return legal unoccupied neighboring cells
+     */
     public static List&lt;Position&gt; getLegalNeighbors(Enemy moving, GameSession session) {
-<span class="fc" id="L41">        List&lt;Position&gt; neighbors = getNeighbors(moving.getPosition(), session.getMaze());</span>
-<span class="fc" id="L42">        neighbors.removeIf(candidate -&gt; session.getEnemies().stream()</span>
-<span class="fc bfc" id="L43" title="All 4 branches covered.">                .anyMatch(other -&gt; other != moving &amp;&amp; candidate.equals(other.getPosition())));</span>
-<span class="fc" id="L44">        return neighbors;</span>
+<span class="fc" id="L56">        List&lt;Position&gt; neighbors = getNeighbors(moving.getPosition(), session.getMaze());</span>
+<span class="fc" id="L57">        neighbors.removeIf(candidate -&gt; session.getEnemies().stream()</span>
+<span class="fc bfc" id="L58" title="All 4 branches covered.">                .anyMatch(other -&gt; other != moving &amp;&amp; candidate.equals(other.getPosition())));</span>
+<span class="fc" id="L59">        return neighbors;</span>
     }
 
-<span class="fc" id="L47">    public record MovementContext(Position enemyPosition, Position heroPosition, Maze maze) {}</span>
+    /** Positions and maze used to choose an enemy move.
+     * @param enemyPosition current enemy position
+     * @param heroPosition current hero position
+     * @param maze maze used for movement
+     */
+<span class="fc" id="L67">    public record MovementContext(Position enemyPosition, Position heroPosition, Maze maze) {}</span>
 
+    /** Builds the current movement context from a game session.
+     * @param e enemy that will move
+     * @param s session containing the enemy and hero
+     * @return their positions and the session maze
+     */
     public static MovementContext getContext(Enemy e, GameSession s) {
-<span class="fc" id="L50">        return new MovementContext(e.getPosition(), s.getHero().getPosition(), s.getMaze());</span>
+<span class="fc" id="L75">        return new MovementContext(e.getPosition(), s.getHero().getPosition(), s.getMaze());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

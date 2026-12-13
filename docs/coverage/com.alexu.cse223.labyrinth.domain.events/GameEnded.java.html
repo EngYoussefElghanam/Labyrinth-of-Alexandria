@@ -3,5 +3,10 @@
 import com.alexu.cse223.labyrinth.domain.model.GameStatus;
 
 /** Reports the terminal outcome of the game. */
-<span class="fc" id="L6">public record GameEnded(GameStatus status) implements GameEvent {}</span>
+/**
+ * Event published when a game reaches a terminal state.
+ *
+ * @param status terminal status, either WON or LOST
+ */
+<span class="fc" id="L11">public record GameEnded(GameStatus status) implements GameEvent {}</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

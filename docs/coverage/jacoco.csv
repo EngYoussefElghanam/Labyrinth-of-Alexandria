@@ -33,10 +33,11 @@ The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.domain
 The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.domain.events,GemCollected,0,9,0,0,0,1,0,1,0,1
 The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.config,WebConfiguration,0,34,0,0,0,5,0,2,0,2
 The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.config,InfrastructureConfiguration,44,0,0,0,10,0,6,0,6,0
-The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.adapter.maze,LegacyTextMazeAdapter,20,120,6,16,3,29,6,10,0,3
-The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.adapter.maze,JsonMazeSource,158,365,37,44,23,72,29,20,0,6
+The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.adapter.maze,LegacyTextMazeAdapter,98,139,13,14,20,36,11,11,2,4
+The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.adapter.maze,JsonMazeSource,146,411,28,37,28,78,22,21,0,8
 The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.adapter.maze,MazeSummary,12,0,0,0,1,0,1,0,1,0
-The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.facade,DefaultGameFacade,42,394,13,37,6,78,14,25,1,13
+The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.adapter.maze,JsonMazeSource.MazeSupport,7,186,12,28,1,33,12,10,0,2
+The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.facade,DefaultGameFacade,42,416,13,39,6,84,14,27,1,14
 The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.facade,DefaultGameFacade.Runtime,0,9,0,0,0,1,0,1,0,1
 The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.facade,StartGameCommand,0,15,0,0,0,1,0,1,0,1
 The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.api.controller,GameController,23,73,0,0,4,15,3,4,3,4
@@ -64,5 +65,5 @@ The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.domain
 The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.domain.engine,GemSpawner,0,50,0,10,0,10,0,10,0,5
 The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.domain.engine,TurnOutcome,1,28,1,1,0,6,1,2,0,2
 The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.domain.engine,TurnOutcome.Rejection,0,27,0,0,0,5,0,1,0,1
-The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.repository,GameRegistry,37,26,8,0,6,7,6,5,2,5
+The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.repository,GameRegistry,10,53,4,4,0,13,4,7,0,7
 The Labyrinth of Alexandria — Empty Skeleton,com.alexu.cse223.labyrinth.repository,InMemoryGameRepository,48,0,4,0,13,0,7,0,5,0

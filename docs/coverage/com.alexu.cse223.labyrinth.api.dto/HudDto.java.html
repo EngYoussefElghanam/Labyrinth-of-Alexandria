@@ -3,7 +3,18 @@
 import com.alexu.cse223.labyrinth.domain.model.GameStatus;
 
 /** HUD values projected from server state and events. */
-<span class="fc" id="L6">public record HudDto(</span>
+/**
+ * Current presentation values displayed by the game HUD.
+ *
+ * @param lives remaining lives
+ * @param gemsCollected collected gem total
+ * @param turns completed turns
+ * @param position hero coordinate
+ * @param status game lifecycle state
+ * @param levelId selected difficulty
+ * @param compass bearing toward the nearest exit
+ */
+<span class="fc" id="L17">public record HudDto(</span>
         int lives,
         int gemsCollected,
         int turns,

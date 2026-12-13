@@ -21,8 +21,9 @@ export class KeyboardController {
     // Convert keyboard input into a grid direction.
     private getDirection(key: string): { row: number; col: number } | null {
 
-        // Keep the original controls outside Third-Person mode.
-        if (this.getCameraMode() !== 'third-person') {
+        // First- and third-person movement follows the camera's facing direction.
+        const cameraRelative = ['first-person', 'third-person'].includes(this.getCameraMode());
+        if (!cameraRelative) {
 
             const directions: Record<string, { row: number; col: number }> = {
                 w: { row: -1, col: 0 },

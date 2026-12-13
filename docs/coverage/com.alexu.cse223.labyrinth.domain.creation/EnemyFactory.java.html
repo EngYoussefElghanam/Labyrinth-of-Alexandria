@@ -5,11 +5,20 @@ import com.alexu.cse223.labyrinth.domain.model.Position;
 import java.util.Objects;
 import java.util.UUID;
 
-<span class="fc" id="L8">public class EnemyFactory {</span>
+/** Creates enemies with unique ids. */
+public class EnemyFactory {
+    /** Creates a factory for game enemies. */
+<span class="fc" id="L11">    public EnemyFactory() {}</span>
+
+    /** Creates an enemy at the given position.
+     * @param position initial enemy position
+     * @return new enemy with a generated id
+     * @throws NullPointerException if the position is null
+     */
     public Enemy create(Position position) {
-<span class="fc" id="L10">        Objects.requireNonNull(position, &quot;position must not be null&quot;);</span>
-<span class="fc" id="L11">        String id = &quot;enemy-&quot; + UUID.randomUUID();</span>
-<span class="fc" id="L12">        return new Enemy(id, position);</span>
+<span class="fc" id="L19">        Objects.requireNonNull(position, &quot;position must not be null&quot;);</span>
+<span class="fc" id="L20">        String id = &quot;enemy-&quot; + UUID.randomUUID();</span>
+<span class="fc" id="L21">        return new Enemy(id, position);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

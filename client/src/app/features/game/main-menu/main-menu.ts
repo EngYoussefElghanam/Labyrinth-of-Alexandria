@@ -1,6 +1,7 @@
 import {
   Component,
   EventEmitter,
+  OnDestroy,
   OnInit,
   Output,
   computed,
@@ -17,6 +18,7 @@ interface CharacterOption {
   name: string;
   description: string;
   modelPath: string;
+  voicePath: string;
 }
 
 /** Everything the player picked on the menu. */
@@ -35,9 +37,10 @@ export interface GameSelection {
   templateUrl: './main-menu.html',
   styleUrl: './main-menu.css'
 })
-export class MainMenuComponent implements OnInit {
+export class MainMenuComponent implements OnInit, OnDestroy {
 
   private readonly api = inject(GameApiService);
+  private characterVoice?: HTMLAudioElement;
 
   @Output()
   startGame = new EventEmitter<GameSelection>();
@@ -52,15 +55,12 @@ export class MainMenuComponent implements OnInit {
   readonly selectedMazeName = computed(() => {
     const maze = this.selectedMaze();
     if (!maze) return 'LOADING…';
-    return MainMenuComponent.MAZE_NAMES[maze.id] ?? maze.id.replace(/[-_]/g, ' ').toUpperCase();
+    return maze.id.replace(/[-_]/g, ' ').toUpperCase();
   });
 
 
 
-  private static readonly MAZE_NAMES: Record<string, string> = {
-    'alexandria-1': 'THE ANCIENT RUINS',
-    'alexandria-2': 'THE SUNKEN ARCHIVE'
-  };
+
 
   ngOnInit(): void {
     firstValueFrom(this.api.listMazes())
@@ -85,6 +85,7 @@ export class MainMenuComponent implements OnInit {
   }
 
   onStartGame(): void {
+    this.stopCharacterVoice();
     this.startGame.emit({
       modelPath: this.selectedCharacter.modelPath,
       mazeId: this.selectedMaze()?.id,
@@ -94,24 +95,28 @@ export class MainMenuComponent implements OnInit {
 
   characters: CharacterOption[] = [
     {
-      name: 'YOUSSEF SHABAN',
+      name: 'YOUSSEF SHABEN',
       description: 'THE ALEXANDRIAN EXPLORER',
-      modelPath: '/models/hero1.glb'
+      modelPath: '/models/hero1.glb',
+      voicePath: '/audio/characters/Youssef Shaben.wav'
     },
     {
-      name: 'YOUSSEF ELGHANAM',
+      name: 'YOUSSEF ELGHNAM',
       description: 'THE ALEXANDRIAN EXPLORER',
-      modelPath: '/models/hero2.glb'
+      modelPath: '/models/hero2.glb',
+      voicePath: '/audio/characters/Youssef Elghnam.wav'
     },
     {
-      name: 'SEIF AHMED',
+      name: 'SAIF AHMED',
       description: 'THE ALEXANDRIAN EXPLORER',
-      modelPath: '/models/hero3.glb'
+      modelPath: '/models/hero3.glb',
+      voicePath: '/audio/characters/Saif Ahmed.wav'
     },
     {
-      name: 'YOUSSEF ELGANINI',
+      name: 'YOUSSEF ELGNAINI',
       description: 'THE ALEXANDRIAN EXPLORER',
-      modelPath: '/models/hero4.glb'
+      modelPath: '/models/hero4.glb',
+      voicePath: '/audio/characters/Youssef Elgnaini.wav'
     }
   ];
 
@@ -125,12 +130,30 @@ export class MainMenuComponent implements OnInit {
     this.selectedCharacterIndex =
       (this.selectedCharacterIndex - 1 + this.characters.length)
       % this.characters.length;
+    this.playSelectedCharacterVoice();
   }
 
   nextCharacter(): void {
     this.selectedCharacterIndex =
       (this.selectedCharacterIndex + 1)
       % this.characters.length;
+    this.playSelectedCharacterVoice();
+  }
+
+  private playSelectedCharacterVoice(): void {
+    this.stopCharacterVoice();
+    this.characterVoice = new Audio(this.selectedCharacter.voicePath);
+    void this.characterVoice.play().catch(() => undefined);
+  }
+
+  private stopCharacterVoice(): void {
+    this.characterVoice?.pause();
+    if (this.characterVoice) this.characterVoice.currentTime = 0;
+    this.characterVoice = undefined;
+  }
+
+  ngOnDestroy(): void {
+    this.stopCharacterVoice();
   }
 
 

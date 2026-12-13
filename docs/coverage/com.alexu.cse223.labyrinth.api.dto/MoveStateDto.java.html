@@ -5,7 +5,19 @@ import java.time.Duration;
 import java.util.List;
 
 /** Dynamic game data returned after a move; static maze identity/layout is sent separately. */
-<span class="fc" id="L8">public record MoveStateDto(</span>
+/**
+ * Game-state fields returned for a completed or rejected move.
+ *
+ * @param status lifecycle state
+ * @param heroPosition hero coordinate
+ * @param lives remaining lives
+ * @param turnCount accepted turns
+ * @param gemsCollected collected gem total
+ * @param enemies current enemy coordinates
+ * @param gems current gem coordinates
+ * @param elapsed elapsed play time
+ */
+<span class="fc" id="L20">public record MoveStateDto(</span>
         GameStatus status,
         PositionDto heroPosition,
         int lives,

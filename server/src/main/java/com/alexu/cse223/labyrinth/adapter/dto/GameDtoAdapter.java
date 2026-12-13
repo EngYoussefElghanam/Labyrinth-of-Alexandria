@@ -1,6 +1,7 @@
 package com.alexu.cse223.labyrinth.adapter.dto;
 
 import com.alexu.cse223.labyrinth.adapter.hud.HudSnapshot;
+import com.alexu.cse223.labyrinth.adapter.maze.MazeSummary;
 import com.alexu.cse223.labyrinth.api.dto.*;
 import com.alexu.cse223.labyrinth.domain.engine.TurnOutcome;
 import com.alexu.cse223.labyrinth.domain.events.*;
@@ -51,12 +52,12 @@ public class GameDtoAdapter {
                 hud.compass());
     }
 
-    /** Returns the maze summary DTO unchanged.
-     * @param summary maze summary to return
-     * @return the same summary DTO
+    /** Converts internal maze metadata to the public API response shape.
+     * @param summary internal maze summary
+     * @return public maze summary DTO
      */
-    public MazeSummaryDto toMazeDto(MazeSummaryDto summary) {
-        return summary;
+    public MazeSummaryDto toMazeDto(MazeSummary summary) {
+        return new MazeSummaryDto(summary.id(), summary.width(), summary.height());
     }
 
     /** Combines a turn outcome with the current HUD response.

@@ -36,10 +36,18 @@ type GameScreen = 'start' | 'intro' | 'menu' | 'game' | 'finish-video' | 'finish
 })
 export class GamePageComponent {
 
+  private static readonly TEMPLE_FACTS = [
+    'Alexandria was founded by Alexander the Great in 331 BCE.',
+    'The Rosetta Stone carries the same decree in hieroglyphic, Demotic, and Greek scripts.',
+    'The ancient Egyptian calendar used 12 months of 30 days, plus five extra days.',
+    'The Lighthouse of Alexandria stood on the island of Pharos and was counted among the Seven Wonders.'
+  ];
+
   readonly currentScreen = signal<GameScreen>('start');
   selectedCharacterPath = '/models/hero1.glb';
   /** True while the server game is being created. */
   readonly loading = signal(false);
+  readonly loadingFact = signal(GamePageComponent.TEMPLE_FACTS[0]);
 
   readonly result = signal<GameResult>('WON');
 
@@ -70,11 +78,20 @@ export class GamePageComponent {
     if (this.loading()) return;
 
     this.selectedCharacterPath = selection.modelPath;
+    const facts = GamePageComponent.TEMPLE_FACTS;
+    this.loadingFact.set(facts[Math.floor(Math.random() * facts.length)]);
     this.loading.set(true);
 
-    const ok = await this.session.start(selection.mazeId ?? 'alexandria-1', selection.levelId);
-
-    this.loading.set(false);
+    const loadingStartedAt = Date.now();
+    let ok = false;
+    try {
+      ok = await this.session.start(selection.mazeId ?? 'karnak-the-sun-court', selection.levelId);
+    } finally {
+      // Keep the fact card readable even when the server responds immediately.
+      const remaining = Math.max(0, 2200 - (Date.now() - loadingStartedAt));
+      if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+      this.loading.set(false);
+    }
 
     // On failure the error message stays visible on the menu.
     if (!ok) return;

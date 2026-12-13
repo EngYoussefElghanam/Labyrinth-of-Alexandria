@@ -11,76 +11,114 @@ import java.util.Set;
 import java.util.UUID;
 import lombok.Getter;
 
+/** Mutable state for one independently seeded playthrough. */
 @Getter
 public class GameSession {
+    /** Unique identifier assigned when this session is created. */
     private final UUID id;
+    /** Name displayed for the player. */
     private final String playerName;
+    /** Validated maze used by this game. */
     private final Maze maze;
+    /** Player state updated by accepted turns. */
     private final Hero hero;
+    /** Enemies currently active in the maze. */
     private final List&lt;Enemy&gt; enemies;
+    /** Gems currently available for collection. */
     private final Set&lt;Gem&gt; gems;
+    /** Selected movement difficulty identifier. */
     private final String levelId;
+    /** Seed used to reproduce this session's random decisions. */
     private final long seed;
+    /** Number of accepted turns completed. */
     private int turnCount;
+    /** Current lifecycle state. */
     private GameStatus status;
+    /** Time at which play began. */
     private final Instant startedAt;
+    /** Time at which play ended, or null while the game is active. */
     private Instant endedAt;
 
+    /**
+     * Creates a session with defensive copies of its enemy and gem collections.
+     *
+     * @param playerName nonblank player display name
+     * @param maze validated maze for the session
+     * @param hero player state positioned in the maze
+     * @param enemies initial active enemies
+     * @param gems initial collectible gems
+     * @param levelId nonblank movement difficulty identifier
+     * @param seed random seed retained for reproducible play
+     * @throws IllegalArgumentException if the player name or level is null or blank
+     * @throws NullPointerException if the maze, hero, enemies, or gems are null
+     */
     public GameSession(
-<span class="fc" id="L30">            String playerName, Maze maze, Hero hero, List&lt;Enemy&gt; enemies, Set&lt;Gem&gt; gems, String levelId, long seed) {</span>
-<span class="pc bpc" id="L31" title="2 of 4 branches missed.">        if (playerName == null || playerName.isBlank())</span>
-<span class="nc" id="L32">            throw new IllegalArgumentException(&quot;playerName must not be null or blank&quot;);</span>
+<span class="fc" id="L56">            String playerName, Maze maze, Hero hero, List&lt;Enemy&gt; enemies, Set&lt;Gem&gt; gems, String levelId, long seed) {</span>
+<span class="pc bpc" id="L57" title="2 of 4 branches missed.">        if (playerName == null || playerName.isBlank())</span>
+<span class="nc" id="L58">            throw new IllegalArgumentException(&quot;playerName must not be null or blank&quot;);</span>
 
-<span class="pc bpc" id="L34" title="2 of 4 branches missed.">        if (levelId == null || levelId.isBlank())</span>
-<span class="nc" id="L35">            throw new IllegalArgumentException(&quot;levelId must not be null or blank&quot;);</span>
+<span class="pc bpc" id="L60" title="2 of 4 branches missed.">        if (levelId == null || levelId.isBlank())</span>
+<span class="nc" id="L61">            throw new IllegalArgumentException(&quot;levelId must not be null or blank&quot;);</span>
 
-<span class="fc" id="L37">        this.maze = Objects.requireNonNull(maze, &quot;maze must not be null&quot;);</span>
-<span class="fc" id="L38">        this.hero = Objects.requireNonNull(hero, &quot;hero must not be null&quot;);</span>
-<span class="fc" id="L39">        Objects.requireNonNull(enemies, &quot;enemies must not be null&quot;);</span>
-<span class="fc" id="L40">        Objects.requireNonNull(gems, &quot;gems must not be null&quot;);</span>
+<span class="fc" id="L63">        this.maze = Objects.requireNonNull(maze, &quot;maze must not be null&quot;);</span>
+<span class="fc" id="L64">        this.hero = Objects.requireNonNull(hero, &quot;hero must not be null&quot;);</span>
+<span class="fc" id="L65">        Objects.requireNonNull(enemies, &quot;enemies must not be null&quot;);</span>
+<span class="fc" id="L66">        Objects.requireNonNull(gems, &quot;gems must not be null&quot;);</span>
 
-<span class="fc" id="L42">        this.id = UUID.randomUUID();</span>
-<span class="fc" id="L43">        this.playerName = playerName;</span>
-<span class="fc" id="L44">        this.enemies = new ArrayList&lt;&gt;(enemies);</span>
-<span class="fc" id="L45">        this.gems = new HashSet&lt;&gt;(gems);</span>
-<span class="fc" id="L46">        this.levelId = levelId;</span>
-<span class="fc" id="L47">        this.seed = seed;</span>
-<span class="fc" id="L48">        this.turnCount = 0;</span>
-<span class="fc" id="L49">        this.status = GameStatus.IN_PROGRESS;</span>
-<span class="fc" id="L50">        this.startedAt = Instant.now();</span>
-<span class="fc" id="L51">    }</span>
+<span class="fc" id="L68">        this.id = UUID.randomUUID();</span>
+<span class="fc" id="L69">        this.playerName = playerName;</span>
+<span class="fc" id="L70">        this.enemies = new ArrayList&lt;&gt;(enemies);</span>
+<span class="fc" id="L71">        this.gems = new HashSet&lt;&gt;(gems);</span>
+<span class="fc" id="L72">        this.levelId = levelId;</span>
+<span class="fc" id="L73">        this.seed = seed;</span>
+<span class="fc" id="L74">        this.turnCount = 0;</span>
+<span class="fc" id="L75">        this.status = GameStatus.IN_PROGRESS;</span>
+<span class="fc" id="L76">        this.startedAt = Instant.now();</span>
+<span class="fc" id="L77">    }</span>
 
+    /** Increments the turn counter only while the game is active. */
     public void increaseTurn() {
-<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        if (this.getStatus() == GameStatus.IN_PROGRESS) this.turnCount++;</span>
-<span class="fc" id="L55">    }</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        if (this.getStatus() == GameStatus.IN_PROGRESS) this.turnCount++;</span>
+<span class="fc" id="L82">    }</span>
 
-    /** Marks a running game terminal and freezes its elapsed time. */
+    /**
+     * Marks a running game as won or lost and records its end time.
+     *
+     * @param result terminal status to assign
+     * @throws IllegalArgumentException if result is not WON or LOST
+     * @throws IllegalStateException if this game has already ended
+     */
     public void finish(GameStatus result) {
-<span class="pc bpc" id="L59" title="1 of 4 branches missed.">        if (result != GameStatus.WON &amp;&amp; result != GameStatus.LOST)</span>
-<span class="nc" id="L60">            throw new IllegalArgumentException(&quot;Expected terminal status&quot;);</span>
-<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (status != GameStatus.IN_PROGRESS) throw new IllegalStateException(&quot;Game already finished&quot;);</span>
-<span class="fc" id="L62">        status = result;</span>
-<span class="fc" id="L63">        endedAt = Instant.now();</span>
-<span class="fc" id="L64">    }</span>
+<span class="pc bpc" id="L92" title="1 of 4 branches missed.">        if (result != GameStatus.WON &amp;&amp; result != GameStatus.LOST)</span>
+<span class="nc" id="L93">            throw new IllegalArgumentException(&quot;Expected terminal status&quot;);</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        if (status != GameStatus.IN_PROGRESS) throw new IllegalStateException(&quot;Game already finished&quot;);</span>
+<span class="fc" id="L95">        status = result;</span>
+<span class="fc" id="L96">        endedAt = Instant.now();</span>
+<span class="fc" id="L97">    }</span>
 
+    /**
+     * Creates an immutable read model with sorted gem positions and elapsed play time.
+     *
+     * @return snapshot of current game state
+     */
     public GameState snapshot() {
-<span class="fc" id="L67">        List&lt;Position&gt; enemyPositions = enemies.stream().map(Enemy::getPosition).toList();</span>
+<span class="fc" id="L105">        List&lt;Position&gt; enemyPositions = enemies.stream().map(Enemy::getPosition).toList();</span>
 
-<span class="fc" id="L69">        List&lt;Position&gt; gemPositions = gems.stream()</span>
-<span class="fc" id="L70">                .map(Gem::getPosition)</span>
-<span class="fc" id="L71">                .sorted(java.util.Comparator.comparingInt(Position::getY).thenComparingInt(Position::getX))</span>
-<span class="fc" id="L72">                .toList();</span>
+<span class="fc" id="L107">        List&lt;Position&gt; gemPositions = gems.stream()</span>
+<span class="fc" id="L108">                .map(Gem::getPosition)</span>
+<span class="fc" id="L109">                .sorted(java.util.Comparator.comparingInt(Position::getY).thenComparingInt(Position::getX))</span>
+<span class="fc" id="L110">                .toList();</span>
 
-<span class="fc bfc" id="L74" title="All 2 branches covered.">        Duration elapsed = Duration.between(startedAt, endedAt == null ? Instant.now() : endedAt);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        Duration elapsed = Duration.between(startedAt, endedAt == null ? Instant.now() : endedAt);</span>
 
-<span class="fc" id="L76">        return new GameState(</span>
+<span class="fc" id="L114">        return new GameState(</span>
                 id,
-<span class="fc" id="L78">                maze.getId(),</span>
+<span class="fc" id="L116">                maze.getId(),</span>
                 status,
-<span class="fc" id="L80">                hero.getPosition(),</span>
-<span class="fc" id="L81">                hero.getLives(),</span>
+<span class="fc" id="L118">                hero.getPosition(),</span>
+<span class="fc" id="L119">                hero.getLives(),</span>
                 turnCount,
-<span class="fc" id="L83">                hero.getGemsCollected(),</span>
+<span class="fc" id="L121">                hero.getGemsCollected(),</span>
                 enemyPositions,
                 gemPositions,
                 elapsed);

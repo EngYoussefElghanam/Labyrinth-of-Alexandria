@@ -2,13 +2,17 @@
 
 import lombok.Getter;
 
+/** A collectible gem placed on a maze cell. */
 @Getter
 public class Gem {
     private final Position position;
 
-<span class="fc" id="L9">    public Gem(Position position) {</span>
-<span class="pc bpc" id="L10" title="1 of 2 branches missed.">        if (position == null) throw new IllegalArgumentException(&quot;Position of Gem must not be null&quot;);</span>
-<span class="fc" id="L11">        this.position = position;</span>
-<span class="fc" id="L12">    }</span>
+    /** Places the gem at a position.
+     * @param position cell containing the gem
+     */
+<span class="fc" id="L13">    public Gem(Position position) {</span>
+<span class="pc bpc" id="L14" title="1 of 2 branches missed.">        if (position == null) throw new IllegalArgumentException(&quot;Position of Gem must not be null&quot;);</span>
+<span class="fc" id="L15">        this.position = position;</span>
+<span class="fc" id="L16">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -5,14 +5,17 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /** Entry point for the HTTP server; domain rules must remain framework-independent. */
 @SpringBootApplication
-<span class="fc" id="L8">public class LabyrinthApplication {</span>
+public class LabyrinthApplication {
+    /** Creates the Spring Boot application entry point. */
+<span class="fc" id="L10">    public LabyrinthApplication() {}</span>
+
     /**
      * Launches the Spring Boot application.
      *
      * @param args command-line arguments forwarded to Spring Boot
      */
     public static void main(String[] args) {
-<span class="nc" id="L15">        SpringApplication.run(LabyrinthApplication.class, args);</span>
-<span class="nc" id="L16">    }</span>
+<span class="nc" id="L18">        SpringApplication.run(LabyrinthApplication.class, args);</span>
+<span class="nc" id="L19">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

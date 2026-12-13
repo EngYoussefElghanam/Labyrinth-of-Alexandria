@@ -2,8 +2,11 @@
 
 /** Raised for wall and out-of-bounds move attempts. */
 public class IllegalMoveException extends RuntimeException {
+    /** Creates an error that explains why a move was rejected.
+     * @param message reason for rejecting the move
+     */
     public IllegalMoveException(String message) {
-<span class="fc" id="L6">        super(message);</span>
-<span class="fc" id="L7">    }</span>
+<span class="fc" id="L9">        super(message);</span>
+<span class="fc" id="L10">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
