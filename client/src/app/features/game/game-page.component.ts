@@ -48,6 +48,7 @@ export class GamePageComponent {
   /** True while the server game is being created. */
   readonly loading = signal(false);
   readonly loadingFact = signal(GamePageComponent.TEMPLE_FACTS[0]);
+  private nextFactIndex = 0;
 
   readonly result = signal<GameResult>('WON');
 
@@ -79,7 +80,9 @@ export class GamePageComponent {
 
     this.selectedCharacterPath = selection.modelPath;
     const facts = GamePageComponent.TEMPLE_FACTS;
-    this.loadingFact.set(facts[Math.floor(Math.random() * facts.length)]);
+    // Rotate facts in a predictable order instead of using randomness.
+    this.loadingFact.set(facts[this.nextFactIndex]);
+    this.nextFactIndex = (this.nextFactIndex + 1) % facts.length;
     this.loading.set(true);
 
     const loadingStartedAt = Date.now();

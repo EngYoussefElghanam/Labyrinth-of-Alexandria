@@ -1,5 +1,6 @@
 
 import * as THREE from 'three';
+import { SeededVisualRandom, VisualRandomSource } from '../../visual-random';
 
 interface Spark {
     mesh: THREE.Mesh;
@@ -25,7 +26,8 @@ export class TorchBuilder {
 
     constructor(
         private scene: THREE.Group,
-        private maze: number[][]
+        private maze: number[][],
+        private readonly random: VisualRandomSource = SeededVisualRandom.forMaze('torches', maze)
     ) { }
 
     createTorches(): void {
@@ -211,22 +213,22 @@ export class TorchBuilder {
                         spark.mesh.visible = false;
                     }
 
-                } else if (Math.random() < delta * 3) {
+                } else if (this.random.next() < delta * 3) {
 
                     // Spawn a new spark
-                    spark.life = 0.5 + Math.random() * 0.6;
+                    spark.life = 0.5 + this.random.next() * 0.6;
                     spark.maxLife = spark.life;
 
                     spark.mesh.position.set(
-                        (Math.random() - 0.5) * 0.2,
+                        (this.random.next() - 0.5) * 0.2,
                         4.6,
-                        (Math.random() - 0.5) * 0.2
+                        (this.random.next() - 0.5) * 0.2
                     );
 
                     spark.velocity.set(
-                        (Math.random() - 0.5) * 0.5,
-                        0.8 + Math.random() * 0.8,
-                        (Math.random() - 0.5) * 0.5
+                        (this.random.next() - 0.5) * 0.5,
+                        0.8 + this.random.next() * 0.8,
+                        (this.random.next() - 0.5) * 0.5
                     );
 
                     spark.mesh.visible = true;

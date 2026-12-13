@@ -1,11 +1,13 @@
 
 import * as THREE from 'three';
+import { SeededVisualRandom, VisualRandomSource } from '../../visual-random';
 
 export class AmphoraBuilder {
 
     constructor(
         private scene: THREE.Group,
-        private maze: number[][]
+        private maze: number[][],
+        private readonly random: VisualRandomSource = SeededVisualRandom.forMaze('amphoras', maze)
     ) { }
 
 
@@ -54,7 +56,7 @@ export class AmphoraBuilder {
             );
 
             // Slight variation in rotation
-            pot.rotation.y = Math.random() * Math.PI * 2;
+            pot.rotation.y = this.random.next() * Math.PI * 2;
 
             this.scene.add(pot);
 
