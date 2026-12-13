@@ -4,7 +4,7 @@ A turn-based maze game for CSE 223. The Java 25 / Spring Boot server owns the ga
 
 ## Build and run
 
-Requirements: JDK 25, Maven, and Node.js 22.22.3, 24.15.0, or 26+ with npm.
+Requirements: JDK 25, Maven, Node.js 22.22.3, 24.15.0, or 26+ with npm, and GNU Make. On Windows, install GNU Make; the run script handles Windows, macOS, and Linux process management.
 
 From the project root, run the whole application:
 
@@ -12,7 +12,7 @@ From the project root, run the whole application:
 make run
 ```
 
-The client is at `http://127.0.0.1:4200`; its development proxy sends API requests to the server. To build and verify the server, including the required 80% line-coverage check:
+The run script stops existing listeners on ports 4200 and 8080 before starting both application parts. The client is at `http://127.0.0.1:4200`; its development proxy sends API requests to the server. To build and verify the server, including the required 80% line-coverage check:
 
 ```bash
 mvn -f server/pom.xml clean -Pcoverage-enforce verify
