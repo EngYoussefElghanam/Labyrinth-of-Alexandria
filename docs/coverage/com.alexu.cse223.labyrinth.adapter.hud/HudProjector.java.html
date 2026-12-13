@@ -32,78 +32,77 @@ public class HudProjector implements GameEventObserver {
 <span class="fc" id="L32">        update(session.snapshot());</span>
 <span class="fc" id="L33">    }</span>
 
-    /** Applies each event; the final snapshot also corrects the position after respawn. */
     /** Updates the HUD values affected by an event.
      * @param event event published by the game engine
      */
     @Override
     public synchronized void onGameEvent(GameEvent event) {
-<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (event instanceof LifeLost e) {</span>
-<span class="fc" id="L42">            remainingLives = e.remainingLives();</span>
-<span class="fc bfc" id="L43" title="All 2 branches covered.">            if (maze != null) position = maze.getEntrance();</span>
-<span class="fc bfc" id="L44" title="All 2 branches covered.">        } else if (event instanceof GemCollected e) {</span>
-<span class="fc" id="L45">            remainingLives = e.remainingLives();</span>
-<span class="fc" id="L46">            totalGemsCollected = e.totalGemsCollected();</span>
-<span class="fc bfc" id="L47" title="All 2 branches covered.">        } else if (event instanceof HeroMoved e) {</span>
-<span class="fc" id="L48">            position = e.to();</span>
-<span class="pc bpc" id="L49" title="1 of 2 branches missed.">        } else if (event instanceof TeleportedThroughLoophole e) {</span>
-<span class="nc" id="L50">            position = e.to();</span>
-<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        } else if (event instanceof GameEnded e) {</span>
-<span class="nc" id="L52">            status = e.status();</span>
-<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        } else if (event instanceof TurnCompleted e) {</span>
-<span class="fc" id="L54">            completedTurns = e.turnNumber();</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (e.state() != null) update(e.state());</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (event instanceof LifeLost e) {</span>
+<span class="fc" id="L41">            remainingLives = e.remainingLives();</span>
+<span class="fc bfc" id="L42" title="All 4 branches covered.">            if (maze != null &amp;&amp; remainingLives &gt; 0) position = maze.getEntrance();</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        } else if (event instanceof GemCollected e) {</span>
+<span class="fc" id="L44">            remainingLives = e.remainingLives();</span>
+<span class="fc" id="L45">            totalGemsCollected = e.totalGemsCollected();</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        } else if (event instanceof HeroMoved e) {</span>
+<span class="fc" id="L47">            position = e.to();</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">        } else if (event instanceof TeleportedThroughLoophole e) {</span>
+<span class="nc" id="L49">            position = e.to();</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        } else if (event instanceof GameEnded e) {</span>
+<span class="fc" id="L51">            status = e.status();</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        } else if (event instanceof TurnCompleted e) {</span>
+<span class="fc" id="L53">            completedTurns = e.turnNumber();</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            if (e.state() != null) update(e.state());</span>
         }
-<span class="fc" id="L57">    }</span>
+<span class="fc" id="L56">    }</span>
 
     private void update(GameState state) {
-<span class="fc" id="L60">        remainingLives = state.getLives();</span>
-<span class="fc" id="L61">        totalGemsCollected = state.getGemsCollected();</span>
-<span class="fc" id="L62">        completedTurns = state.getTurnCount();</span>
-<span class="fc" id="L63">        position = state.getHeroPosition();</span>
-<span class="fc" id="L64">        status = state.getStatus();</span>
-<span class="fc" id="L65">    }</span>
+<span class="fc" id="L59">        remainingLives = state.getLives();</span>
+<span class="fc" id="L60">        totalGemsCollected = state.getGemsCollected();</span>
+<span class="fc" id="L61">        completedTurns = state.getTurnCount();</span>
+<span class="fc" id="L62">        position = state.getHeroPosition();</span>
+<span class="fc" id="L63">        status = state.getStatus();</span>
+<span class="fc" id="L64">    }</span>
 
     /** Returns the hero's remaining lives.
      * @return lives after the latest event
      */
     public synchronized int getRemainingLives() {
-<span class="fc" id="L71">        return remainingLives;</span>
+<span class="fc" id="L70">        return remainingLives;</span>
     }
 
     /** Returns the number of gems collected so far.
      * @return collected gem count
      */
     public synchronized int getTotalGemsCollected() {
-<span class="fc" id="L78">        return totalGemsCollected;</span>
+<span class="fc" id="L77">        return totalGemsCollected;</span>
     }
 
     /** Returns the number of accepted turns.
      * @return completed turn count
      */
     public synchronized int getCompletedTurns() {
-<span class="fc" id="L85">        return completedTurns;</span>
+<span class="fc" id="L84">        return completedTurns;</span>
     }
 
     /** Returns the hero's latest position, or null before a position is known.
      * @return hero position
      */
     public synchronized Position getPosition() {
-<span class="fc" id="L92">        return position;</span>
+<span class="fc" id="L91">        return position;</span>
     }
 
     /** Returns the latest game status.
      * @return current status
      */
     public synchronized GameStatus getStatus() {
-<span class="nc" id="L99">        return status;</span>
+<span class="nc" id="L98">        return status;</span>
     }
 
     /** Returns the difficulty used for this game.
      * @return difficulty id, or null when constructed without a session
      */
     public String getLevelId() {
-<span class="nc" id="L106">        return levelId;</span>
+<span class="nc" id="L105">        return levelId;</span>
     }
 
     /** Points toward the nearest exit by Manhattan distance; this is not a route around walls.
@@ -111,24 +110,24 @@ public class HudProjector implements GameEventObserver {
      * @return compass bearing, {@code HERE} at an exit, or {@code UNKNOWN} without a maze or position
      */
     public synchronized String getCompass() {
-<span class="pc bpc" id="L114" title="1 of 4 branches missed.">        if (maze == null || position == null) return &quot;UNKNOWN&quot;;</span>
-<span class="fc" id="L115">        Position exit = maze.getExits().stream()</span>
-<span class="fc" id="L116">                .min(Comparator.comparingInt((Position p) -&gt;</span>
-<span class="nc" id="L117">                                Math.abs(p.getX() - position.getX()) + Math.abs(p.getY() - position.getY()))</span>
-<span class="fc" id="L118">                        .thenComparingInt(Position::getY)</span>
-<span class="fc" id="L119">                        .thenComparingInt(Position::getX))</span>
-<span class="fc" id="L120">                .orElseThrow();</span>
-<span class="fc" id="L121">        int dy = exit.getY() - position.getY(), dx = exit.getX() - position.getX();</span>
-<span class="pc bpc" id="L122" title="3 of 4 branches missed.">        if (dy == 0 &amp;&amp; dx == 0) return &quot;HERE&quot;;</span>
-<span class="pc bpc" id="L123" title="4 of 8 branches missed.">        return (dy &lt; 0 ? &quot;N&quot; : dy &gt; 0 ? &quot;S&quot; : &quot;&quot;) + (dx &lt; 0 ? &quot;W&quot; : dx &gt; 0 ? &quot;E&quot; : &quot;&quot;);</span>
+<span class="pc bpc" id="L113" title="1 of 4 branches missed.">        if (maze == null || position == null) return &quot;UNKNOWN&quot;;</span>
+<span class="fc" id="L114">        Position exit = maze.getExits().stream()</span>
+<span class="fc" id="L115">                .min(Comparator.comparingInt((Position p) -&gt;</span>
+<span class="nc" id="L116">                                Math.abs(p.getX() - position.getX()) + Math.abs(p.getY() - position.getY()))</span>
+<span class="fc" id="L117">                        .thenComparingInt(Position::getY)</span>
+<span class="fc" id="L118">                        .thenComparingInt(Position::getX))</span>
+<span class="fc" id="L119">                .orElseThrow();</span>
+<span class="fc" id="L120">        int dy = exit.getY() - position.getY(), dx = exit.getX() - position.getX();</span>
+<span class="pc bpc" id="L121" title="3 of 4 branches missed.">        if (dy == 0 &amp;&amp; dx == 0) return &quot;HERE&quot;;</span>
+<span class="pc bpc" id="L122" title="4 of 8 branches missed.">        return (dy &lt; 0 ? &quot;N&quot; : dy &gt; 0 ? &quot;S&quot; : &quot;&quot;) + (dx &lt; 0 ? &quot;W&quot; : dx &gt; 0 ? &quot;E&quot; : &quot;&quot;);</span>
     }
 
     /** Returns all current HUD values in one snapshot.
      * @return current HUD snapshotlistMazes
      */
     public synchronized HudSnapshot snapshot() {
-<span class="fc" id="L130">        return new HudSnapshot(</span>
-<span class="fc" id="L131">                remainingLives, totalGemsCollected, completedTurns, position, status, levelId, getCompass());</span>
+<span class="fc" id="L129">        return new HudSnapshot(</span>
+<span class="fc" id="L130">                remainingLives, totalGemsCollected, completedTurns, position, status, levelId, getCompass());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

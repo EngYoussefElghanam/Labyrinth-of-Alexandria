@@ -12,18 +12,25 @@ public final class RandomWalkStrategy implements EnemyMovementStrategy {
 <span class="fc" id="L12">    public RandomWalkStrategy() {}</span>
 
 
-    /** Chooses a uniformly indexed legal adjacent cell. */
+    /**
+     * Chooses a uniformly indexed legal adjacent cell, or stays in place when none is available.
+     *
+     * @param e enemy whose movement is being selected
+     * @param s current session and maze
+     * @param rng source used to choose among legal neighboring cells
+     * @return selected neighboring cell, or the enemy's current cell when trapped
+     */
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
-<span class="fc" id="L18">        EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);</span>
-<span class="fc" id="L19">        Position enemyPosition = context.enemyPosition();</span>
-<span class="fc" id="L20">        List&lt;Position&gt; neighbors = EnemyMovementUtils.getLegalNeighbors(e, s);</span>
-<span class="fc bfc" id="L21" title="All 2 branches covered.">        if (neighbors.isEmpty()) {</span>
-<span class="fc" id="L22">            return enemyPosition;</span>
+<span class="fc" id="L25">        EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);</span>
+<span class="fc" id="L26">        Position enemyPosition = context.enemyPosition();</span>
+<span class="fc" id="L27">        List&lt;Position&gt; neighbors = EnemyMovementUtils.getLegalNeighbors(e, s);</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (neighbors.isEmpty()) {</span>
+<span class="fc" id="L29">            return enemyPosition;</span>
         }
 
-<span class="fc" id="L25">        int index = rng.chooseIndex(neighbors.size());</span>
-<span class="fc" id="L26">        return neighbors.get(index);</span>
+<span class="fc" id="L32">        int index = rng.chooseIndex(neighbors.size());</span>
+<span class="fc" id="L33">        return neighbors.get(index);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

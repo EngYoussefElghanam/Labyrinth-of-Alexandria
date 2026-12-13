@@ -14,58 +14,66 @@ public final class ShortestPathChaseStrategy implements EnemyMovementStrategy {
 <span class="fc" id="L14">    public ShortestPathChaseStrategy() {}</span>
 
 
-    /** Uses BFS to choose the first step of a shortest legal path to the hero. */
+    /**
+     * Uses breadth-first search to choose the first step of a shortest legal path to the hero.
+     * If no path exists, chooses a legal neighbor at random or stays in place when trapped.
+     *
+     * @param e enemy whose movement is being selected
+     * @param s current session and maze
+     * @param rng source used if the hero cannot be reached
+     * @return selected next cell
+     */
     @Override
     public Position nextPosition(Enemy e, GameSession s, RandomSource rng) {
-<span class="fc" id="L20">        EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);</span>
-<span class="fc" id="L21">        Position step = firstStepTowards(e, s, context.enemyPosition(), context.heroPosition(), context.maze());</span>
-<span class="fc bfc" id="L22" title="All 2 branches covered.">        if (step != null) return step;</span>
-<span class="fc" id="L23">        var legal = EnemyMovementUtils.getLegalNeighbors(e, s);</span>
-<span class="pc bpc" id="L24" title="1 of 2 branches missed.">        return legal.isEmpty() ? context.enemyPosition() : legal.get(rng.chooseIndex(legal.size()));</span>
+<span class="fc" id="L28">        EnemyMovementUtils.MovementContext context = EnemyMovementUtils.getContext(e, s);</span>
+<span class="fc" id="L29">        Position step = firstStepTowards(e, s, context.enemyPosition(), context.heroPosition(), context.maze());</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if (step != null) return step;</span>
+<span class="fc" id="L31">        var legal = EnemyMovementUtils.getLegalNeighbors(e, s);</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">        return legal.isEmpty() ? context.enemyPosition() : legal.get(rng.chooseIndex(legal.size()));</span>
     }
 
     private static Position firstStepTowards(
             Enemy enemy, GameSession session, Position start, Position goal, Maze maze) {
-<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (start.equals(goal)) {</span>
-<span class="fc" id="L30">            return start;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (start.equals(goal)) {</span>
+<span class="fc" id="L38">            return start;</span>
         }
 
-<span class="fc" id="L33">        boolean[][] visited = new boolean[maze.getHeight()][maze.getWidth()];</span>
-<span class="fc" id="L34">        Position[][] parent = new Position[maze.getHeight()][maze.getWidth()];</span>
-<span class="fc" id="L35">        Deque&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L41">        boolean[][] visited = new boolean[maze.getHeight()][maze.getWidth()];</span>
+<span class="fc" id="L42">        Position[][] parent = new Position[maze.getHeight()][maze.getWidth()];</span>
+<span class="fc" id="L43">        Deque&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
 
-<span class="fc" id="L37">        visited[start.getY()][start.getX()] = true;</span>
-<span class="fc" id="L38">        queue.add(start);</span>
+<span class="fc" id="L45">        visited[start.getY()][start.getX()] = true;</span>
+<span class="fc" id="L46">        queue.add(start);</span>
 
-<span class="fc bfc" id="L40" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
-<span class="fc" id="L41">            Position current = queue.poll();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L49">            Position current = queue.poll();</span>
 
-<span class="fc bfc" id="L43" title="All 2 branches covered.">            if (current.equals(goal)) {</span>
-<span class="fc" id="L44">                return backtrackFirstStep(parent, start, goal);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            if (current.equals(goal)) {</span>
+<span class="fc" id="L52">                return backtrackFirstStep(parent, start, goal);</span>
             }
 
-<span class="fc bfc" id="L47" title="All 2 branches covered.">            for (Position neighbor : EnemyMovementUtils.getNeighbors(current, maze)) {</span>
-<span class="fc" id="L48">                if (session.getEnemies().stream()</span>
-<span class="fc bfc" id="L49" title="All 6 branches covered.">                        .anyMatch(other -&gt; other != enemy &amp;&amp; neighbor.equals(other.getPosition()))) continue;</span>
-<span class="fc bfc" id="L50" title="All 2 branches covered.">                if (!visited[neighbor.getY()][neighbor.getX()]) {</span>
-<span class="fc" id="L51">                    visited[neighbor.getY()][neighbor.getX()] = true;</span>
-<span class="fc" id="L52">                    parent[neighbor.getY()][neighbor.getX()] = current;</span>
-<span class="fc" id="L53">                    queue.add(neighbor);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            for (Position neighbor : EnemyMovementUtils.getNeighbors(current, maze)) {</span>
+<span class="fc" id="L56">                if (session.getEnemies().stream()</span>
+<span class="fc bfc" id="L57" title="All 6 branches covered.">                        .anyMatch(other -&gt; other != enemy &amp;&amp; neighbor.equals(other.getPosition()))) continue;</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">                if (!visited[neighbor.getY()][neighbor.getX()]) {</span>
+<span class="fc" id="L59">                    visited[neighbor.getY()][neighbor.getX()] = true;</span>
+<span class="fc" id="L60">                    parent[neighbor.getY()][neighbor.getX()] = current;</span>
+<span class="fc" id="L61">                    queue.add(neighbor);</span>
                 }
-<span class="fc" id="L55">            }</span>
-<span class="fc" id="L56">        }</span>
+<span class="fc" id="L63">            }</span>
+<span class="fc" id="L64">        }</span>
 
-<span class="fc" id="L58">        return null;</span>
+<span class="fc" id="L66">        return null;</span>
     }
 
     private static Position backtrackFirstStep(Position[][] parent, Position start, Position goal) {
-<span class="fc" id="L62">        Position step = goal;</span>
+<span class="fc" id="L70">        Position step = goal;</span>
 
-<span class="fc bfc" id="L64" title="All 2 branches covered.">        while (!parent[step.getY()][step.getX()].equals(start)) {</span>
-<span class="fc" id="L65">            step = parent[step.getY()][step.getX()];</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        while (!parent[step.getY()][step.getX()].equals(start)) {</span>
+<span class="fc" id="L73">            step = parent[step.getY()][step.getX()];</span>
         }
 
-<span class="fc" id="L68">        return step;</span>
+<span class="fc" id="L76">        return step;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

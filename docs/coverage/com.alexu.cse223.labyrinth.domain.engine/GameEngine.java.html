@@ -169,10 +169,14 @@ public final class GameEngine {
     private void loseLife(List&lt;GameEvent&gt; events) {
 <span class="fc" id="L170">        Hero hero = session.getHero();</span>
 <span class="fc" id="L171">        hero.loseLives();</span>
-<span class="fc" id="L172">        hero.moveTo(session.getMaze().getEntrance());</span>
-<span class="fc" id="L173">        events.add(new LifeLost(hero.getLives()));</span>
-<span class="fc bfc" id="L174" title="All 2 branches covered.">        if (hero.getLives() == 0) finish(GameStatus.LOST, events);</span>
-<span class="fc" id="L175">    }</span>
+<span class="fc" id="L172">        events.add(new LifeLost(hero.getLives()));</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        if (hero.getLives() == 0) {</span>
+            // The final death ends the session at the collision cell.
+<span class="fc" id="L175">            finish(GameStatus.LOST, events);</span>
+        } else {
+<span class="fc" id="L177">            hero.moveTo(session.getMaze().getEntrance());</span>
+        }
+<span class="fc" id="L179">    }</span>
 
     /** A turn can contain at most one life loss and therefore one defeated enemy. */
     private static final class Collision {
@@ -182,28 +186,28 @@ public final class GameEngine {
     }
 
     private void defeatEnemyAt(Position position, Collision collision) {
-<span class="fc" id="L185">        List&lt;Enemy&gt; enemies = session.getEnemies();</span>
-<span class="pc bpc" id="L186" title="1 of 2 branches missed.">        for (int i = 0; i &lt; enemies.size(); i++) {</span>
-<span class="fc bfc" id="L187" title="All 2 branches covered.">            if (enemies.get(i).getPosition().equals(position)) {</span>
-<span class="fc" id="L188">                collision.index = i;</span>
-<span class="fc" id="L189">                collision.enemy = enemies.remove(i);</span>
-<span class="fc" id="L190">                collision.position = position;</span>
-<span class="fc" id="L191">                return;</span>
+<span class="fc" id="L189">        List&lt;Enemy&gt; enemies = session.getEnemies();</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">        for (int i = 0; i &lt; enemies.size(); i++) {</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            if (enemies.get(i).getPosition().equals(position)) {</span>
+<span class="fc" id="L192">                collision.index = i;</span>
+<span class="fc" id="L193">                collision.enemy = enemies.remove(i);</span>
+<span class="fc" id="L194">                collision.position = position;</span>
+<span class="fc" id="L195">                return;</span>
             }
         }
-<span class="nc" id="L194">    }</span>
+<span class="nc" id="L198">    }</span>
 
     private void respawnDefeatedEnemy(Collision collision, List&lt;GameEvent&gt; events) {
-<span class="fc bfc" id="L197" title="All 2 branches covered.">        if (collision.enemy == null) return;</span>
-<span class="fc bfc" id="L198" title="All 2 branches covered.">        Position spawn = running() ? chooseEnemySpawnPosition(collision.position) : null;</span>
-<span class="fc bfc" id="L199" title="All 2 branches covered.">        if (spawn != null) {</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">        if (collision.enemy == null) return;</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        Position spawn = running() ? chooseEnemySpawnPosition(collision.position) : null;</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">        if (spawn != null) {</span>
             // Keep the survivor order (and client render slots) stable. The replacement
             // is a new instance, and cannot move until the next accepted turn.
-<span class="fc" id="L202">            session.getEnemies().add(collision.index, new Enemy(</span>
-<span class="fc" id="L203">                    collision.enemy.getId() + &quot;-replacement-&quot; + session.getTurnCount(), spawn));</span>
+<span class="fc" id="L206">            session.getEnemies().add(collision.index, new Enemy(</span>
+<span class="fc" id="L207">                    collision.enemy.getId() + &quot;-replacement-&quot; + session.getTurnCount(), spawn));</span>
         }
-<span class="fc" id="L205">        events.add(new EnemyDefeated(collision.index, collision.position, spawn));</span>
-<span class="fc" id="L206">    }</span>
+<span class="fc" id="L209">        events.add(new EnemyDefeated(collision.index, collision.position, spawn));</span>
+<span class="fc" id="L210">    }</span>
 
     /** Pick a legal, unoccupied floor, preferring cells well away from the entrance.
      * The farthest half of enemy-reachable candidates gives seeded variety without
@@ -211,77 +215,77 @@ public final class GameEngine {
      * has no available floor, fall back to any legal floor (e.g. a portal-separated area).
      */
     Position chooseEnemySpawnPosition(Position killedAt) {
-<span class="fc" id="L214">        List&lt;Position&gt; eligible = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L215">        Maze maze = session.getMaze();</span>
-<span class="fc" id="L216">        Map&lt;Position, Integer&gt; distance = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L217">        ArrayDeque&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
-<span class="fc" id="L218">        distance.put(maze.getEntrance(), 0);</span>
-<span class="fc" id="L219">        queue.add(maze.getEntrance());</span>
-<span class="fc bfc" id="L220" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
-<span class="fc" id="L221">            Position current = queue.remove();</span>
-<span class="fc bfc" id="L222" title="All 2 branches covered.">            for (Position next : EnemyMovementUtils.getNeighbors(current, maze)) {</span>
-<span class="fc bfc" id="L223" title="All 2 branches covered.">                if (!distance.containsKey(next)) {</span>
-<span class="fc" id="L224">                    distance.put(next, distance.get(current) + 1);</span>
-<span class="fc" id="L225">                    queue.add(next);</span>
+<span class="fc" id="L218">        List&lt;Position&gt; eligible = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L219">        Maze maze = session.getMaze();</span>
+<span class="fc" id="L220">        Map&lt;Position, Integer&gt; distance = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L221">        ArrayDeque&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L222">        distance.put(maze.getEntrance(), 0);</span>
+<span class="fc" id="L223">        queue.add(maze.getEntrance());</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L225">            Position current = queue.remove();</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">            for (Position next : EnemyMovementUtils.getNeighbors(current, maze)) {</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">                if (!distance.containsKey(next)) {</span>
+<span class="fc" id="L228">                    distance.put(next, distance.get(current) + 1);</span>
+<span class="fc" id="L229">                    queue.add(next);</span>
                 }
-<span class="fc" id="L227">            }</span>
-<span class="fc" id="L228">        }</span>
-<span class="fc" id="L229">        List&lt;Position&gt; reachable = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L230" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
-<span class="fc bfc" id="L231" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
-<span class="fc" id="L232">                Position candidate = new Position(y, x);</span>
-<span class="fc bfc" id="L233" title="All 2 branches covered.">                if (maze.cellAt(candidate).getCellType() == CellType.FLOOR</span>
-<span class="fc bfc" id="L234" title="All 2 branches covered.">                        &amp;&amp; !candidate.equals(killedAt)</span>
-<span class="pc bpc" id="L235" title="1 of 2 branches missed.">                        &amp;&amp; !candidate.equals(session.getHero().getPosition())</span>
-<span class="fc bfc" id="L236" title="All 2 branches covered.">                        &amp;&amp; !enemyAt(candidate)</span>
-<span class="fc bfc" id="L237" title="All 2 branches covered.">                        &amp;&amp; session.getGems().stream().noneMatch(g -&gt; g.getPosition().equals(candidate))) {</span>
-<span class="fc" id="L238">                    eligible.add(candidate);</span>
-<span class="fc bfc" id="L239" title="All 2 branches covered.">                    if (distance.containsKey(candidate)) reachable.add(candidate);</span>
+<span class="fc" id="L231">            }</span>
+<span class="fc" id="L232">        }</span>
+<span class="fc" id="L233">        List&lt;Position&gt; reachable = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="fc" id="L236">                Position candidate = new Position(y, x);</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">                if (maze.cellAt(candidate).getCellType() == CellType.FLOOR</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">                        &amp;&amp; !candidate.equals(killedAt)</span>
+<span class="pc bpc" id="L239" title="1 of 2 branches missed.">                        &amp;&amp; !candidate.equals(session.getHero().getPosition())</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">                        &amp;&amp; !enemyAt(candidate)</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">                        &amp;&amp; session.getGems().stream().noneMatch(g -&gt; g.getPosition().equals(candidate))) {</span>
+<span class="fc" id="L242">                    eligible.add(candidate);</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">                    if (distance.containsKey(candidate)) reachable.add(candidate);</span>
                 }
             }
         }
-<span class="fc bfc" id="L243" title="All 2 branches covered.">        if (!reachable.isEmpty()) {</span>
-<span class="pc" id="L244">            reachable.sort(java.util.Comparator.comparingInt((Position p) -&gt; distance.get(p)).reversed());</span>
-<span class="fc" id="L245">            return reachable.get(random.chooseIndex((reachable.size() + 1) / 2));</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        if (!reachable.isEmpty()) {</span>
+<span class="pc" id="L248">            reachable.sort(java.util.Comparator.comparingInt((Position p) -&gt; distance.get(p)).reversed());</span>
+<span class="fc" id="L249">            return reachable.get(random.chooseIndex((reachable.size() + 1) / 2));</span>
         }
-<span class="fc bfc" id="L247" title="All 2 branches covered.">        return eligible.isEmpty() ? null : eligible.get(random.chooseIndex(eligible.size()));</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">        return eligible.isEmpty() ? null : eligible.get(random.chooseIndex(eligible.size()));</span>
     }
 
     private void finish(GameStatus status, List&lt;GameEvent&gt; events) {
-<span class="fc" id="L251">        session.finish(status);</span>
-<span class="fc" id="L252">        events.add(new GameEnded(status));</span>
-<span class="fc" id="L253">    }</span>
+<span class="fc" id="L255">        session.finish(status);</span>
+<span class="fc" id="L256">        events.add(new GameEnded(status));</span>
+<span class="fc" id="L257">    }</span>
 
     private void moveEnemies() {
         // Stable list order; earlier enemies' moves are visible to later enemies.
-<span class="fc bfc" id="L257" title="All 2 branches covered.">        for (Enemy enemy : session.getEnemies()) {</span>
-<span class="fc" id="L258">            Position next = strategy.nextPosition(enemy, session, random);</span>
-<span class="pc bpc" id="L259" title="1 of 4 branches missed.">            if (!inBounds(next) || next.equals(enemy.getPosition())) continue;</span>
-<span class="fc" id="L260">            Position current = enemy.getPosition();</span>
-<span class="fc bfc" id="L261" title="All 2 branches covered.">            if (Math.abs(current.getX() - next.getX()) + Math.abs(current.getY() - next.getY()) != 1) continue;</span>
-<span class="fc" id="L262">            CellType type = session.getMaze().cellAt(next).getCellType();</span>
-<span class="pc bpc" id="L263" title="3 of 8 branches missed.">            if (type == CellType.WALL || type == CellType.WELL || type == CellType.LOOPHOLE || enemyAt(next)) continue;</span>
-<span class="fc" id="L264">            enemy.moveTo(next);</span>
-<span class="fc" id="L265">        }</span>
-<span class="fc" id="L266">    }</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">        for (Enemy enemy : session.getEnemies()) {</span>
+<span class="fc" id="L262">            Position next = strategy.nextPosition(enemy, session, random);</span>
+<span class="pc bpc" id="L263" title="1 of 4 branches missed.">            if (!inBounds(next) || next.equals(enemy.getPosition())) continue;</span>
+<span class="fc" id="L264">            Position current = enemy.getPosition();</span>
+<span class="fc bfc" id="L265" title="All 2 branches covered.">            if (Math.abs(current.getX() - next.getX()) + Math.abs(current.getY() - next.getY()) != 1) continue;</span>
+<span class="fc" id="L266">            CellType type = session.getMaze().cellAt(next).getCellType();</span>
+<span class="pc bpc" id="L267" title="3 of 8 branches missed.">            if (type == CellType.WALL || type == CellType.WELL || type == CellType.LOOPHOLE || enemyAt(next)) continue;</span>
+<span class="fc" id="L268">            enemy.moveTo(next);</span>
+<span class="fc" id="L269">        }</span>
+<span class="fc" id="L270">    }</span>
 
     private void spawnGem(List&lt;GameEvent&gt; events) {
-<span class="fc" id="L269">        Maze maze = session.getMaze();</span>
-<span class="fc" id="L270">        List&lt;Position&gt; eligible = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L271" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
-<span class="fc bfc" id="L272" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
-<span class="fc" id="L273">                Position p = new Position(y, x);</span>
-<span class="fc bfc" id="L274" title="All 2 branches covered.">                if (maze.cellAt(p).getCellType() != CellType.FLOOR</span>
-<span class="fc bfc" id="L275" title="All 2 branches covered.">                        || p.equals(session.getHero().getPosition())</span>
-<span class="fc bfc" id="L276" title="All 2 branches covered.">                        || enemyAt(p)) continue;</span>
-<span class="fc bfc" id="L277" title="All 2 branches covered.">                if (session.getGems().stream().noneMatch(g -&gt; g.getPosition().equals(p))) eligible.add(p);</span>
+<span class="fc" id="L273">        Maze maze = session.getMaze();</span>
+<span class="fc" id="L274">        List&lt;Position&gt; eligible = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L275" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="fc" id="L277">                Position p = new Position(y, x);</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">                if (maze.cellAt(p).getCellType() != CellType.FLOOR</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">                        || p.equals(session.getHero().getPosition())</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">                        || enemyAt(p)) continue;</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">                if (session.getGems().stream().noneMatch(g -&gt; g.getPosition().equals(p))) eligible.add(p);</span>
             }
         }
-<span class="fc bfc" id="L280" title="All 2 branches covered.">        if (spawner.shouldAttemptSpawn(session.getGems().size(), gemLimit, probability, eligible)) {</span>
-<span class="fc" id="L281">            Position p = spawner.chooseSpawnPosition(eligible);</span>
-<span class="fc" id="L282">            session.getGems().add(new Gem(p));</span>
-<span class="fc" id="L283">            events.add(new GemSpawned(p));</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">        if (spawner.shouldAttemptSpawn(session.getGems().size(), gemLimit, probability, eligible)) {</span>
+<span class="fc" id="L285">            Position p = spawner.chooseSpawnPosition(eligible);</span>
+<span class="fc" id="L286">            session.getGems().add(new Gem(p));</span>
+<span class="fc" id="L287">            events.add(new GemSpawned(p));</span>
         }
-<span class="fc" id="L285">    }</span>
+<span class="fc" id="L289">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

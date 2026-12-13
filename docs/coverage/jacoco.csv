@@ -21,7 +21,7 @@ The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.api.dto,MazeLayoutDto,24,
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.api.dto,TurnResultDto,0,18,0,0,0,1,0,1,0,1
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.api.dto,MazeLayoutDto.PortalDto,9,0,0,0,1,0,1,0,1,0
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.adapter.hud,HudSnapshot,0,24,0,0,0,1,0,1,0,1
-The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.adapter.hud,HudProjector,48,206,11,21,5,46,13,16,3,10
+The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.adapter.hud,HudProjector,40,217,9,25,4,47,11,19,3,10
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.events,TeleportedThroughLoophole,0,9,0,0,0,1,0,1,0,1
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.events,TurnCompleted,0,14,0,0,0,3,0,2,0,2
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.events,HeroMoved,0,9,0,0,0,1,0,1,0,1
@@ -55,15 +55,15 @@ The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.model,Direction,0,
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.model,Enemy,10,20,3,3,0,8,3,2,0,2
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.model,CellType,0,39,0,0,0,7,0,1,0,1
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.model,Position,7,107,2,16,0,15,2,12,0,4
-The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.model,GameSession,20,149,7,11,3,35,7,6,0,4
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.model,Cell,5,24,3,5,1,6,3,3,0,2
+The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.model,GameSession,20,149,7,11,3,35,7,6,0,4
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.model,Gem,5,8,1,1,0,4,1,1,0,1
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.model,GameState,20,66,5,5,0,18,5,1,0,1
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.model,Hero,14,59,6,8,1,17,6,6,0,5
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.model,GameStatus,0,21,0,0,0,4,0,1,0,1
-The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.engine,GameEngine,17,851,19,105,2,149,20,62,1,19
+The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.engine,GameEngine,17,852,19,105,2,150,20,62,1,19
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.engine,GemSpawner,0,50,0,10,0,10,0,10,0,5
-The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.engine,TurnOutcome,1,28,1,1,0,6,1,2,0,2
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.engine,TurnOutcome.Rejection,0,27,0,0,0,5,0,1,0,1
+The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.domain.engine,TurnOutcome,1,28,1,1,0,6,1,2,0,2
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.repository,GameRegistry,10,53,4,4,0,13,4,7,0,7
 The Labyrinth of Alexandria,com.alexu.cse223.labyrinth.repository,InMemoryGameRepository,48,0,4,0,13,0,7,0,5,0

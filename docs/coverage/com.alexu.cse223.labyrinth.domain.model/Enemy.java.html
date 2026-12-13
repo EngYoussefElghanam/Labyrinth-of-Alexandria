@@ -28,11 +28,12 @@ public class Enemy {
      * Updates this enemy's position after its movement strategy has selected a destination.
      *
      * @param newPosition destination assigned to the enemy
+     * @throws IllegalArgumentException if this enemy's current position is null
      */
     public void moveTo(Position newPosition) {
-<span class="pc bpc" id="L33" title="1 of 2 branches missed.">        if (position == null) throw new IllegalArgumentException(&quot;Position must not be null&quot;);</span>
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">        if (position == null) throw new IllegalArgumentException(&quot;Position must not be null&quot;);</span>
 
-<span class="fc" id="L35">        this.position = newPosition;</span>
-<span class="fc" id="L36">    }</span>
+<span class="fc" id="L36">        this.position = newPosition;</span>
+<span class="fc" id="L37">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

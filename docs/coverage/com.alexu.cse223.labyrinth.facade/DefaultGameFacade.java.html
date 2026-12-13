@@ -210,29 +210,30 @@ public class DefaultGameFacade implements GameFacade {
     /** Loads a maze by its catalogue id.
      * @param mazeId maze id to load
      * @return validated maze definition
+     * @throws IllegalArgumentException if {@code mazeId} is null or blank
      * @throws MazeNotFoundException if the maze file is missing
      * @throws InvalidMazeException if the maze id or data is invalid
      */
     @Override
     public Maze getMaze(String mazeId) {
-<span class="pc bpc" id="L218" title="1 of 4 branches missed.">    if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId is required&quot;);</span>
+<span class="pc bpc" id="L219" title="1 of 4 branches missed.">    if (mazeId == null || mazeId.isBlank()) throw new IllegalArgumentException(&quot;mazeId is required&quot;);</span>
     try {
-<span class="fc" id="L220">        return loadMaze(mazeId);</span>
-<span class="fc" id="L221">    } catch (IllegalArgumentException e) {</span>
-<span class="pc bpc" id="L222" title="2 of 4 branches missed.">        if (e.getMessage() != null &amp;&amp; e.getMessage().startsWith(&quot;Maze file not found:&quot;))</span>
-<span class="nc" id="L223">            throw new MazeNotFoundException(mazeId);</span>
-<span class="fc" id="L224">        throw new InvalidMazeException(e.getMessage());</span>
+<span class="fc" id="L221">        return loadMaze(mazeId);</span>
+<span class="fc" id="L222">    } catch (IllegalArgumentException e) {</span>
+<span class="pc bpc" id="L223" title="2 of 4 branches missed.">        if (e.getMessage() != null &amp;&amp; e.getMessage().startsWith(&quot;Maze file not found:&quot;))</span>
+<span class="nc" id="L224">            throw new MazeNotFoundException(mazeId);</span>
+<span class="fc" id="L225">        throw new InvalidMazeException(e.getMessage());</span>
     }
     }
 
     /** Returns a cached maze from the shared catalogue, loading it on first use. */
     private Maze loadMaze(String mazeId) {
-<span class="fc" id="L230">        Maze registered = registry.getMaze(mazeId);</span>
-<span class="fc bfc" id="L231" title="All 2 branches covered.">        if (registered != null) return registered;</span>
+<span class="fc" id="L231">        Maze registered = registry.getMaze(mazeId);</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">        if (registered != null) return registered;</span>
 
-<span class="fc" id="L233">        Maze loaded = mazeSource.load(mazeId);</span>
-<span class="fc" id="L234">        registry.registerMaze(mazeId, loaded);</span>
-<span class="fc" id="L235">        return loaded;</span>
+<span class="fc" id="L234">        Maze loaded = mazeSource.load(mazeId);</span>
+<span class="fc" id="L235">        registry.registerMaze(mazeId, loaded);</span>
+<span class="fc" id="L236">        return loaded;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
